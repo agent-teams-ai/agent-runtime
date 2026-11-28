@@ -147,6 +147,25 @@ flowchart TD
 
 При росте измеряем change fan-out, время focused checks, размер публичных деклараций, количество циклов/исключений и сложность composition. Миллион строк — сценарий организации кода, а не целевой объём. Разделяем feature, когда у неё появляются независимые причины изменения, политики, владельцы или lifecycles. Split по числу строк без смысловой границы лишь переносит связанность в imports.
 
+В первой применимой qualification-записи S1/S2/S5 сохранить два конкретных
+изменения: внутренний leaf без изменения публичного контракта и изменение
+публичного контракта с его действительными consumers. Использовать уже
+доставляемый срез или disposable consumer до готовности продукта; не создавать
+вторую production feature ради измерения. Для каждого указать затронутых owners,
+packages и public contracts, причины дополнительных правок, время от сохранения
+изменения до первого значимого результата и до полного обязательного результата.
+Разделить ожидание CI и исполнение проверок; указать exact source/toolchain,
+cache/reuse conditions и повторяемую команду. Уже выбранные cold/changed-leaf,
+fan-out, memory/editor измерения остаются в [существующем feedback contract](agent-runtime-foundation-decisions-and-review.md#12-рост-кода-и-feedback-loop).
+
+По этому baseline владелец среза задаёт свой обоснованный бюджет feedback и
+фиксирует превышение с причиной: необходимая проверка общего входа или ложная
+связанность. Это дополнение к evidence текущего среза, не новый CI framework,
+универсальный порог времени или разрешение пропускать обязательные проверки.
+Сквозное время и число owners позволяют проверить стоимость будущего изменения,
+которую одна быстрая компиляция не показывает; источник подхода и ограничения —
+[исследование долгосрочной архитектуры](https://github.com/agent-teams-ai/engineering-research/blob/main/docs/studies/decade-scale-architecture-follow-through-2026-11-28.md).
+
 ## 4. Библиотеки как независимые компоненты
 
 **Библиотечная форма выбирается сразу, когда известна повторно используемая ответственность.** Не требуется сначала размножить реализацию в двух продуктах. Вместе с первым релизом нужны один реальный consumer, disposable external project и доказательство отсутствия скрытой зависимости от нашей организации.
@@ -471,3 +490,24 @@ runtime. Existing S1–S5 and C0–C3 cases remain the qualification route; add
 only uncovered counterexamples for the first selected profile, not another
 blanket gate. This guidance neither admits a package nor claims a passing
 runtime/production test.
+
+### Product archive boundary
+
+При первом продуктовом архиве, включающем Runtime data, владелец продукта
+собирает Work/project, artifacts и extension-owned data. Runtime предоставляет
+только выбранные данные своих owners через их публичные контракты: safe
+operation identity/revision/outcome, provenance и поддержанные artifact/output
+references с явными gaps, retention limits и unavailable/unsupported результатами.
+Состав и формат архива остаются у product owner; private tables, native journals,
+provider session histories и секреты не превращаются в общий Runtime export API.
+Существующий S2 backup/recovery contract не считается продуктовым архивом.
+
+Для выбранного архива consumer-проверка читает сохранённый поддержанный результат
+при недоступном Runtime/provider и честно показывает недоступные части. Она
+отдельно проверяет читаемый архив, import данных и возможность нового исполнения:
+первые два не обещают перенос или resume native/provider history. Импорт не
+восстанавливает grants/credentials, не повторяет effects и не снимает неизвестный
+outcome; новое исполнение проходит текущую authority и reconciliation policy.
+До выбора такого продуктового среза это owner dependency, а не новый deliverable
+S1–S5/C0–C3. [Замена harness](#51-замена-whole-harness), retention и последний
+поддерживаемый recovery path сохраняют свои существующие контракты.

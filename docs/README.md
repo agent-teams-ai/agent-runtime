@@ -25,6 +25,7 @@ affected architecture; the task map does not waive required reading or gates.
 | Change feature boundaries or composition | [Feature Module Standard](architecture/feature-module-standard-v1-candidate.md#new-production-features), [Get Modular adoption](architecture/get-modular-adoption.md), [Foundation adoption](architecture/foundation-adoption.md) |
 | Review provider, platform, storage or recovery evidence | Use the relevant campaign in the [canonical reading order](#canonical-reading-order); reconcile historical evidence with current readiness |
 | Research a future architecture | [Shared research integration plan](spikes/shared-research-integration-plan.md), [greenfield foundation research](#greenfield-foundation-research); proposals and experiments are not production authority |
+| Plan long-lived caller contracts and change cost | [S5 configuration/recovery explanations](architecture/agent-runtime-architecture-program-s3-s5-features-host.md#s5-caller-explanation-acceptance), [measured change locality](architecture/agent-runtime-greenfield-foundation-plan.md#32-рост-большой-кодовой-базы), [product archive boundary](architecture/agent-runtime-greenfield-foundation-plan.md#product-archive-boundary); existing S1–S5/C0–C3 owners and qualification limits remain |
 | Change documentation | [Deterministic documentation governance](decisions/0007-deterministic-documentation-governance.md) |
 
 ## Canonical reading order
