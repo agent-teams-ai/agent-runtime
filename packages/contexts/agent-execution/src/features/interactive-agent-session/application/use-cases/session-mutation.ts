@@ -27,7 +27,7 @@ export function interruptReservations(record: SessionRecord): number {
 export function priorCommand(record: SessionRecord, commandId: string, fingerprint: string, reservedInterrupts = 0): SessionReply | undefined {
   const prior = record.commands.find(item => item.commandId === commandId);
   if (!prior) {return record.commands.length + reservedInterrupts >= record.limits.commands ? {status: "backpressure"} : undefined;}
-  return {status: prior.fingerprint !== fingerprint ? "conflict" : prior.disposition === "unknown" ? "unknown" : "duplicate"};
+  return {status: prior.fingerprint !== fingerprint ? "conflict" : prior.disposition === "unknown" || prior.disposition === "denied" ? prior.disposition : "duplicate"};
 }
 export function command(record: SessionRecord, commandId: string, fingerprint: string): SessionRecord {
   return {...record, commands: [...record.commands, {commandId, fingerprint, disposition: "accepted"}]};

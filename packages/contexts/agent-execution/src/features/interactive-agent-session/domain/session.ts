@@ -48,7 +48,7 @@ export interface Interaction {
 export interface SessionCommand {
   readonly commandId: string;
   readonly fingerprint: string;
-  readonly disposition: "accepted" | "complete" | "unknown";
+  readonly disposition: "accepted" | "complete" | "denied" | "unknown";
 }
 /** Private owner record. Prompts, commands and checkpoint references are never caller snapshots. */
 export interface SessionRecord extends SessionRef {
@@ -84,7 +84,7 @@ function invalidContents(record: SessionRecord): boolean {
   return record.inputs.some(input => !id(input.inputId) || !id(input.operationId) || typeof input.content !== "string" || utf8Bytes(input.content) > record.limits.inputBytes ||
         !["admitted", "dispatching", "client_consumed", "succeeded", "failed", "cancelled", "reconcile_required"].includes(input.status) ||
         !["admitted", "dispatching", "client_consumed", "known_not_sent", "unknown"].includes(input.delivery) || typeof input.cancellationRequested !== "boolean") ||
-      record.commands.some(command => !id(command.commandId) || typeof command.fingerprint !== "string" || !["accepted", "complete", "unknown"].includes(command.disposition)) ||
+      record.commands.some(command => !id(command.commandId) || typeof command.fingerprint !== "string" || !["accepted", "complete", "denied", "unknown"].includes(command.disposition)) ||
       record.interactions.some(interaction => !id(interaction.interactionId) || !Number.isSafeInteger(interaction.generation) || interaction.generation < 1 || interaction.generation > record.generation || !Number.isFinite(interaction.expiresAt) ||
         !["permission", "question"].includes(interaction.kind) || !["pending", "replying", "replied", "cancelled", "unknown"].includes(interaction.state) ||
         interaction.operationId !== undefined && !record.inputs.some(input => input.operationId === interaction.operationId)) ||

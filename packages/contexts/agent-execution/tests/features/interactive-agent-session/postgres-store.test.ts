@@ -87,6 +87,25 @@ test("CAS rejects a cross-scope record or a resurrection before issuing SQL", as
   assert.equal(connections, 0);
 });
 
+test("private denied command disposition round-trips through the real store codec without a schema migration", async () => {
+  const previous = await record(); const next = {...previous, revision: 1, status: "closed" as const,
+    commands: previous.commands.map(command => ({...command, disposition: "denied" as const}))};
+  let encoded = ""; const statements: string[] = [];
+  const client = observable({query: async config => {
+    statements.push(config.text);
+    if (config.text.startsWith("UPDATE")) {encoded = String(config.values?.[3]);}
+    if (config.text.startsWith("SELECT")) {
+      const state: unknown = JSON.parse(encoded);
+      return {rows: [{state, generation: "1", revision: "1"}], rowCount: 1};
+    }
+    return {rows: [], rowCount: 1};
+  }, release: () => {}});
+  const store = new PostgresInteractiveSessionStore({connect: async () => client});
+  assert.equal(await store.compareAndSwap(previous, next), "written");
+  assert.deepEqual(await store.read(ref), next);
+  assert.ok(statements.every(statement => !/CREATE|ALTER|DROP/u.test(statement)));
+});
+
 for (const missing of ["on", "removeListener"]) {
   test(`missing required checked-out error registration fails closed: ${missing}`, async () => {
     let queries = 0; const releases: (boolean | undefined)[] = [];

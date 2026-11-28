@@ -28,6 +28,35 @@ contained-turn state. Unknown COMMIT/handoff/control is held for reconciliation,
 not retried as an external effect. Checkpoint bytes remain with trusted Host
 storage; only its selected reference enters this owner record.
 
+Authorization returns a current decision, not a lease across later awaits.
+The owner checks it again after durable admission immediately before provider
+construction, readiness, input handoff and interaction reply. A refused handoff
+retains the same queued input and operation with `known_not_sent`; only another
+explicit authorized dispatch can use it. Closing that known-unsent input can
+cancel it without manufacturing active provider debt. A refused interaction
+stores the original command's `denied` disposition and cancels its callback;
+restoring permission cannot replay that answer. Unknown refusal persistence
+seals new effects in the current incarnation and retains the original identities
+for cleanup and reconciliation. Refusal after native construction still joins
+the existing cleanup owner and preserves incomplete custody. A failed durable
+cleanup write never prevents the local cutoff, original driver close or custody
+attempt. Until closure is confirmed, the same owner retains the handle and
+original unfinished opening command; a later cleanup writes that command's
+`unknown` disposition without overwriting a confirmed `denied`. An unavailable
+store cannot supply a durable refusal or closure receipt. Successful logical
+close is retained across a lost cleanup acknowledgement and is not reissued.
+A late factory handle requires fresh custody proof; an earlier no-handle
+closure cannot retire it. Incomplete late cleanup stays unknown until an
+explicit cleanup retry, without an automatic second attempt from opening.
+
+The private record reader accepts `denied` alongside predecessor command
+dispositions. This is an additive record value, not a SQL schema migration or
+qualification of older readers against newly written records. Public reply
+types already contain `denied`. Already accepted targeted interruption and
+mandatory owner cleanup retain their original control authority after revocation;
+this receiver repair does not implement product Run continuation or qualify
+native provider self-update.
+
 Provider implementations consume the single erased, type-only
 `@agent-teams/agent-execution/interactive-contracts` SPI. Provider configuration
 and SDK/native identities remain outside this feature. A successful submit only

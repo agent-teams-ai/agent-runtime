@@ -1,6 +1,6 @@
 import type {DriverObservation, InteractionAnswer, InteractiveSessionDependencies} from "../ports/outbound/interactive-session-ports.js";
 import type {Event, Session} from "../ports/outbound/interactive-provider-driver.js";
-import {command, interruptReservations, mutateSession, priorCommand} from "./session-mutation.js";
+import {command, interruptReservations, mutateSession, priorCommand, type Mutation} from "./session-mutation.js";
 import {normalizeProviderEvent} from "./normalize-provider-event.js";
 import {answerFingerprint, interactionAnswer} from "./interaction-answer.js";
 import {sameScope, sessionView, terminal, utf8Bytes, validateRecord, type JsonValue, type SessionRecord,
@@ -12,11 +12,14 @@ const confirmedTrue = (value: unknown): value is true => value === true;
 const staleTarget = (record: SessionRecord, observation: DriverObservation): boolean => {
   if (observation.operationId === undefined) {return false;}
   const input = record.inputs.find(item => item.operationId === observation.operationId);
-  return !input || terminal(input.status) || input.inputId !== observation.inputId || input.delivery === "admitted";
+  return !input || terminal(input.status) || input.inputId !== observation.inputId || input.delivery === "admitted" || input.delivery === "known_not_sent";
 };
 const active = (record: SessionRecord): boolean => record.inputs.some(input => ["dispatching", "client_consumed", "reconcile_required"].includes(input.status));
 const key = (ref: SessionRef): string => JSON.stringify([ref.tenantId, ref.projectId, ref.sessionId, ref.generation]);
 const validId = (value: string): boolean => typeof value === "string" && /^[A-Za-z0-9:._-]{1,128}$/u.test(value);
+type OpeningRequest = {readonly action: "open" | "restore"; readonly commandId: string};
+type Authorization = "allowed" | "denied" | "unknown";
+type OwnerClose = {pending?: Promise<SessionReply>; openingCommandId?: string; custodyRequired?: boolean};
 
 /** Scoped technical owner; business task/team state belongs to its consumer. */
 export class InteractiveSessionOwner {
@@ -25,7 +28,7 @@ export class InteractiveSessionOwner {
   readonly #iterators = new Map<string, AsyncIterator<Event>>();
   readonly #observing = new Set<string>();
   readonly #closes = new Map<string, Promise<SessionReply>>();
-  readonly #ownerCloses = new Map<string, Promise<SessionReply>>();
+  readonly #ownerCloses = new Map<string, OwnerClose>();
   readonly #sealed = new Set<string>();
   readonly #gates = new Map<string, Promise<void>>();
   readonly #logicallyClosed = new Set<string>();
@@ -44,6 +47,33 @@ export class InteractiveSessionOwner {
     try {const running = work(); void running.catch(() => {}); return this.#deps.withinDeadline(phase, () => running);} catch (error) {return Promise.reject(error);}
   }
 
+  /** Recheck expanding effects after durable awaits. Accepted interrupt/cleanup obligations keep their original authority. */
+  async #currentAuthorization(action: "open" | "restore" | "dispatch" | "reply", ref: SessionRef): Promise<Authorization> {
+    const target = Object.freeze({tenantId: ref.tenantId, projectId: ref.projectId, sessionId: ref.sessionId, generation: ref.generation});
+    try {return await this.#deps.authorize(action, target) ? "allowed" : "denied";} catch {return "unknown";}
+  }
+  async #refuse(ref: SessionRef, change: (current: SessionRecord) => Mutation | SessionReply): Promise<SessionReply> {
+    try {
+      const result = (await mutateSession(this.#deps, ref, change)).reply;
+      if (result.status === "unknown" || result.status === "unavailable") {this.#sealed.add(key(ref));}
+      return result;
+    } catch {
+      // A failed acknowledgement cannot prove the refusal durable or authorize another effect in this incarnation.
+      this.#sealed.add(key(ref)); return {status: "unknown"};
+    }
+  }
+  async #refuseOpening(record: SessionRecord, request: OpeningRequest, authorization: Exclude<Authorization, "allowed">, acquired: boolean): Promise<SessionReply> {
+    this.#sealed.add(key(record));
+    if (!acquired) {this.#logicallyClosed.add(key(record));} // This attempt never entered the native factory.
+    const refused = await this.#refuse(record, current => current.status !== "opening" ? {status: "unavailable"} : {
+      record: {...current, status: acquired ? current.status : authorization === "denied" ? "closed" : "reconcile_required",
+        commands: current.commands.map(item => item.commandId === request.commandId ? {...item, disposition: authorization} : item)},
+      reply: {status: authorization},
+    });
+    if (refused.status === "unknown" || refused.status === "unavailable") {this.#retainOpening(record, request.commandId);}
+    return refused;
+  }
+
   async open(ref: SessionRef, commandId: string, configRevision: string, requiredCapabilities: readonly string[]): Promise<SessionReply> {
     if (!sameScope(ref, this.#deps.scope) || !await this.#deps.authorize("open", ref)) {return {status: "denied"};}
     if (![ref.sessionId, commandId].every(validId) || ref.generation !== 1 || !configRevision) {return {status: "unsupported"};}
@@ -59,32 +89,45 @@ export class InteractiveSessionOwner {
       const previous = await this.#deps.store.read(ref);
       return previous?.generation === ref.generation ? priorCommand(previous, commandId, fingerprint) ?? {status: "conflict"} : {status: "stale"};
     }
-    return this.#connect(record);
+    return this.#connect(record, {action: "open", commandId});
   }
 
-  async #connect(record: SessionRecord): Promise<SessionReply> {
+  async #connect(record: SessionRecord, request: OpeningRequest): Promise<SessionReply> {
     try {
       const admitted = await this.#admitEffect(record, async () => {
         const current = await this.#deps.store.read(record);
         if (this.#sealed.has(key(record)) || current?.generation !== record.generation || current.status !== "opening") {return;}
+        const authorization = await this.#currentAuthorization(request.action, record);
+        if (authorization !== "allowed") {return {refused: await this.#refuseOpening(record, request, authorization, false)};}
         // Retain even a late factory result: a timeout never transfers cleanup ownership away.
         const opening = this.#deps.drivers.open({tenantId: record.tenantId,
           projectId: record.projectId, sessionId: record.sessionId, generation: record.generation,
           requiredCapabilities: record.requiredCapabilities, configRevision: record.configRevision,
           ...(record.checkpointRef === undefined ? {} : {checkpointRef: record.checkpointRef})}).then(async opened => {
           this.#drivers.set(key(record), opened.driver);
+          this.#logicallyClosed.delete(key(record)); // A newly returned handle needs its own original logical close.
+          let retirement: SessionReply | undefined;
           if (this.#sealed.has(key(record))) {
+            this.#retainOpening(record, request.commandId);
             // If earlier cleanup captured no handle, finish it before taking custody of this late handle.
-            const previous = this.#ownerCloses.get(key(record)); if (previous) {await previous;}
-            await this.#cleanup(record);
+            const previous = this.#ownerCloses.get(key(record))?.pending; if (previous) {await previous;}
+            retirement = await this.#cleanup(record);
           }
-          return opened;
+          return {...opened, retirement};
         });
         return {pending: this.#runEffect("handoff", () => opening)};
       });
       if (!admitted) {return {status: "unavailable"};}
+      if (admitted.refused) {
+        if (this.#ownerCloses.get(key(record))?.openingCommandId !== undefined) {await this.#cleanup(record);}
+        return admitted.refused;
+      }
       const opened = await admitted.pending;
-      if (this.#sealed.has(key(record))) {await this.#cleanup(record); return {status: "unavailable"};}
+      if (this.#sealed.has(key(record))) {
+        if (!opened.retirement) {this.#retainOpening(record, request.commandId);}
+        const retirement = opened.retirement ?? await this.#cleanup(record);
+        return {status: ["accepted", "duplicate"].includes(retirement.status) ? "unavailable" : "unknown"};
+      }
       if (record.requiredCapabilities.some(capability => !opened.capabilities.includes(capability))) {
         await this.#cleanup(record);
         return {status: "unsupported"};
@@ -92,9 +135,15 @@ export class InteractiveSessionOwner {
       const readinessAdmission = await this.#admitEffect(record, async () => {
         const current = await this.#deps.store.read(record);
         if (this.#sealed.has(key(record)) || current?.generation !== record.generation || current.status !== "opening") {return;}
+        const authorization = await this.#currentAuthorization(request.action, record);
+        if (authorization !== "allowed") {return {refused: await this.#refuseOpening(record, request, authorization, true)};}
         return {pending: this.#runEffect("handoff", () => opened.driver.checkReadiness())};
       });
       if (!readinessAdmission) {await this.#cleanup(record); return {status: "unavailable"};}
+      if (readinessAdmission.refused) {
+        const cleanup = await this.#cleanup(record);
+        return ["accepted", "duplicate"].includes(cleanup.status) ? readinessAdmission.refused : {status: "unknown"};
+      }
       const readiness = await readinessAdmission.pending;
       if (!readiness.ok) {await this.#cleanup(record); return {status: "unavailable"};}
       const ready = await mutateSession(this.#deps, record, current => current.status === "opening"
@@ -103,8 +152,7 @@ export class InteractiveSessionOwner {
       return ready.reply;
     } catch {
       // Construction can have acquired resources. No retry and no inferred physical closure.
-      await mutateSession(this.#deps, record, current => ["closed", "closing"].includes(current.status) ? {status: "unknown"} :
-        {record: {...current, status: "reconcile_required"}, reply: {status: "unknown"}});
+      this.#retainOpening(record, request.commandId);
       await this.#cleanup(record);
       return {status: "unknown"};
     }
@@ -156,6 +204,8 @@ export class InteractiveSessionOwner {
       });
       if (claimed.reply.status !== "accepted" || !claimed.record || operationId === undefined || operationId.length === 0) {return {reply: claimed.reply};}
       const input = claimed.record.inputs.find(item => item.operationId === operationId)!;
+      const authorization = await this.#currentAuthorization("dispatch", ref);
+      if (authorization !== "allowed") {return {reply: await this.#refuseDispatch(ref, input.operationId, authorization)};}
       const pending = this.#runEffect("handoff", () => driver.submit({inputId: input.inputId, operationRef: input.operationId, content: input.content}));
       return {reply: claimed.reply, operationId, inputId: input.inputId, pending};
     });
@@ -177,6 +227,16 @@ export class InteractiveSessionOwner {
         inputs: current.inputs.map(item => item.operationId === operationId ? {...item, delivery: disposition,
           status: disposition === "unknown" ? "reconcile_required" : disposition === "known_not_sent" ? item.cancellationRequested ? "cancelled" : "admitted" : "client_consumed"} : item)}, reply: {status: disposition === "unknown" ? "unknown" : "accepted"}};
     })).reply;
+  }
+
+  async #refuseDispatch(ref: SessionRef, operationId: string, authorization: Exclude<Authorization, "allowed">): Promise<SessionReply> {
+    return this.#refuse(ref, current => {
+      const input = current.inputs.find(item => item.operationId === operationId);
+      if (!input || input.status !== "dispatching") {return {status: "stale"};}
+      return {record: {...current, status: authorization === "unknown" ? "reconcile_required" : current.status,
+        inputs: current.inputs.map(item => item === input ? {...item, delivery: "known_not_sent",
+          status: authorization === "unknown" ? "reconcile_required" : item.cancellationRequested ? "cancelled" : "admitted"} : item)}, reply: {status: authorization}};
+    });
   }
 
   /** One bounded provider-output step, independent of prompt handoff and control. Host schedules it. */
@@ -247,7 +307,10 @@ export class InteractiveSessionOwner {
           operation !== undefined && (operation.cancellationRequested || terminal(operation.status))) {return {status: "stale"};}
         return {record: {...command(current, commandId, fingerprint), interactions: current.interactions.map(item => item === request ? {...item, state: "replying"} : item)}, reply: accepted()};
       });
-      return claimed.reply.status === "accepted" ? {reply: claimed.reply, pending: this.#runEffect("control", async () => driver.respondToInteraction(interactionId, validated))} : {reply: claimed.reply};
+      if (claimed.reply.status !== "accepted") {return {reply: claimed.reply};}
+      const authorization = await this.#currentAuthorization("reply", ref);
+      if (authorization !== "allowed") {return {reply: await this.#refuseReply(ref, commandId, interactionId, authorization)};}
+      return {reply: claimed.reply, pending: this.#runEffect("control", async () => driver.respondToInteraction(interactionId, validated))};
     });
     if (!admitted.pending) {return admitted.reply;}
     let outcome: "applied" | "stale" | "unknown" = "unknown";
@@ -260,6 +323,13 @@ export class InteractiveSessionOwner {
       commands: current.commands.map(item => item.commandId === commandId ? {...item, disposition: outcome === "unknown" ? "unknown" : "complete"} : item),
       interactions: current.interactions.map(item => item.generation === ref.generation && item.interactionId === interactionId ? {...item, state: outcome === "applied" ? "replied" : outcome === "stale" ? "cancelled" : "unknown"} : item)}, reply: {status: outcome === "applied" ? "accepted" : outcome}};
     })).reply;
+  }
+
+  async #refuseReply(ref: SessionRef, commandId: string, interactionId: string, authorization: Exclude<Authorization, "allowed">): Promise<SessionReply> {
+    return this.#refuse(ref, current => ({record: {...current, status: authorization === "unknown" ? "reconcile_required" : current.status,
+      commands: current.commands.map(item => item.commandId === commandId ? {...item, disposition: authorization} : item),
+      interactions: current.interactions.map(item => item.generation === ref.generation && item.interactionId === interactionId && item.state === "replying"
+        ? {...item, state: authorization === "denied" ? "cancelled" : "unknown"} : item)}, reply: {status: authorization}}));
   }
 
   async interrupt(ref: SessionRef, commandId: string, operationId: string): Promise<SessionReply> {
@@ -310,49 +380,75 @@ export class InteractiveSessionOwner {
     if (!await this.#deps.authorize("close", ref)) {return {status: "denied"};}
     return this.#cleanup(ref);
   }
+  #retainOpening(ref: SessionRef, commandId: string): void {
+    const state = this.#ownerCloses.get(key(ref)) ?? {};
+    state.openingCommandId = commandId; this.#ownerCloses.set(key(ref), state);
+  }
   /** Owner teardown authority is independent of permission to request a public close. */
   #cleanup(ref: SessionRef): Promise<SessionReply> {
-    const previous = this.#ownerCloses.get(key(ref)); if (previous) {return previous;}
-    const closing = this.#performCleanup(ref).finally(() => {if (this.#ownerCloses.get(key(ref)) === closing) {this.#ownerCloses.delete(key(ref));}});
-    this.#ownerCloses.set(key(ref), closing); return closing;
-  }
-  async #performCleanup(ref: SessionRef): Promise<SessionReply> {
-    const admission = await this.#admitEffect(ref, async () => {
-      const sealed = await mutateSession(this.#deps, ref, current => current.status === "closed" ? {status: "duplicate"} :
-        {record: {...current, status: "closing", interactions: current.interactions.map(item => item.state === "pending" || item.state === "replying" ? {...item, state: "cancelled"} : item)}, reply: accepted()});
-      if (sealed.reply.status === "duplicate") {
-        const late = this.#drivers.get(key(ref));
-        return {reply: sealed.reply, late: late ? this.#runEffect("close", () => late.close()) : undefined};
-      }
-      if (sealed.reply.status !== "accepted") {return {reply: sealed.reply};}
-      this.#sealed.add(key(ref));
-      const driver = this.#drivers.get(key(ref));
-      return {reply: sealed.reply, pending: this.#logicallyClosed.has(key(ref)) ? undefined : driver ? this.#runEffect("close", () => driver.close()) : undefined};
+    const state = this.#ownerCloses.get(key(ref)) ?? {};
+    if (state.pending) {return state.pending;}
+    this.#ownerCloses.set(key(ref), state);
+    const closing = this.#performCleanup(ref, state).finally(() => {
+      delete state.pending;
+      if (state.openingCommandId === undefined && !state.custodyRequired) {this.#ownerCloses.delete(key(ref));}
     });
-    if (admission.reply.status !== "accepted") {
-      if (admission.late) {
-        try {
-          if (!confirmedTrue((await admission.late).logicallyClosed)) {return {status: "unknown"};}
-          this.#drivers.delete(key(ref)); this.#iterators.delete(key(ref));
-        } catch {return {status: "unknown"};}
-      }
+    state.pending = closing; return closing;
+  }
+  async #cleanupMutation(ref: SessionRef, state: OwnerClose, change: (current: SessionRecord) => Mutation | SessionReply): Promise<SessionReply> {
+    try {
+      const result = await mutateSession(this.#deps, ref, current => {
+        const changed = change(current);
+        if (!current.commands.some(item => item.commandId === state.openingCommandId && item.disposition === "accepted")) {return changed;}
+        const record = "record" in changed ? changed.record : current;
+        return {record: {...record, commands: record.commands.map(item => item.commandId === state.openingCommandId && item.disposition === "accepted"
+          ? {...item, disposition: "unknown"} : item)}, reply: "record" in changed ? changed.reply : changed};
+      });
+      if (result.record?.commands.some(item => item.commandId === state.openingCommandId && item.disposition !== "accepted")) {delete state.openingCommandId;}
+      return result.reply;
+    } catch {return {status: "unknown"};}
+  }
+  #confirmLogicalClose(ref: SessionRef, driver: Session | undefined): void {
+    if (this.#drivers.get(key(ref)) === driver) {this.#logicallyClosed.add(key(ref));}
+  }
+  #releaseClosedDriver(ref: SessionRef, driver: Session | undefined): void {
+    if (this.#drivers.get(key(ref)) === driver) {this.#drivers.delete(key(ref)); this.#iterators.delete(key(ref));}
+  }
+  async #performCleanup(ref: SessionRef, state: OwnerClose): Promise<SessionReply> {
+    const admission = await this.#admitEffect(ref, async () => {
+      if (!sameScope(ref, this.#deps.scope)) {return {reply: {status: "denied"} satisfies SessionReply};}
+      this.#sealed.add(key(ref)); // Local cutoff and original native cleanup cannot depend on a successful store write.
+      const sealed = await this.#cleanupMutation(ref, state, current => current.status === "closed" ? {status: "duplicate"} :
+        {record: {...current, status: "closing", interactions: current.interactions.map(item => item.state === "pending" || item.state === "replying" ? {...item, state: "cancelled"} : item)}, reply: accepted()});
+      if (sealed.status === "denied" || sealed.status === "stale") {return {reply: sealed};}
+      const driver = this.#drivers.get(key(ref));
+      if (sealed.status === "duplicate" && !state.custodyRequired && (!driver || this.#logicallyClosed.has(key(ref)))) {return {reply: sealed, driver};}
+      state.custodyRequired = true; // A prior durable closed record cannot discharge this original physical cleanup.
+      return {reply: sealed.status === "duplicate" ? accepted() : sealed, driver,
+        pending: this.#logicallyClosed.has(key(ref)) ? undefined : driver ? this.#runEffect("close", () => driver.close()) : undefined};
+    });
+    if (["denied", "stale", "duplicate"].includes(admission.reply.status)) {
+      if (admission.reply.status === "duplicate" && this.#logicallyClosed.has(key(ref))) {this.#releaseClosedDriver(ref, admission.driver);}
       return admission.reply;
     }
     let logicalClosed = this.#logicallyClosed.has(key(ref)); let outputDrained = false; let resourcesStopped = false;
     try {if (admission.pending) {const receipt = await admission.pending; logicalClosed = confirmedTrue(receipt.logicallyClosed);
-      if (logicalClosed) {this.#logicallyClosed.add(key(ref));}}} catch { /* Custody still executes. */ }
+      if (logicalClosed) {this.#confirmLogicalClose(ref, admission.driver);}}} catch { /* Custody still executes. */ }
     try {
       const proof = await this.#deps.withinDeadline("close", () => this.#deps.custody.close(ref));
       outputDrained = confirmedTrue(proof.outputDrained); resourcesStopped = confirmedTrue(proof.resourcesStopped);
       const ownerClosure = proof.ownerClosure;
       if (ownerClosure !== undefined && confirmedTrue(ownerClosure.logicalClosed) && confirmedTrue(ownerClosure.grantsClosed) && key(ownerClosure.session) === key(ref)) {
-        logicalClosed = true; this.#logicallyClosed.add(key(ref));
+        logicalClosed = true;
+        this.#confirmLogicalClose(ref, admission.driver);
       }
     } catch { /* Honest cleanup debt. */ }
-    const closed = logicalClosed && outputDrained && resourcesStopped;
-    const outcome = (await mutateSession(this.#deps, ref, current => ({record: {...current, status: closed ? "closed" : "reconcile_required", controlPending: closed ? false : current.controlPending,
-      inputs: current.inputs.map(input => terminal(input.status) ? input : {...input, status: input.delivery === "admitted" ? "cancelled" : "reconcile_required"})}, reply: {status: closed ? "accepted" : "unknown"}}))).reply;
-    if (closed && outcome.status === "accepted") {this.#drivers.delete(key(ref)); this.#iterators.delete(key(ref));}
+    const physicalClosed = outputDrained && resourcesStopped && this.#drivers.get(key(ref)) === admission.driver;
+    if (physicalClosed) {delete state.custodyRequired;}
+    const closed = logicalClosed && physicalClosed;
+    const outcome = await this.#cleanupMutation(ref, state, current => ({record: {...current, status: closed ? "closed" : "reconcile_required", controlPending: closed ? false : current.controlPending,
+      inputs: current.inputs.map(input => terminal(input.status) ? input : {...input, status: input.delivery === "admitted" || input.delivery === "known_not_sent" ? "cancelled" : "reconcile_required"})}, reply: {status: closed ? "accepted" : "unknown"}}));
+    if (closed && outcome.status === "accepted") {this.#releaseClosedDriver(ref, admission.driver);}
     return outcome;
   }
 
@@ -381,6 +477,6 @@ export class InteractiveSessionOwner {
       return {record: {...command(current, commandId, fingerprint), generation: current.generation + 1, status: "opening",
         interactions: current.interactions.map(item => item.state === "pending" || item.state === "replying" ? {...item, state: "cancelled"} : item)}, reply: accepted()};
     });
-    return admitted.reply.status === "accepted" && admitted.record ? this.#connect(admitted.record) : admitted.reply;
+    return admitted.reply.status === "accepted" && admitted.record ? this.#connect(admitted.record, {action: "restore", commandId}) : admitted.reply;
   }
 }
