@@ -49,6 +49,85 @@ accepted delivery scope and pinned FMS/CMS profiles. Materialize the capacity
 port only in an explicitly accepted next slice; do not silently add an eighth
 V1 port or an unclassified composition boundary. Accepted ADR bytes stay intact.
 
+## Selected C1 increment: interactive command capacity
+
+Selected on 2026-11-28 against Runtime
+`9655a4d5ccd97f1dee823fe7bc1660f72a58648c`. This is a bounded admission
+increment inside the existing [ADR-0091 interactive session owner](../decisions/0091-interactive-agent-session-synthetic-vertical-slice.md),
+not completion of C1 or activation of a worker allocator. Its private policy
+belongs to `interactive-agent-session/application/use-cases`; the existing
+session store and public composition factory remain the only owners.
+
+At the selected baseline, the owner could admit ordinary commands up to
+`limits.commands`, leaving an active input with no journal slot for its first
+targeted interrupt. A source
+probe with three command slots admitted open, input A and queued input B; A's
+interrupt then returned `backpressure` without invoking the driver. Existing
+close still worked. This is a command-capacity discriminator, not evidence of a
+physical-stop failure or a new native qualification.
+
+For each fresh session CAS, let `used` be the retained command count and `held`
+the count of nonterminal inputs whose `cancellationRequested` is false. Admitted,
+dispatching, client-consumed and reconciliation-required inputs retain that
+obligation. Before accepting a new submit, require
+`used + 1 + held + 1 <= limits.commands`; before a new interaction reply,
+require `used + 1 + held <= limits.commands`. Compute both from the actual
+current durable record on every CAS attempt. These are reservations within the
+existing command limit, not additional storage or a second counter.
+
+The first accepted interrupt converts its target's reservation into the
+existing durable command receipt and sets `cancellationRequested`. A new command
+ID cannot issue that interrupt again. Check original command replay/conflict
+first, then refuse an already cancelled or terminal target as `stale`, then
+apply the command-capacity refusal to an actually new interrupt. Unknown commit
+or control outcome retains the original identity, command and input facts; it
+does not grant another effect, erase history or claim terminal provider work.
+Only an actual terminal input releases an unused interruption obligation.
+
+The record format, public API, configured limits and PostgreSQL schema stay
+unchanged. Previously stored records remain readable even when the older
+admission policy did not reserve this capacity. New data admission against such
+a record must satisfy the same equation; a legacy full journal still cannot
+manufacture room for a new interrupt. Original replay and existing close/recover
+remain available under their current authority rules. No history trimming,
+silent limit increase, automatic retry or migration discards that debt.
+
+Two alternatives fit this owner and unchanged record/API scope:
+
+| Choice | Incremental P / T LOC; engineer-days | Fitness U / reliability R / complexity C | Tradeoff |
+| --- | --- | --- | --- |
+| Reserve from each current input obligation; selected | 45–85 / 180–300; 1–2 | 9 / 9 / 3 | Uses actual current obligations and the existing CAS; retries must recompute the reservation |
+| Always reserve a fixed band sized to `queuedInputs` | 30–60 / 160–260; 1–2 | 6 / 8 / 2 | Simple but withholds unused capacity and can refuse useful input/reply work under small journal limits |
+
+Estimates exclude docs, generated output and native/provider deployment; scores
+are engineering judgments for this narrow guarantee. A separate control journal
+or public budget would require another persistence/API contract and is outside
+this increment. The strongest remaining limitation is shared execution capacity:
+reserving durable command slots does not reserve Host ingress, PostgreSQL
+connections, provider transport or CPU. Consequently this increment claims no
+bounded cancellation latency, physical reclaim, C2 fairness or C3 native custody.
+Frozen contained and the pending interactive Host CMS adoption stay unchanged.
+
+Qualification must exercise the public composition factory and the real owner
+CAS: saturate data admission while first interrupts remain admissible; preserve
+all queued-input obligations while replying; reject a fresh duplicate interrupt;
+replay original/conflicting/unknown commands at the limit; retain unresolved
+handoff debt; and make a conflicting CAS retry see a concurrently added input
+reservation. The rejecting witness removes the reservation check from the actual
+owner and must fail the saturation assertion. Synthetic store/driver evidence
+qualifies this decision boundary only; it cannot replace the separately owned
+PostgreSQL restart, provider or native-custody gates.
+
+The implementation adds nine cases through the package's public `./composition`
+entrypoint. On the exact Node 24.21.0 compatibility runtime, the composed suite
+passed 19 cases; the combined owner/composition/store suite passed 58 and skipped
+its one explicitly native PostgreSQL case. Strict TypeScript 7.0.2 compilation
+and the selected stock lint passed. Removing reservation accounting from the
+actual emitted owner made the public saturation case fail with `accepted`
+instead of `backpressure`; the original emitted bytes were restored and the
+positive suite rerun. These are source-bound synthetic results. Full repository
+and deployment-specific gates remain distinct and are not credited by them.
+
 ## Execution shape
 
 Prefer an asynchronous owner-local queue backed by the existing PostgreSQL

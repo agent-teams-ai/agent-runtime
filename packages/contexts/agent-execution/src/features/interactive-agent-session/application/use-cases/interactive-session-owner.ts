@@ -1,6 +1,6 @@
 import type {DriverObservation, InteractionAnswer, InteractiveSessionDependencies} from "../ports/outbound/interactive-session-ports.js";
 import type {Event, Session} from "../ports/outbound/interactive-provider-driver.js";
-import {command, mutateSession, priorCommand} from "./session-mutation.js";
+import {command, interruptReservations, mutateSession, priorCommand} from "./session-mutation.js";
 import {normalizeProviderEvent} from "./normalize-provider-event.js";
 import {answerFingerprint, interactionAnswer} from "./interaction-answer.js";
 import {sameScope, sessionView, terminal, utf8Bytes, validateRecord, type JsonValue, type SessionRecord,
@@ -126,7 +126,7 @@ export class InteractiveSessionOwner {
     const result = await this.#admitEffect(ref, async () => {
       if (this.#sealed.has(key(ref))) {return {reply: {status: "unavailable"} satisfies SessionReply};}
       return mutateSession(this.#deps, ref, current => {
-      const prior = priorCommand(current, input.commandId, fingerprint); if (prior) {return prior;}
+      const prior = priorCommand(current, input.commandId, fingerprint, interruptReservations(current) + 1); if (prior) {return prior;}
       if (current.status !== "ready") {return {status: "unavailable"};}
       if (current.inputs.some(item => item.inputId === input.inputId || item.operationId === operationId)) {return {status: "conflict"};}
       if (current.inputs.filter(item => !terminal(item.status)).length >= current.limits.queuedInputs || utf8Bytes(input.content) > current.limits.inputBytes) {return {status: "backpressure"};}
@@ -240,7 +240,7 @@ export class InteractiveSessionOwner {
     const admitted = await this.#admitEffect(ref, async () => {
       const driver = this.#drivers.get(key(ref)); if (this.#sealed.has(key(ref)) || !driver) {return {reply: {status: "unavailable"} satisfies SessionReply};}
       const claimed = await mutateSession(this.#deps, ref, current => {
-        const prior = priorCommand(current, commandId, fingerprint); if (prior) {return prior;}
+        const prior = priorCommand(current, commandId, fingerprint, interruptReservations(current)); if (prior) {return prior;}
         const request = current.interactions.find(item => item.generation === ref.generation && item.interactionId === interactionId);
         const operation = request?.operationId === undefined ? undefined : current.inputs.find(item => item.operationId === request.operationId);
         if (current.status !== "ready" || !request || request.state !== "pending" || request.kind !== validated.kind || request.expiresAt <= this.#deps.clock.now() ||
@@ -268,9 +268,10 @@ export class InteractiveSessionOwner {
     const admitted = await this.#admitEffect(ref, async () => {
       if (this.#sealed.has(key(ref))) {return {reply: {status: "unavailable"} satisfies SessionReply};}
       const claimed = await mutateSession(this.#deps, ref, current => {
-        const prior = priorCommand(current, commandId, fingerprint); if (prior) {return prior;}
+        const prior = priorCommand(current, commandId, fingerprint); if (prior && prior.status !== "backpressure") {return prior;}
         const input = current.inputs.find(item => item.operationId === operationId);
-        if (current.status !== "ready" || current.controlPending || !input || terminal(input.status)) {return {status: "stale"};}
+        if (current.status !== "ready" || current.controlPending || !input || terminal(input.status) || input.cancellationRequested) {return {status: "stale"};}
+        if (prior) {return prior;}
         const queued = input.status === "admitted";
         return {record: {...command(current, commandId, fingerprint), controlPending: !queued,
           inputs: current.inputs.map(item => item === input ? {...item, cancellationRequested: true, status: queued ? "cancelled" : item.status} : item),

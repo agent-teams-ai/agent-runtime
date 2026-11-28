@@ -39,3 +39,13 @@ Deterministic feature tests are in `tests/features/interactive-agent-session`.
 The explicit PostgreSQL test requires an owned `TEST-interactive-pg.*` cluster
 and restarts that disposable cluster. This is synthetic durability evidence;
 real provider and production Host qualifications remain separate gates.
+
+The [selected command-capacity increment](../../../../../../docs/architecture/capacity-admission-delivery-plan.md#selected-c1-increment-interactive-command-capacity)
+reserves one existing command slot for the first interrupt of each nonterminal
+input that has not already requested cancellation. New submit/reply admission
+checks that obligation inside the same session CAS; exact replay/conflict is
+resolved before spending capacity. A repeated interrupt with a fresh command ID
+does not issue another control effect. Command receipts and unresolved facts are
+retained, including readable records created before this policy. This reserves
+durable journal space only; Host ingress, database connections and physical
+resource reclamation retain their independent owners and qualification gates.

@@ -1,5 +1,5 @@
 import type {InteractiveSessionDependencies} from "../ports/outbound/interactive-session-ports.js";
-import {sameScope, validateRecord, type SessionRecord, type SessionRef, type SessionReply} from "../../domain/session.js";
+import {sameScope, terminal, validateRecord, type SessionRecord, type SessionRef, type SessionReply} from "../../domain/session.js";
 
 export interface Mutation {readonly record: SessionRecord; readonly reply: SessionReply}
 export type MutationResult = {readonly reply: SessionReply; readonly record?: SessionRecord};
@@ -20,9 +20,13 @@ export async function mutateSession(deps: InteractiveSessionDependencies, ref: S
   }
   return {reply: {status: "unavailable"}};
 }
-export function priorCommand(record: SessionRecord, commandId: string, fingerprint: string): SessionReply | undefined {
+/** Each unrequested live input still needs room for its first durable interrupt. */
+export function interruptReservations(record: SessionRecord): number {
+  return record.inputs.reduce((count, input) => count + (terminal(input.status) || input.cancellationRequested ? 0 : 1), 0);
+}
+export function priorCommand(record: SessionRecord, commandId: string, fingerprint: string, reservedInterrupts = 0): SessionReply | undefined {
   const prior = record.commands.find(item => item.commandId === commandId);
-  if (!prior) {return record.commands.length >= record.limits.commands ? {status: "backpressure"} : undefined;}
+  if (!prior) {return record.commands.length + reservedInterrupts >= record.limits.commands ? {status: "backpressure"} : undefined;}
   return {status: prior.fingerprint !== fingerprint ? "conflict" : prior.disposition === "unknown" ? "unknown" : "duplicate"};
 }
 export function command(record: SessionRecord, commandId: string, fingerprint: string): SessionRecord {
