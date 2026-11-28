@@ -10,6 +10,14 @@ const object = (value: unknown): Record<string, unknown> => {
 };
 
 interface Plan { executable: string; argv: string[]; cwd: string }
+async function hasMatchingAncestor(plan: Plan, ancestors: readonly number[]): Promise<boolean> {
+  for (const pid of ancestors.slice(0, -1)) {
+    const argv = (await readFile(`/proc/${pid}/cmdline`, 'utf8')).split('\0').filter(Boolean);
+    if (JSON.stringify(argv.slice(1)) !== JSON.stringify(plan.argv)) { continue; }
+    if (await readlink(`/proc/${pid}/exe`) === plan.executable && await readlink(`/proc/${pid}/cwd`) === plan.cwd) { return true; }
+  }
+  return false;
+}
 // Fixed three-stream CI capture. Linux procfs corroborates live children when
 // observed; spawnSync return metadata retains short children on either platform.
 // Capture identity is not OS executable attestation or artifact authentication.
@@ -35,6 +43,9 @@ export function observeEmbeddedProcesses(plans: readonly Plan[], capture: string
             parent = Number(/^PPid:\s+(\d+)$/mu.exec(status)?.[1]); ancestors.push(parent);
           }
           if (parent !== commandPid) { continue; }
+          // Forked descendants can retain the parent's exact argv before exec.
+          // They are not another original spawn; its return still fixes the PID.
+          if (await hasMatchingAncestor(plan, ancestors)) { continue; }
           const identity = JSON.stringify({ index, pid: Number(pid), executable, argv: argv.slice(1), cwd, commandPid, ancestors });
           assert.ok(!identities.has(index) || identities.get(index) === identity, 'duplicate original ER process');
           identities.set(index, identity);

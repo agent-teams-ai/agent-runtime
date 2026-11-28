@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { chmod, mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { test } from 'node:test';
+import { test, type TestContext } from 'node:test';
 import { tmpdir } from 'node:os';
 import { commandExit, embeddedObserverEnv, enumerateExecutionFiles, executionSelection, observeLine, packages,
   packageStreamPlans, assertMachOArm64, executePackage, partitionExecutionFiles, runCommand, workflowIdentity, selectShard, shardIds, validateInventory, validatePlatform } from './package-execution.ts';
@@ -66,7 +66,89 @@ async function embeddedFixture() {
   return { root, base, cwd, plans, sourceFiles };
 }
 
+const nativeObserverEntry = `import {spawnSync} from 'node:child_process';
+const identity = {pid:process.pid, parentPid:process.ppid, executable:process.execPath, argv:process.argv.slice(1), cwd:process.cwd()};
+await new Promise((resolve,reject) => process.stdout.write(JSON.stringify(identity)+'\\n', error => error ? reject(error) : resolve()));
+if (process.argv[2] === '0' && process.env.CI_ER_NATIVE_DESCENDANT === '1' && process.env.CI_ER_NATIVE_DEPTH !== '1') {
+  const child = spawnSync(process.execPath, process.argv.slice(1), {env:{...process.env,CI_ER_NATIVE_DEPTH:'1'},stdio:'inherit'});
+  if (child.error || child.status !== 0) {throw child.error ?? new Error('native descendant failed: '+child.status);}
+} else {
+  process.stdin.resume();
+  await new Promise(resolve => process.stdin.once('end', resolve));
+}
+`;
+interface NativeIdentity { pid: number; parentPid: number; executable: string; argv: string[]; cwd: string }
+function startObserverChild(argv: string[], cwd: string, descendant: boolean) {
+  const env: NodeJS.ProcessEnv = {...process.env, CI_ER_NATIVE_DESCENDANT: descendant ? '1' : '0'};
+  delete env.NODE_OPTIONS; delete env.NODE_TEST_CONTEXT; delete env.CI_ER_NATIVE_DEPTH;
+  const child = spawn(process.execPath, argv, {cwd, env, stdio: 'pipe'});
+  const closed = new Promise<number | null>(_resolve => {child.once('close', _resolve);});
+  let output = '', errors = '';
+  child.stderr.on('data', bytes => {errors += String(bytes);});
+  const ready = new Promise<NativeIdentity[]>((_resolve, reject) => {
+    child.once('error', reject);
+    child.stdout.on('data', bytes => {
+      output += String(bytes);
+      const lines = output.split('\n').slice(0, -1);
+      if (lines.length < (descendant ? 2 : 1)) {return;}
+      try {_resolve(lines.map(line => JSON.parse(line) as NativeIdentity));} catch (error) {reject(error);}
+    });
+    void closed.then(code => {reject(new Error(`native observer fixture exited before readiness: ${code}; ${errors}`)); return null;});
+  });
+  return {child, closed, ready};
+}
+async function nativeObserverFixture(t: TestContext, mode: 'descendant' | 'sibling') {
+  const root = await mkdtemp(join(tmpdir(), 'er-native-candidates-TEST-'));
+  const children: ReturnType<typeof startObserverChild>[] = [];
+  t.after(async () => {
+    for (const {child} of children) {child.stdin.end();}
+    const outcomes = await Promise.all(children.map(({closed}) => closed));
+    assert.deepEqual(outcomes, children.map(() => 0), 'join every original and its synchronous native descendant');
+    await rm(root, {recursive: true, force: true});
+  });
+  const entry = join(root, 'entry.mjs'); await writeFile(entry, nativeObserverEntry);
+  const plans = [0, 1, 2].map(index => ({executable: process.execPath, argv: [entry, String(index)], cwd: root}));
+  const records: Record<string, unknown>[] = [];
+  for (const [index, plan] of plans.entries()) {
+    const original = startObserverChild(plan.argv, root, mode === 'descendant' && index === 0); children.push(original);
+    const nativeIdentities = await original.ready; const identity = nativeIdentities[0]!;
+    assert.deepEqual(identity, {pid: original.child.pid, parentPid: process.pid, ...plan});
+    if (nativeIdentities[1]) {
+      assert.equal(nativeIdentities[1].parentPid, original.child.pid);
+      assert.notEqual(nativeIdentities[1].pid, original.child.pid);
+      assert.deepEqual((await readFile(`/proc/${nativeIdentities[1].pid}/cmdline`, 'utf8')).split('\0').filter(Boolean).slice(1), plan.argv);
+    }
+    records.push({index, actualPid: original.child.pid, runnerPid: process.pid, actualExecutable: identity.executable, actualCwd: identity.cwd, argv: identity.argv});
+  }
+  if (mode === 'sibling') {
+    const duplicate = startObserverChild(plans[0]!.argv, root, false); children.push(duplicate);
+    assert.deepEqual((await duplicate.ready)[0], {pid: duplicate.child.pid, parentPid: process.pid, ...plans[0]!});
+  }
+  await writeFile(join(root, 'processes.json'), JSON.stringify(records));
+  return {root, plans, records};
+}
+
 function registerEmbeddedCaptureTests(): void {
+test('ER live observer distinguishes an actual same-argv native descendant from its original spawn', {skip: process.platform !== 'linux'}, async t => {
+  const f = await nativeObserverFixture(t, 'descendant');
+  // All native candidates remain alive. Immediate stop joins the first complete
+  // procfs scan, which began before its first await; no sleep selects the race.
+  await observeEmbeddedProcesses(f.plans, f.root, process.pid)();
+  for (const [index, original] of f.records.entries()) {
+    const identity = JSON.parse(await readFile(join(f.root, `process-${index}.identity.json`), 'utf8'));
+    assert.equal(identity.osObserved, true);
+    assert.equal(identity.pid, original.actualPid);
+    assert.deepEqual(identity.ancestors, [process.pid]);
+  }
+});
+
+test('ER live observer still rejects distinct sibling originals with identical argv', {skip: process.platform !== 'linux'}, async t => {
+  const f = await nativeObserverFixture(t, 'sibling');
+  await assert.rejects(observeEmbeddedProcesses(f.plans, f.root, process.pid)(), {
+    name: 'AssertionError', code: 'ERR_ASSERTION', message: 'duplicate original ER process',
+  });
+});
+
 test('ER inherited two destinations break a nested one-reporter Node test; bounded spawn capture and OS corroboration preserve original children and three streams', async t => {
   // Old regression: a real nested --test inherits two destinations and only
   // package-execution's reporter. New code must preserve its original output.
