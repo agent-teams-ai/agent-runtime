@@ -202,12 +202,13 @@ const detectedSourceFeatures = async (context, parsed, visited) => {
   return { detected, direct, issues, overflow };
 };
 
-const ARCHITECTURE_TOOLING = /^scripts\/architecture\/[^/]+\.mjs$/u;
+const ARCHITECTURE_TOOLING = /^scripts\/architecture\/(?:[^/]+\.mjs|public-api-oracle-test-support\.ts)$/u;
 const separators = (value) => String(value).replaceAll("\\", "/");
 
 // Package-owned tests may load repo architecture tooling as an external
 // helper. The specifier must be a string literal relative path whose
-// canonical repository identity is exactly `scripts/architecture/*.mjs`.
+// canonical repository identity is `scripts/architecture/*.mjs` or the one
+// declared typed public-API oracle entrypoint. Other TypeScript helpers stay closed.
 // Feature tests, production sources, and any other repo-script path stay
 // on the ordinary filesystem-identity failure.
 const packageArchitectureToolingLoad = (context, sourcePath, specifier) => {

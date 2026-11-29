@@ -4,7 +4,7 @@ import { join } from "node:path";
 import test, { type TestContext } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import * as composition from "../../../dist/composition.js";
+import * as composition from "../../dist/composition.js";
 
 const runtimeExports = [
   "OrdinaryCodexAuthCleanupIndeterminate",
@@ -56,8 +56,8 @@ const assertPrivateTypesStayClosed = (declaration: string): void => {
 };
 
 const assertPrivateTypesStayTransitivelyClosed = async (context: TestContext): Promise<void> => {
-  const packageRoot = fileURLToPath(new URL("../../../", import.meta.url));
-  const repositoryRoot = fileURLToPath(new URL("../../../../../../", import.meta.url));
+  const packageRoot = fileURLToPath(new URL("../../", import.meta.url));
+  const repositoryRoot = fileURLToPath(new URL("../../../../../", import.meta.url));
   const { createNativePublicApiFixture } = await import(pathToFileURL(join(
     repositoryRoot, "scripts/architecture/public-api-oracle-test-support.ts",
   )).href) as {
@@ -75,7 +75,7 @@ const assertPrivateTypesStayTransitivelyClosed = async (context: TestContext): P
 
 test("composition has an exact runtime surface and a curated type-only contract closure", async t => {
   assert.deepEqual(Object.keys(composition).toSorted(), [...runtimeExports]);
-  const declaration = await readFile(new URL("../../../dist/composition.d.ts", import.meta.url), "utf8");
+  const declaration = await readFile(new URL("../../dist/composition.d.ts", import.meta.url), "utf8");
   assertPrivateTypesStayClosed(declaration);
   await assertPrivateTypesStayTransitivelyClosed(t);
   for (const name of [
@@ -90,7 +90,7 @@ test("composition has an exact runtime surface and a curated type-only contract 
 });
 
 test("package root remains portable and the privacy oracle rejects a leaked implementation type", async () => {
-  const rootDeclaration = await readFile(new URL("../../../dist/index.d.ts", import.meta.url), "utf8");
+  const rootDeclaration = await readFile(new URL("../../dist/index.d.ts", import.meta.url), "utf8");
   for (const name of [
     "CredentialGenerationField",
     "DispatchBindingHead",

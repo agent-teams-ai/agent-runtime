@@ -1756,6 +1756,72 @@
       "expected": [{ "code": "FM_FILESYSTEM_IDENTITY", "path": "tests/helpers/load.ts", "line": 1 }]
     },
     {
+      "name": "package-test-loads-exact-typed-public-api-oracle",
+      "files": {
+        "tests/package/oracle.test.ts": "const { createNativePublicApiFixture } = await import(pathToFileURL(join(root, 'scripts/architecture/public-api-oracle-test-support.ts')).href);\nvoid createNativePublicApiFixture;\n"
+      },
+      "expected": []
+    },
+    {
+      "name": "package-test-literal-loads-exact-typed-public-api-oracle",
+      "files": {
+        "tests/package/oracle.test.ts": "import { createNativePublicApiFixture } from '../../scripts/architecture/public-api-oracle-test-support.ts';\nvoid createNativePublicApiFixture;\n"
+      },
+      "expected": []
+    },
+    {
+      "name": "feature-test-rejects-typed-public-api-oracle",
+      "files": {
+        "tests/features/alpha/oracle.test.ts": "const { createNativePublicApiFixture } = await import(join(root, 'scripts/architecture/public-api-oracle-test-support.ts'));\nvoid createNativePublicApiFixture;\n"
+      },
+      "expected": [
+        {
+          "code": "FM_NONLITERAL_LOADING",
+          "path": "tests/features/alpha/oracle.test.ts",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "name": "package-test-rejects-unlisted-typed-architecture-helper",
+      "files": {
+        "tests/package/oracle.test.ts": "const { read } = await import(join(root, 'scripts/architecture/another-helper.ts'));\nvoid read;\n"
+      },
+      "expected": [
+        {
+          "code": "FM_NONLITERAL_LOADING",
+          "path": "tests/package/oracle.test.ts",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "name": "package-test-rejects-nested-typed-oracle-copy",
+      "files": {
+        "tests/package/oracle.test.ts": "const { read } = await import(join(root, 'scripts/architecture/nested/public-api-oracle-test-support.ts'));\nvoid read;\n"
+      },
+      "expected": [
+        {
+          "code": "FM_NONLITERAL_LOADING",
+          "path": "tests/package/oracle.test.ts",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "name": "package-test-typed-oracle-rejects-extra-literals",
+      "files": {
+        "tests/package/oracle.test.ts": "const { read } = await import(join('root', 'scripts/architecture/public-api-oracle-test-support.ts'));\nvoid read;\n"
+      },
+      "expected": [
+        {
+          "code": "FM_NONLITERAL_LOADING",
+          "path": "tests/package/oracle.test.ts",
+          "line": 1
+        }
+      ]
+    },
+    {
       "name": "symlinked-test-file-fails-closed",
       "files": { "tests/features/alpha/value.test.ts": "import { value } from '../../../src/features/alpha/domain/value.js';\nvoid value;\n" },
       "symlinks": [{ "path": "tests/features/alpha/value.test.ts", "target": "symlink-targets/value.fixture", "kind": "file" }],

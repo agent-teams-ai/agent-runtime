@@ -271,9 +271,16 @@ imports, declared runtime and type edges, cycles, nonempty declared layers, and
 undeclared shared/common/utils/module ownership. It also verifies feature
 README ownership, feature-test colocation, and the two curated package export
 map entries. Package-owned tests under `tests/package/` may load repository
-architecture tooling at `scripts/architecture/*.mjs` in two forms: a
-string-literal relative specifier whose canonical path is that directory, or a
-dynamic `import()` whose only string literal is that repo-relative path. The
+architecture tooling at `scripts/architecture/*.mjs` and the exact typed
+entrypoint `scripts/architecture/public-api-oracle-test-support.ts` in two forms:
+a string-literal relative specifier whose canonical path is one of those targets,
+or a dynamic `import()` whose only string literal is that repo-relative path.
+The typed entrypoint owns the existing native public-API test oracle; this does
+not admit other `.ts` helpers or nested script paths. Provider Access's curated
+package-surface test lives under `tests/package/` and remains selected by its
+mandatory package test script. Its full export, privacy and native closure
+assertions are preserved. The accepted CMS/FMS pins and production scope do
+not change. The
 checker classifies both as external tooling. The dynamic form is the
 Foundation-compatible load: a relative specifier into the root package is a
 cross-package edge and a runtime cycle, while a computed `import()` stays a
