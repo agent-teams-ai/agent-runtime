@@ -17,7 +17,7 @@ code_anchors:
 
 # Engineering Foundation adoption
 
-Status: active consumer policy; the published Foundation 4.2.0, Docs 0.7.0 and managed adapter 0.9.0 graph has passed its retained managed lifecycle. Ordinary installed native checks, portable Docs qualification and complete consumer delivery remain pending.
+Status: active consumer policy; the published Foundation 4.2.0, Docs 0.7.0 and managed adapter 0.9.0 graph has passed its retained managed lifecycle, strict Node 24/26 compatibility and five installed portable Docs scenarios. Complete native qualification and trusted consumer delivery remain pending; the source-bound observations and outstanding architecture refusal are recorded below.
 
 Agent Runtime uses Engineering Foundation only as development tooling. Runtime
 code must not import it. Installation alone never enables policy: every active
@@ -365,9 +365,59 @@ has SHA-256 `224e7e6c72e12ef4f01396378cc3b223e66f1d26df96e50e03dc8c23b2be505b`;
 the actual workspace preserves both the Bun denial and the scoped override.
 The seven generated images are retained unchanged when the separately reviewed
 native corrections are composed. No later dependency resolution is applied.
-Fresh complete native, portable, security and trusted consumer qualification
-remain pending; the earlier failures and lifecycle results retain their
-original identities.
+The subsequent native observations below apply to this exact graph. Earlier
+failures and lifecycle results retain their original identities.
+
+### Installed qualification and remaining architecture gate
+
+Candidate `44f85ea2b99dc18076c57a3eb15636b22a84d0c8` passed its
+[original Node compatibility run](https://github.com/agent-teams-ai/agent-runtime/actions/runs/46235322206)
+on physical Node 24.21.0 and 26.12.1, including strict frozen installation,
+package builds and the real published native public-API controls. The
+[original Nightly](https://github.com/agent-teams-ai/agent-runtime/actions/runs/46235408065)
+also passed installed quality and the complete portable Docs lane. Its
+architecture gate rejected one previously type-only relationship whose inline
+type syntax retained a runtime module request under the published parser
+contract. The same bounded source census confirmed three further mismatches
+before correction; these were source findings, not additional executed failures. Explicit
+declaration-level `import type` and `export type` preserved those accepted
+edges without changing the profile or runtime validation.
+
+Candidate `64fd58fe670df5d18f227249cfc46bab69a69308` then passed that GET
+census and [both compatibility lanes](https://github.com/agent-teams-ai/agent-runtime/actions/runs/46236628038).
+Its [Nightly Docs job](https://github.com/agent-teams-ai/agent-runtime/actions/runs/46236550326/job/141263748816)
+passed strict qualification typechecking, all five semantic checks, all 30
+serial checks and all five portable scenarios, with no skips or cancellations
+in those Docs sets. Portable execution took 421042.551863 ms. Each scenario
+used the installed SDK and asserted its exact twelve receipt checks:
+`info`, `find`, `preview`, `crash`, `doctor`, `recover`, `receipt`,
+`parent`, `apply`, `index`, `check` and `source-unchanged`. The passing
+test and physical-scope observations establish that assertion; the job did
+not print the raw receipt JSON as a separately decoded artifact.
+
+The same candidate's [installed quality job](https://github.com/agent-teams-ai/agent-runtime/actions/runs/46236550326/job/141263748879)
+reported Foundation 4.2.0 `quality.source-coverage: passed` with zero diagnostics.
+The logged public command start and passed result span approximately 18.38
+seconds; this is one observed run within the existing 300000 ms ceiling.
+The ordinary lint job reported zero warnings and errors on 1795 files, after
+the earlier actual missing-braces refusal and its source correction. These
+successful checks remain separate from complete consumer qualification.
+
+The [architecture job on 64fd58fe](https://github.com/agent-teams-ai/agent-runtime/actions/runs/46236550326/job/141263748779)
+passed 333 of 334 FMS tests and refused the two native API tests' loading
+of the new typed root helper. Its existing public tooling route admitted
+only package-owned tests and legacy `.mjs` paths. The prepared correction
+places Provider Access's package-surface test under its package owner and
+adds only the existing typed oracle entrypoint to that closed route, with
+positive and rejecting fixtures. All 31 Provider Access test files remain
+selected once, all public-surface assertions remain, and no production root,
+CMS/FMS pin, historical baseline or managed image changes. Fresh full native
+execution of that correction is still required.
+
+Trusted Docs independently remains refused with
+`DOCS_GATE_POLICY_REJECTED` because the current Central consumer policy does
+not yet match the target generation. Native and portable success does not
+authorize that transition or establish final delivery.
 
 ## Retained Foundation 1.7.2 source upgrade
 

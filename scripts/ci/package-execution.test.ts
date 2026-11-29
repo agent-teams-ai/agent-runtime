@@ -302,6 +302,10 @@ test('source inventory rejects missing sixth build, added package, test change a
   assert.throws(() => validateInventory([...entries, { root: 'packages/contexts/new', manifest: {} }], root));
   const changed = structuredClone(entries); changed[0]!.manifest.scripts.test += ' --test-name-pattern=canary';
   assert.throws(() => validateInventory(changed, root), /test script/);
+  const omittedPaPackageTests = entries.map(entry => entry.root === 'packages/contexts/provider-access'
+    ? { ...entry, manifest: { ...entry.manifest, scripts: { ...entry.manifest.scripts,
+      test: 'node --test --test-concurrency=1 tests/features/contained-turn-access/*.test.ts' } } } : entry);
+  assert.throws(() => validateInventory(omittedPaPackageTests, root), /whole-package test script/);
   const hook = structuredClone(entries); Object.assign(hook[0]!.manifest.scripts, { pretest: 'echo skipped' });
   assert.throws(() => validateInventory(hook, root), /lifecycle hook/);
 });
