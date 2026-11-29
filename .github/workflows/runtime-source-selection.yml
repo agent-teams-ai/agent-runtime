@@ -1,0 +1,186 @@
+# Read-only construction on the exact reviewed Runtime source-lock checkpoint.
+name: Runtime managed source selection
+
+on:
+  push:
+    branches: [prep/runtime-source-selection-20261129-8441]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runtime-source-selection-8441
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: control
+    env:
+      PNPM_MAX_WORKERS: "2"
+      NODE_OPTIONS: "--max-old-space-size=512"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          path: control
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: 25214015324e969072f3f861e0def432d3fa1891
+          path: consumer-source
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: agent-teams-ai/agent-teams-orchestrator
+          ref: e5a7348e7c1ad0ca5478ef58b395a7ab2a11094f
+          path: prepared-source
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: agent-teams-ai/.github
+          ref: 14a30449f4dc9736fd680b62aa3ea86567cc10e5
+          path: central-source
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Setup the existing Node 24 Corepack source
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24.21.0
+          package-manager-cache: false
+
+      - name: Setup the exact current consumer Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 26.11.1
+          package-manager-cache: false
+
+      - name: Enable the unchanged repository pnpm through its existing Corepack route
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(node --version)" = v26.11.1
+          test "$(tr -d '\r\n' < .node-version)" = 26.11.1
+          selectedNode="$(node -p 'process.execPath')"
+          corepackJs="$RUNNER_TOOL_CACHE/node/24.21.0/$(node -p 'process.arch')/lib/node_modules/corepack/dist/corepack.js"
+          test -f "$corepackJs"
+          export COREPACK_HOME="$RUNNER_TEMP/runtime-source-selection-toolchain/corepack"
+          mkdir -p "$RUNNER_TEMP/runtime-source-selection-toolchain/bin" "$COREPACK_HOME"
+          printf '#!/bin/sh\nexec "%s" "%s" pnpm "$@"\n' "$selectedNode" "$corepackJs" > "$RUNNER_TEMP/runtime-source-selection-toolchain/bin/pnpm"
+          chmod 755 "$RUNNER_TEMP/runtime-source-selection-toolchain/bin/pnpm"
+          printf '%s\n' "$RUNNER_TEMP/runtime-source-selection-toolchain/bin" >> "$GITHUB_PATH"
+          printf 'COREPACK_HOME=%s\n' "$COREPACK_HOME" >> "$GITHUB_ENV"
+          test "$(node -p 'require("./package.json").packageManager')" = pnpm@11.18.0
+          test "$("$selectedNode" "$corepackJs" pnpm --version)" = 11.18.0
+
+      - name: Bind the reviewed source, selector and frozen dependency owner
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "agent-teams-ai/agent-runtime"
+          test "$GITHUB_REPOSITORY_ID" = "1314129620"
+          test "$GITHUB_EVENT_NAME" = "push"
+          test "$GITHUB_REF" = "refs/heads/prep/runtime-source-selection-20261129-8441"
+          test "$(node --version)" = "v26.11.1"
+          test "$(pnpm --version)" = "11.18.0"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_SHA" = "$GITHUB_WORKFLOW_SHA"
+          test "$(git show -s --format=%P HEAD)" = "25214015324e969072f3f861e0def432d3fa1891"
+          git diff --exit-code 25214015324e969072f3f861e0def432d3fa1891 HEAD -- . ':(exclude).github/workflows/runtime-source-selection.yml'
+          test -z "$(git status --porcelain)"
+          consumer="$(realpath "$GITHUB_WORKSPACE/consumer-source")"
+          prepared="$(realpath "$GITHUB_WORKSPACE/prepared-source")"
+          central="$(realpath "$GITHUB_WORKSPACE/central-source")"
+          test "$(git -C "$consumer" rev-parse HEAD)" = "25214015324e969072f3f861e0def432d3fa1891"
+          test "$(git -C "$consumer" rev-parse 'HEAD^{tree}')" = "0cdcf1639abbfb7986543aee69421bda6e68fc6a"
+          test "$(git -C "$prepared" rev-parse HEAD)" = "e5a7348e7c1ad0ca5478ef58b395a7ab2a11094f"
+          test "$(git -C "$prepared" rev-parse 'HEAD^{tree}')" = "b91d68346cdfdda40a9e79ccbb3858cbd3c09dd2"
+          test "$(git -C "$central" rev-parse HEAD)" = "14a30449f4dc9736fd680b62aa3ea86567cc10e5"
+          test "$(git -C "$central" rev-parse 'HEAD^{tree}')" = "a07e51c4568f0c3fce7801cce9cc2801c2d1225e"
+          selector="$prepared/.github/scripts/orchestrator-selected-lock.mjs"
+          test "$(git hash-object "$selector")" = "38ccd3802b2a4c3d021489dcb29e2683e701097b"
+          evidence="$RUNNER_TEMP/runtime-source-selection"
+          mkdir "$evidence" "$evidence/selected"
+          printf 'EVIDENCE=%s\nCONSUMER_ROOT=%s\nCENTRAL_ROOT=%s\nBUILDER_ROOT=%s\nSELECTOR=%s\n' "$evidence" "$consumer" "$central" "$prepared" "$selector" >> "$GITHUB_ENV"
+          git rev-parse HEAD > "$evidence/executor-head.txt"
+          for name in consumer-source prepared-source central-source; do
+            git -C "$GITHUB_WORKSPACE/$name" show -s --format='%H%n%T%n%P%n%an%n%ae%n%cn%n%ce' HEAD > "$evidence/$name.txt"
+            test -z "$(git -C "$GITHUB_WORKSPACE/$name" status --porcelain)"
+          done
+          node --version > "$evidence/node-version.txt"
+          pnpm --version > "$evidence/pnpm-version.txt"
+      - name: Install the unchanged Central dependency graph
+        working-directory: central-source
+        run: |
+          set -euo pipefail
+          set +e
+          pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile > "$EVIDENCE/install.log" 2>&1
+          result=$?
+          set -e
+          printf '%s\n' "$result" > "$EVIDENCE/install-exit-code.txt"
+          cat "$EVIDENCE/install.log"
+          exit "$result"
+      - name: Construct the exact source-bound selected lock
+        working-directory: central-source
+        run: |
+          set -euo pipefail
+          parser_root="$(dirname "$(node -p 'require.resolve("yaml/package.json")')")"
+          test "$(node -p 'require("yaml/package.json").version')" = "2.9.0"
+          parser="$RUNNER_TEMP/runtime-selection-yaml"
+          test ! -e "$parser"
+          cp -R "$parser_root" "$parser"
+          cp "$parser/package.json" "$EVIDENCE/parser-package.json"
+          closure="$CENTRAL_ROOT/governance/docs-runtime-closures/sha256-9f6614c8e0402b400053af5cb46c422ff237962994b6bcadc58021367d2a806a.json"
+          cp "$CONSUMER_ROOT/pnpm-lock.yaml" "$EVIDENCE/source-pnpm-lock.yaml"
+          cp "$closure" "$EVIDENCE/target-runtime-closure.json"
+          set +e
+          timeout --signal=TERM --kill-after=10s 300s node "$SELECTOR" construct \
+            --source-lock "$CONSUMER_ROOT/pnpm-lock.yaml" \
+            --source-lock-sha256 sha256:d55cc209300d6760aa663129d2db9642c54538f24039d30b75ba3814b29edd49 \
+            --source-repository "$CONSUMER_ROOT" \
+            --source-revision 25214015324e969072f3f861e0def432d3fa1891 \
+            --canonical-closure "$closure" \
+            --closure-sha256 sha256:9f6614c8e0402b400053af5cb46c422ff237962994b6bcadc58021367d2a806a \
+            --yaml-module "$parser/dist/index.js" \
+            --output-dir "$EVIDENCE/selected" > "$EVIDENCE/constructor.log" 2>&1
+          result=$?
+          set -e
+          printf '%s\n' "$result" > "$EVIDENCE/constructor-exit-code.txt"
+          cat "$EVIDENCE/constructor.log"
+          if [ "$result" -eq 0 ]; then
+            selected="$EVIDENCE/selected/selected-target-lock.yaml"
+            report="$EVIDENCE/selected/selected-target-lock-report.json"
+            test -f "$selected" && test ! -L "$selected"
+            test -f "$report" && test ! -L "$report"
+            test "$(wc -c < "$selected")" -le 1048576
+            test "$(wc -c < "$report")" -le 65536
+            for name in selected/selected-target-lock.yaml selected/selected-target-lock-report.json constructor-exit-code.txt; do
+              file="$EVIDENCE/$name"
+              bytes="$(wc -c < "$file")"
+              digest="$(sha256sum "$file" | cut -d ' ' -f 1)"
+              blob="$(git hash-object "$file")"
+              chunks=$(( ((bytes + 2) / 3 * 4 + 4095) / 4096 ))
+              printf 'RUNTIME_FILE_BEGIN name=%s bytes=%s sha256=%s git_blob=%s chunks=%s\n' "$name" "$bytes" "$digest" "$blob" "$chunks"
+              base64 --wrap=4096 "$file" | awk '{if (length($0) > 4096) exit 1; printf "RUNTIME_FILE_CHUNK %06d %s\n", NR, $0}'
+              printf 'RUNTIME_FILE_END name=%s chunks=%s\n' "$name" "$chunks"
+            done
+          fi
+          for name in control consumer-source prepared-source central-source; do
+            git -C "$GITHUB_WORKSPACE/$name" diff --exit-code HEAD
+            test -z "$(git -C "$GITHUB_WORKSPACE/$name" ls-files --others --exclude-standard)"
+          done
+          exit "$result"
+      - name: Retain the original constructor evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: runtime-source-selection-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/runtime-source-selection/
+          if-no-files-found: error
+          retention-days: 7
