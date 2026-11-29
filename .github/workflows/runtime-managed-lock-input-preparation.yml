@@ -1,0 +1,119 @@
+# Source-lock preparation only; no managed upgrade, qualification or adoption.
+name: Runtime managed lock input preparation
+
+on:
+  push:
+    branches: [prep/runtime-source-lock-20261129-8441]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runtime-source-lock-preparation-8441
+  cancel-in-progress: false
+
+jobs:
+  resolve:
+    if: ${{ github.ref == 'refs/heads/prep/runtime-source-lock-20261129-8441' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      SOURCE_REVISION: fea70b287d92349379c96e4b3e42acf5f0f3eee3
+      SOURCE_TREE: b01a22b2e21a6820b04c8b6d3e81ba6b29f85246
+      PNPM_MAX_WORKERS: "2"
+      NODE_OPTIONS: "--max-old-space-size=512"
+      npm_config_engine_strict: "true"
+      npm_config_strict_peer_dependencies: "true"
+      npm_config_ignore_scripts: "true"
+      npm_config_ignore_pnpmfile: "true"
+      npm_config_verify_store_integrity: "true"
+    steps:
+      - name: Checkout the exact preparation source with full history
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Bind the unchanged consumer and retain its original inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "agent-teams-ai/agent-runtime"
+          test "$GITHUB_REPOSITORY_ID" = "1314129620"
+          test "$GITHUB_EVENT_NAME" = "push"
+          test "$GITHUB_REF" = "refs/heads/prep/runtime-source-lock-20261129-8441"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_SHA" = "$GITHUB_WORKFLOW_SHA"
+          test "$(git show -s --format=%P HEAD)" = "$SOURCE_REVISION"
+          test "$(git rev-parse "$SOURCE_REVISION^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse --is-shallow-repository)" = false
+          git diff --exit-code "$SOURCE_REVISION" HEAD -- . ':(exclude).github/workflows/runtime-managed-lock-input-preparation.yml'
+          test -z "$(git status --porcelain)"
+          evidence="$RUNNER_TEMP/runtime-source-lock-preparation"
+          mkdir "$evidence"
+          printf 'SOURCE_LOCK_EVIDENCE=%s\n' "$evidence" >> "$GITHUB_ENV"
+          git rev-parse HEAD HEAD^{tree} > "$evidence/executor-source.txt"
+          git show -s --format='%H%n%T%n%P%n%an%n%ae%n%cn%n%ce' "$SOURCE_REVISION" > "$evidence/consumer-source.txt"
+          git show "$SOURCE_REVISION:pnpm-lock.yaml" > "$evidence/before-pnpm-lock.yaml"
+          cp package.json pnpm-workspace.yaml .node-version "$evidence/"
+          printf 'ae6ce482856d1e084d3375e0814fb418140cec975d8740259a266620c64b5a69  %s\n' "$evidence/before-pnpm-lock.yaml" | sha256sum --check
+
+      - name: Setup the existing Node 24 Corepack source
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24.21.0
+          package-manager-cache: false
+
+      - name: Setup the exact current consumer Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 26.11.1
+          package-manager-cache: false
+
+      - name: Enable the unchanged repository pnpm through its existing Corepack route
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(node --version)" = v26.11.1
+          test "$(tr -d '\r\n' < .node-version)" = 26.11.1
+          selectedNode="$(node -p 'process.execPath')"
+          corepackJs="$RUNNER_TOOL_CACHE/node/24.21.0/$(node -p 'process.arch')/lib/node_modules/corepack/dist/corepack.js"
+          test -f "$corepackJs"
+          export COREPACK_HOME="$RUNNER_TEMP/runtime-source-lock-toolchain/corepack"
+          mkdir -p "$RUNNER_TEMP/runtime-source-lock-toolchain/bin" "$COREPACK_HOME"
+          printf '#!/bin/sh\nexec "%s" "%s" pnpm "$@"\n' "$selectedNode" "$corepackJs" > "$RUNNER_TEMP/runtime-source-lock-toolchain/bin/pnpm"
+          chmod 755 "$RUNNER_TEMP/runtime-source-lock-toolchain/bin/pnpm"
+          printf '%s\n' "$RUNNER_TEMP/runtime-source-lock-toolchain/bin" >> "$GITHUB_PATH"
+          printf 'COREPACK_HOME=%s\n' "$COREPACK_HOME" >> "$GITHUB_ENV"
+          test "$(node -p 'require("./package.json").packageManager')" = pnpm@11.18.0
+          test "$("$selectedNode" "$corepackJs" pnpm --version)" = 11.18.0
+          node --version > "$SOURCE_LOCK_EVIDENCE/node-version.txt"
+          "$selectedNode" "$corepackJs" pnpm --version > "$SOURCE_LOCK_EVIDENCE/pnpm-version.txt"
+
+      - name: Resolve only the two colliding transitive dependency families
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          timeout --signal=TERM --kill-after=10s 300s pnpm update --lockfile-only --ignore-scripts --ignore-pnpmfile --no-save --depth Infinity --network-concurrency=4 fast-uri graceful-fs --reporter=append-only > "$SOURCE_LOCK_EVIDENCE/resolver.log" 2>&1
+          result=$?
+          set -e
+          printf '%s\n' "$result" > "$SOURCE_LOCK_EVIDENCE/resolver-exit-code.txt"
+          cat "$SOURCE_LOCK_EVIDENCE/resolver.log"
+          cp pnpm-lock.yaml "$SOURCE_LOCK_EVIDENCE/after-pnpm-lock.yaml"
+          git status --porcelain=v1 > "$SOURCE_LOCK_EVIDENCE/worktree-status.txt"
+          git diff --binary HEAD -- pnpm-lock.yaml > "$SOURCE_LOCK_EVIDENCE/pnpm-lock.patch"
+          git diff --exit-code HEAD -- . ':(exclude)pnpm-lock.yaml'
+          test -z "$(git ls-files --others --exclude-standard)"
+          sha256sum "$SOURCE_LOCK_EVIDENCE/before-pnpm-lock.yaml" "$SOURCE_LOCK_EVIDENCE/after-pnpm-lock.yaml" > "$SOURCE_LOCK_EVIDENCE/lock-sha256.txt"
+          exit "$result"
+
+      - name: Retain the original resolver result and source evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: runtime-source-lock-preparation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/runtime-source-lock-preparation/
+          if-no-files-found: error
+          retention-days: 7
