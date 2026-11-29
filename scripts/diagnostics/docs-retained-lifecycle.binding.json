@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "repository": "agent-teams-ai/agent-runtime",
+  "source": {
+    "id": "1314129620",
+    "revision": "be8a55df3f5cf177a08fe7e2c5492c957872cbaf",
+    "tree": "aa357eee0fbb68a0c32cf796a7cebed6a0728d54",
+    "pnpm": "11.18.0"
+  },
+  "sourceCohort": "docs-2026-10-03-stable31",
+  "target": null,
+  "authority": null,
+  "controller": {
+    "version": "0.9.0",
+    "kernelVersion": "0.5.2",
+    "releaseRevision": "9285758e4bfb0bec9e67d8577162a34c158ef3ca",
+    "integrity": null,
+    "kernelIntegrity": null
+  }
+}
