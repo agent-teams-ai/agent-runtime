@@ -38,6 +38,7 @@ catalogs:
     "@anthropic-ai/claude-agent-sdk": "0.3.305"
     zod: "4.6.7"
 allowBuilds:
+  bun@1.4.3: false
   msgpackr-extract: false
   opencode-ai: true
 minimumReleaseAge: 0
