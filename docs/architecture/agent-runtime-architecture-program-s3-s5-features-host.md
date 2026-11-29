@@ -391,6 +391,50 @@ operation views remove Codex profile/version literals. Setup query/view types
 move once into their active owner; keep a frozen contained copy where necessary.
 Scope checks still require the Host tenant/project to match the bound handle.
 
+### S5 caller explanation acceptance
+
+Retain one bounded public-consumer example with S5-API's existing qualification
+evidence. It must explain a selected configuration and a recovery outcome without
+reading private stores or parsing message strings. Reuse S2 readback, typed
+outcome codes and S5-RELEASE's recorded selection; this is a projection check,
+not another configuration service, recovery engine or operation state machine.
+
+For a safe setting already selected by the ordinary Host, show its owning
+source/profile revision and when a change applies. Keep the operation's recorded
+selection distinct from a value intended for the next Host/operation under the
+selected contract. Reset/default/upgrade behavior is exercised when that setting
+supports it. A retained behavior snapshot never extends current PA/RS authority.
+Keep the operation view provider-neutral; provider-specific observations remain
+in their owning permitted inspection surface. Passive Runtime Configuration
+inspection is evidence of observed sources, not proof of effective provider
+configuration. In particular, an `observed-files-only` result with
+`precedence: not-evaluated` and `compatibility: unqualified` must retain that
+claim. Do not rename an inspection source's `applied` status into proof that a
+running engine applied it. Unproved effective configuration stays unavailable.
+
+For recovery, preserve the existing machine-readable reason and the confirmed
+revision/evidence needed to explain the safe next step. A view whose freshness
+cannot be established cannot authorize a command. The caller example maps
+`potential_acceptance` to observation/reconciliation, never automatic resubmission;
+`reconcile_required`/`owner_lost` does not prove physical termination. Accepted
+cancellation remains distinct from stopped execution and completed cleanup.
+Any suggested action is advisory: its command rechecks current scope, authority
+and preconditions. Expose only allowlisted caller-safe facts, never grants,
+credentials, private fences or raw causes. Scope refusal must not reveal another
+tenant's existence. Reuse existing public codes rather than a parallel error
+vocabulary; product wording and recovery UX remain with the consumer.
+
+| Consumer counterexample | Required result from the existing owner contract |
+| --- | --- |
+| Inspected file differs from the Host's retained selection; a supported reset or upgrade changes the next selection | The consumer distinguishes observed, currently selected and next-applied values without inventing effective provider evidence or changing admitted work |
+| Lost acceptance ACK, stale owner observation or cancel accepted before physical completion | The consumer shows uncertainty and the authorized observation/recovery route; no duplicate effect, false stop/cleanup claim or cross-scope disclosure |
+
+Use the existing independent owner oracles for the underlying effects and add
+only the missing projection assertion. These cases do not qualify a native
+deployment or expand OBS-ADOPT into a config reload or command channel. The
+[research record](https://github.com/agent-teams-ai/engineering-research/blob/main/docs/studies/decade-scale-architecture-follow-through-2026-11-28.md)
+contains the source reasoning and alternatives.
+
 ### OBS-ADOPT: live operation summary
 
 Deliver with S5-API, after the scoped CMS/package adoption and N2. This is the
