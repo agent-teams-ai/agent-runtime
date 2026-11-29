@@ -309,22 +309,126 @@ for (const arrival of ["during", "after"] as const) {
     };
     const opening = f.feature.session.open(ref, "open", "config-1", ["mcp"]); await f.factoryEntered.promise;
     const closing = f.feature.control.cleanup(ref); await custodyEntered.promise;
-    if (arrival === "after") {custodyRelease.resolve(); assert.equal((await closing).status, "accepted"); assert.equal((await f.feature.session.read(ref))!.status, "closed");}
+    if (arrival === "after") {custodyRelease.resolve(); assert.equal((await closing).status, "unknown"); assert.equal((await f.feature.session.read(ref))!.status, "reconcile_required");}
     f.factoryRelease.resolve(); await setImmediate(); // Drain the factory's promise callbacks at the selected custody boundary.
     assert.equal(f.calls.opened, 1);
     if (arrival === "during") {assert.equal(f.calls.closes, 0); custodyRelease.resolve(); assert.equal((await closing).status, "unknown");}
     assert.equal((await opening).status, "unknown", "a prior proof cannot discharge the new handle's incomplete custody");
     assert.equal(f.calls.closes, 1); assert.equal(f.calls.custody, 2, "unknown cleanup is not automatically retried by opening");
     assert.equal(readinessCalls, 0);
-    assert.equal((await f.gate.memory.read(ref))!.status, arrival === "after" ? "closed" : "reconcile_required", "failed writes preserve only the earlier durable facts");
+    assert.equal((await f.gate.memory.read(ref))!.status, "reconcile_required", "failed writes preserve only the earlier durable facts");
     f.gate.control.storeFault = "none";
-    assert.equal((await f.feature.control.cleanup(ref)).status, "unknown", "an earlier closed row cannot erase retained physical cleanup debt");
+    assert.equal((await f.feature.control.cleanup(ref)).status, "unknown", "an earlier no-handle proof cannot erase retained physical cleanup debt");
     assert.equal((await f.feature.session.read(ref))!.status, "reconcile_required");
     stopped = true; assert.equal((await f.feature.control.cleanup(ref)).status, "accepted");
     assert.equal(f.calls.closes, 1); assert.equal(f.calls.custody, 4); assert.equal((await opening).status, "unknown");
     assert.equal((await f.feature.session.read(ref))!.status, "closed");
     const successor = createInteractiveSessionFeature(f.deps);
     assert.equal((await successor.session.open(ref, "open", "config-1", ["mcp"])).status, "unknown"); assert.equal(f.calls.opened, 1);
+  });
+}
+
+test("a pending original factory prevents quiescent restore until its late handle has fresh custody", async context => {
+  const f = fixture(); const secondEntered = deferred<void>(); const secondRelease = deferred<void>();
+  const trace = {opened: [] as number[], readiness: [] as number[], closes: [] as number[], custody: [] as number[], handoffs: [] as number[]};
+  const drivers = new Map<number, typeof f.driver>(); let secondStopped = false;
+  const feature = createInteractiveSessionFeature({...f.deps, drivers: {open: async config => {
+    const generation = config.generation; trace.opened.push(generation);
+    const driver: typeof f.driver = {...f.driver, sessionRef: `TEST-original-generation-${generation}`,
+      checkReadiness: async () => {trace.readiness.push(generation); return {ok: true, value: undefined};},
+      close: async () => {trace.closes.push(generation); return {logicallyClosed: true, cleanup: "confirmed"};},
+      submit: async input => {trace.handoffs.push(generation);
+        return {ok: true, value: {...input, delivery: "client-consumed", providerAcceptance: "unknown"}};}};
+    drivers.set(generation, driver);
+    if (generation === 2) {secondEntered.resolve(); await secondRelease.promise;}
+    return {driver, capabilities: ["mcp"]};
+  }}, custody: {close: async target => {
+    trace.custody.push(target.generation);
+    if (target.generation === 2 && trace.custody.filter(generation => generation === 2).length > 1 && !secondStopped) {
+      return {outputDrained: true, resourcesStopped: false};
+    }
+    return {outputDrained: true, resourcesStopped: true, ownerClosure: {session: target, logicalClosed: true, grantsClosed: true}};
+  }}});
+  let original: ReturnType<typeof feature.session.restore> | undefined;
+  context.after(async () => {
+    secondStopped = true; secondRelease.resolve(); if (original) {await original;}
+    const current = await f.store.read(ref); if (current) {await feature.control.cleanup({...ref, generation: current.generation});}
+    // Fault controls must also retire their controlled handles if the owner failed the asserted invariant.
+    for (const [generation, driver] of drivers) {if (!trace.closes.includes(generation)) {await driver.close();}}
+  });
+  assert.equal((await feature.session.open(ref, "open", "config-1", ["mcp"])).status, "accepted");
+  assert.equal((await feature.control.checkpoint(ref)).status, "accepted");
+  assert.equal((await feature.control.cleanup(ref)).status, "accepted");
+  const secondRef = {...ref, generation: 2}; const thirdRef = {...ref, generation: 3};
+  original = feature.session.restore(ref, "restore-2", "config-1"); await secondEntered.promise;
+  const earlyCleanup = await feature.control.cleanup(secondRef);
+  const premature = await feature.session.restore(secondRef, "restore-3", "config-1");
+  assert.deepEqual(trace.opened, [1, 2], "h1.opening.quiescence");
+  assert.equal(earlyCleanup.status, "unknown"); assert.equal(premature.status, "unsupported");
+  const pending = (await f.store.read(ref))!;
+  assert.equal(pending.generation, 2); assert.equal(pending.status, "reconcile_required");
+  assert.equal(pending.commands.find(item => item.commandId === "restore-2")!.disposition, "unknown");
+  assert.equal(pending.commands.some(item => item.commandId === "restore-3"), false);
+  secondRelease.resolve(); assert.equal((await original).status, "unknown");
+  assert.deepEqual(trace.closes, [1, 2]); assert.deepEqual(trace.readiness, [1]); assert.deepEqual(trace.custody, [1, 2, 2]);
+  assert.equal((await feature.session.restore(secondRef, "restore-3", "config-1")).status, "unsupported");
+  secondStopped = true; assert.equal((await feature.control.cleanup(secondRef)).status, "accepted");
+  assert.equal((await feature.session.restore(secondRef, "restore-2", "config-1")).status, "unknown");
+  assert.equal((await feature.session.restore(secondRef, "restore-2", "changed-config")).status, "conflict");
+  assert.deepEqual(trace.opened, [1, 2]); assert.equal((await original).status, "unknown");
+  assert.equal((await feature.session.restore(secondRef, "restore-3", "config-1")).status, "accepted");
+  const successor = await f.store.read(ref); const cleanupTrace = {closes: [...trace.closes], custody: [...trace.custody]};
+  assert.equal((await feature.control.cleanup(secondRef)).status, "stale");
+  assert.equal((await feature.control.cleanup({...thirdRef, tenantId: "foreign"})).status, "denied");
+  assert.deepEqual(await f.store.read(ref), successor); assert.deepEqual({closes: trace.closes, custody: trace.custody}, cleanupTrace);
+  assert.equal((await feature.session.submit(thirdRef, {commandId: "third-input", inputId: "third-input", content: "TEST useful successor"})).status, "accepted");
+  assert.equal((await feature.control.dispatch(thirdRef)).status, "accepted"); assert.deepEqual(trace.handoffs, [3]);
+});
+
+test("a factory rejection cannot reuse custody proof begun before its original acquisition settled", async context => {
+  const f = fixture(); const entered = deferred<void>(); const custodyEntered = deferred<void>(); const custodyRelease = deferred<void>();
+  const acquisition = Promise.withResolvers<{driver: typeof f.driver; capabilities: string[]}>(); let stopped = false;
+  const feature = createInteractiveSessionFeature({...f.deps, drivers: {open: () => {f.calls.opened++; entered.resolve(); return acquisition.promise;}},
+    custody: {close: async target => {
+      f.calls.custody++;
+      if (f.calls.custody === 1) {custodyEntered.resolve(); await custodyRelease.promise;
+        return {outputDrained: true, resourcesStopped: true, ownerClosure: {session: target, logicalClosed: true, grantsClosed: true}};}
+      return {outputDrained: true, resourcesStopped: true,
+        ...(stopped ? {ownerClosure: {session: target, logicalClosed: true as const, grantsClosed: true as const}} : {})};
+    }}});
+  const opening = feature.session.open(ref, "open", "config-1", ["mcp"]);
+  context.after(async () => {stopped = true; acquisition.reject(new Error("TEST teardown rejection")); custodyRelease.resolve(); await opening; await feature.control.cleanup(ref);});
+  await entered.promise; const closing = feature.control.cleanup(ref); await custodyEntered.promise;
+  acquisition.reject(new Error("TEST original factory failure")); await setImmediate(); custodyRelease.resolve();
+  assert.equal((await closing).status, "unknown", "h1.opening.settled-custody");
+  assert.equal((await opening).status, "unknown"); assert.equal(f.calls.closes, 0); assert.equal(f.calls.custody, 1);
+  assert.equal((await f.store.read(ref))!.status, "reconcile_required");
+  assert.equal((await feature.control.cleanup(ref)).status, "unknown", "h1.opening.fresh-logical-custody"); assert.equal(f.calls.custody, 2);
+  stopped = true; assert.equal((await feature.control.cleanup(ref)).status, "accepted"); assert.equal(f.calls.custody, 3);
+  assert.equal((await feature.session.open(ref, "open", "config-1", ["mcp"])).status, "unknown"); assert.equal(f.calls.opened, 1);
+});
+
+for (const failure of ["synchronous", "rejected-promise"] as const) {
+  test(`a ${failure} factory failure keeps original uncertainty and permits explicit custody recovery`, async context => {
+    const f = fixture(); let stopped = false;
+    const feature = createInteractiveSessionFeature({...f.deps, drivers: {open: () => {
+      f.calls.opened++; const error = new Error(`TEST ${failure} factory failure`);
+      if (failure === "synchronous") {throw error;}
+      return Promise.reject(error);
+    }}, custody: {close: async target => {
+      f.calls.custody++;
+      return {outputDrained: true, resourcesStopped: stopped,
+        ...(stopped ? {ownerClosure: {session: target, logicalClosed: true as const, grantsClosed: true as const}} : {})};
+    }}});
+    context.after(async () => {stopped = true; await feature.control.cleanup(ref);});
+    assert.equal((await feature.session.open(ref, "open", "config-1", ["mcp"])).status, "unknown");
+    assert.equal(f.calls.opened, 1); assert.equal(f.calls.closes, 0); assert.equal(f.calls.custody, 1);
+    assert.equal((await f.store.read(ref))!.commands[0]!.disposition, "unknown");
+    assert.equal((await feature.session.open(ref, "open", "config-1", ["mcp"])).status, "unknown");
+    stopped = true; assert.equal((await feature.control.cleanup(ref)).status, "accepted");
+    assert.equal((await f.store.read(ref))!.status, "closed");
+    assert.equal((await feature.session.open(ref, "open", "config-1", ["mcp"])).status, "unknown");
+    assert.equal(f.calls.opened, 1); assert.equal(f.calls.closes, 0); assert.equal(f.calls.custody, 2);
   });
 }
 

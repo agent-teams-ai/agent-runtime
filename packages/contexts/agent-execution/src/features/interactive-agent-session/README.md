@@ -45,9 +45,16 @@ original unfinished opening command; a later cleanup writes that command's
 `unknown` disposition without overwriting a confirmed `denied`. An unavailable
 store cannot supply a durable refusal or closure receipt. Successful logical
 close is retained across a lost cleanup acknowledgement and is not reissued.
-A late factory handle requires fresh custody proof; an earlier no-handle
-closure cannot retire it. Incomplete late cleanup stays unknown until an
-explicit cleanup retry, without an automatic second attempt from opening.
+The same cleanup owner retains the original pending factory acquisition,
+separately from the continuation that can join cleanup. Until that acquisition
+settles, even a no-handle custody proof leaves closure unknown and cannot enable
+restoring the next generation. A returned handle is captured before its pending
+acquisition is released and requires fresh custody proof. Incomplete late
+cleanup stays unknown until an explicit cleanup retry, without an automatic
+second attempt from opening. A synchronous or asynchronous factory failure
+retains the original command's uncertainty and allows explicit custody recovery.
+A custody pass begun before factory settlement cannot supply either physical
+closure or an inherited logical/grant closure for that acquisition.
 
 The private record reader accepts `denied` alongside predecessor command
 dispositions. This is an additive record value, not a SQL schema migration or

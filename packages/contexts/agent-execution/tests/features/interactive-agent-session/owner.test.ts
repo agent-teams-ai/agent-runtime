@@ -295,14 +295,15 @@ test("trusted factory disposal retains cleanup authority after public close perm
   assert.equal(f.calls.closes, 1);
 });
 
-test("a late factory handle is retired after independent custody closure without a post-cutoff readiness probe", async () => {
+test("a pending factory prevents closure and its late handle is retired without a post-cutoff readiness probe", async () => {
   const f = fixture(); const pending = deferred<{driver: typeof f.driver; capabilities: string[]}>(); const entered = deferred<void>();
   let readiness = 0; f.driver.checkReadiness = async () => {readiness++; return {ok: true, value: undefined};};
   const deps = {...f.deps, drivers: {open: async () => {entered.resolve(); return pending.promise;}},
     custody: {close: async () => ({outputDrained: true, resourcesStopped: true, ownerClosure: {session: ref, logicalClosed: true as const, grantsClosed: true as const}})}};
   const owner = new InteractiveSessionOwner(deps);
   const opening = owner.open(ref, "open", "config", []); await entered.promise;
-  assert.equal((await owner.cleanup(ref)).status, "accepted");
+  assert.equal((await owner.cleanup(ref)).status, "unknown");
+  assert.equal((await owner.read(ref))!.status, "reconcile_required");
   pending.resolve({driver: f.driver, capabilities: []}); assert.equal((await opening).status, "unavailable");
   assert.equal(f.calls.closes, 1); assert.equal(readiness, 0);
   assert.equal((await owner.read(ref))!.status, "closed");

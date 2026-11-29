@@ -1,5 +1,5 @@
 import type {DriverObservation, InteractionAnswer, InteractiveSessionDependencies} from "../ports/outbound/interactive-session-ports.js";
-import type {Event, Session} from "../ports/outbound/interactive-provider-driver.js";
+import type {Event, OpenedSession, Session} from "../ports/outbound/interactive-provider-driver.js";
 import {command, interruptReservations, mutateSession, priorCommand, type Mutation} from "./session-mutation.js";
 import {normalizeProviderEvent} from "./normalize-provider-event.js";
 import {answerFingerprint, interactionAnswer} from "./interaction-answer.js";
@@ -17,9 +17,13 @@ const staleTarget = (record: SessionRecord, observation: DriverObservation): boo
 const active = (record: SessionRecord): boolean => record.inputs.some(input => ["dispatching", "client_consumed", "reconcile_required"].includes(input.status));
 const key = (ref: SessionRef): string => JSON.stringify([ref.tenantId, ref.projectId, ref.sessionId, ref.generation]);
 const validId = (value: string): boolean => typeof value === "string" && /^[A-Za-z0-9:._-]{1,128}$/u.test(value);
+type OwnerClosure = Awaited<ReturnType<InteractiveSessionDependencies["custody"]["close"]>>["ownerClosure"];
+const confirmsOwnerClosure = (ref: SessionRef, proof: OwnerClosure): boolean => proof !== undefined &&
+  confirmedTrue(proof.logicalClosed) && confirmedTrue(proof.grantsClosed) && key(proof.session) === key(ref);
 type OpeningRequest = {readonly action: "open" | "restore"; readonly commandId: string};
 type Authorization = "allowed" | "denied" | "unknown";
-type OwnerClose = {pending?: Promise<SessionReply>; openingCommandId?: string; custodyRequired?: boolean};
+type OpeningAcquisition = {readonly commandId: string; readonly original: Promise<OpenedSession>};
+type OwnerClose = {pending?: Promise<SessionReply>; openingCommandId?: string; custodyRequired?: boolean; acquisition?: OpeningAcquisition};
 
 /** Scoped technical owner; business task/team state belongs to its consumer. */
 export class InteractiveSessionOwner {
@@ -92,6 +96,31 @@ export class InteractiveSessionOwner {
     return this.#connect(record, {action: "open", commandId});
   }
 
+  #openDriver(record: SessionRecord, request: OpeningRequest): Promise<OpenedSession & {retirement: SessionReply | undefined}> {
+    const state = this.#ownerCloses.get(key(record)) ?? {}; this.#ownerCloses.set(key(record), state);
+    // Reserve the original acquisition before leaving effect admission. Its continuation may join cleanup.
+    const acquisition = {commandId: request.commandId, original: this.#deps.drivers.open({tenantId: record.tenantId,
+      projectId: record.projectId, sessionId: record.sessionId, generation: record.generation,
+      requiredCapabilities: record.requiredCapabilities, configRevision: record.configRevision,
+      ...(record.checkpointRef === undefined ? {} : {checkpointRef: record.checkpointRef})})};
+    state.acquisition = acquisition;
+    return acquisition.original.then(async opened => {
+      this.#drivers.set(key(record), opened.driver);
+      this.#logicallyClosed.delete(key(record)); // Capture the new handle before releasing its pending acquisition.
+      if (state.acquisition === acquisition) {delete state.acquisition;}
+      let retirement: SessionReply | undefined;
+      if (this.#sealed.has(key(record))) {
+        this.#retainOpening(record, request.commandId);
+        const previous = this.#ownerCloses.get(key(record))?.pending; if (previous) {await previous;}
+        retirement = await this.#cleanup(record);
+      }
+      return {...opened, retirement};
+    }, (error: unknown) => {
+      if (state.acquisition === acquisition) {delete state.acquisition;}
+      throw error;
+    });
+  }
+
   async #connect(record: SessionRecord, request: OpeningRequest): Promise<SessionReply> {
     try {
       const admitted = await this.#admitEffect(record, async () => {
@@ -99,22 +128,7 @@ export class InteractiveSessionOwner {
         if (this.#sealed.has(key(record)) || current?.generation !== record.generation || current.status !== "opening") {return;}
         const authorization = await this.#currentAuthorization(request.action, record);
         if (authorization !== "allowed") {return {refused: await this.#refuseOpening(record, request, authorization, false)};}
-        // Retain even a late factory result: a timeout never transfers cleanup ownership away.
-        const opening = this.#deps.drivers.open({tenantId: record.tenantId,
-          projectId: record.projectId, sessionId: record.sessionId, generation: record.generation,
-          requiredCapabilities: record.requiredCapabilities, configRevision: record.configRevision,
-          ...(record.checkpointRef === undefined ? {} : {checkpointRef: record.checkpointRef})}).then(async opened => {
-          this.#drivers.set(key(record), opened.driver);
-          this.#logicallyClosed.delete(key(record)); // A newly returned handle needs its own original logical close.
-          let retirement: SessionReply | undefined;
-          if (this.#sealed.has(key(record))) {
-            this.#retainOpening(record, request.commandId);
-            // If earlier cleanup captured no handle, finish it before taking custody of this late handle.
-            const previous = this.#ownerCloses.get(key(record))?.pending; if (previous) {await previous;}
-            retirement = await this.#cleanup(record);
-          }
-          return {...opened, retirement};
-        });
+        const opening = this.#openDriver(record, request);
         return {pending: this.#runEffect("handoff", () => opening)};
       });
       if (!admitted) {return {status: "unavailable"};}
@@ -391,7 +405,7 @@ export class InteractiveSessionOwner {
     this.#ownerCloses.set(key(ref), state);
     const closing = this.#performCleanup(ref, state).finally(() => {
       delete state.pending;
-      if (state.openingCommandId === undefined && !state.custodyRequired) {this.#ownerCloses.delete(key(ref));}
+      if (state.openingCommandId === undefined && !state.custodyRequired && !state.acquisition) {this.#ownerCloses.delete(key(ref));}
     });
     state.pending = closing; return closing;
   }
@@ -417,33 +431,36 @@ export class InteractiveSessionOwner {
   async #performCleanup(ref: SessionRef, state: OwnerClose): Promise<SessionReply> {
     const admission = await this.#admitEffect(ref, async () => {
       if (!sameScope(ref, this.#deps.scope)) {return {reply: {status: "denied"} satisfies SessionReply};}
+      const acquisition = state.acquisition;
+      if (acquisition) {state.openingCommandId = acquisition.commandId;}
       this.#sealed.add(key(ref)); // Local cutoff and original native cleanup cannot depend on a successful store write.
       const sealed = await this.#cleanupMutation(ref, state, current => current.status === "closed" ? {status: "duplicate"} :
         {record: {...current, status: "closing", interactions: current.interactions.map(item => item.state === "pending" || item.state === "replying" ? {...item, state: "cancelled"} : item)}, reply: accepted()});
       if (sealed.status === "denied" || sealed.status === "stale") {return {reply: sealed};}
       const driver = this.#drivers.get(key(ref));
-      if (sealed.status === "duplicate" && !state.custodyRequired && (!driver || this.#logicallyClosed.has(key(ref)))) {return {reply: sealed, driver};}
+      if (sealed.status === "duplicate" && !state.custodyRequired && !acquisition && (!driver || this.#logicallyClosed.has(key(ref)))) {return {reply: sealed, driver};}
       state.custodyRequired = true; // A prior durable closed record cannot discharge this original physical cleanup.
-      return {reply: sealed.status === "duplicate" ? accepted() : sealed, driver,
+      return {reply: sealed.status === "duplicate" ? accepted() : sealed, driver, acquisition,
         pending: this.#logicallyClosed.has(key(ref)) ? undefined : driver ? this.#runEffect("close", () => driver.close()) : undefined};
     });
     if (["denied", "stale", "duplicate"].includes(admission.reply.status)) {
       if (admission.reply.status === "duplicate" && this.#logicallyClosed.has(key(ref))) {this.#releaseClosedDriver(ref, admission.driver);}
       return admission.reply;
     }
-    let logicalClosed = this.#logicallyClosed.has(key(ref)); let outputDrained = false; let resourcesStopped = false;
+    let logicalClosed = this.#logicallyClosed.has(key(ref)); let outputDrained = false; let resourcesStopped = false; let acquisitionSettled = false;
     try {if (admission.pending) {const receipt = await admission.pending; logicalClosed = confirmedTrue(receipt.logicallyClosed);
       if (logicalClosed) {this.#confirmLogicalClose(ref, admission.driver);}}} catch { /* Custody still executes. */ }
     try {
       const proof = await this.#deps.withinDeadline("close", () => this.#deps.custody.close(ref));
       outputDrained = confirmedTrue(proof.outputDrained); resourcesStopped = confirmedTrue(proof.resourcesStopped);
-      const ownerClosure = proof.ownerClosure;
-      if (ownerClosure !== undefined && confirmedTrue(ownerClosure.logicalClosed) && confirmedTrue(ownerClosure.grantsClosed) && key(ownerClosure.session) === key(ref)) {
+      acquisitionSettled = !admission.acquisition && !state.acquisition;
+      if (acquisitionSettled && confirmsOwnerClosure(ref, proof.ownerClosure)) {
         logicalClosed = true;
         this.#confirmLogicalClose(ref, admission.driver);
       }
     } catch { /* Honest cleanup debt. */ }
-    const physicalClosed = outputDrained && resourcesStopped && this.#drivers.get(key(ref)) === admission.driver;
+    // Proof begun before factory settlement cannot discharge custody for a later success or rejection.
+    const physicalClosed = outputDrained && resourcesStopped && this.#drivers.get(key(ref)) === admission.driver && acquisitionSettled;
     if (physicalClosed) {delete state.custodyRequired;}
     const closed = logicalClosed && physicalClosed;
     const outcome = await this.#cleanupMutation(ref, state, current => ({record: {...current, status: closed ? "closed" : "reconcile_required", controlPending: closed ? false : current.controlPending,
