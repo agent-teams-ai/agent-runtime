@@ -316,7 +316,8 @@ for (const arrival of ["during", "after"] as const) {
     assert.equal((await opening).status, "unknown", "a prior proof cannot discharge the new handle's incomplete custody");
     assert.equal(f.calls.closes, 1); assert.equal(f.calls.custody, 2, "unknown cleanup is not automatically retried by opening");
     assert.equal(readinessCalls, 0);
-    assert.equal((await f.gate.memory.read(ref))!.status, "reconcile_required", "failed writes preserve only the earlier durable facts");
+    // The after variant commits its closing seal before the injected failure of the final cleanup write.
+    assert.equal((await f.gate.memory.read(ref))!.status, arrival === "after" ? "closing" : "reconcile_required", "failed writes preserve only the earlier durable facts");
     f.gate.control.storeFault = "none";
     assert.equal((await f.feature.control.cleanup(ref)).status, "unknown", "an earlier no-handle proof cannot erase retained physical cleanup debt");
     assert.equal((await f.feature.session.read(ref))!.status, "reconcile_required");
