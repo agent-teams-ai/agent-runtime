@@ -242,8 +242,8 @@ async function exportCandidate(context: Context, bytes: Buffer): Promise<void> {
 async function execute(context: Context): Promise<void> {
   const original = await prerequisites(context), closure = await qualifiedClosure(context);
   const updateArgs = [context.pnpm, "update", "fast-uri", "graceful-fs", "--depth", "100", "--lockfile-only",
-    "--no-frozen-lockfile", "--ignore-scripts", "--ignore-pnpmfile", "--engine-strict",
-    "--strict-peer-dependencies", "--registry=https://registry.npmjs.org/", "--reporter=append-only"];
+    "--config.frozen-lockfile=false", "--ignore-scripts", "--ignore-pnpmfile", "--engine-strict",
+    "--config.strict-peer-dependencies=true", "--registry=https://registry.npmjs.org/", "--reporter=append-only"];
   await context.run("ordinary-host-lock-update", context.node26, updateArgs, context.source);
   const candidate = await readFile(join(context.source, "pnpm-lock.yaml"));
   await writeFile(join(context.evidence, "candidate-pnpm-lock.yaml"), candidate, { flag: "wx", mode: 0o600 });
