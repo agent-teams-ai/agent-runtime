@@ -176,6 +176,19 @@ jobs:
           test "${phase_status[1]}" -eq 0 || exit "${phase_status[1]}"
           exit "${phase_status[0]}"
 
+      - name: Typecheck the complete existing root test projects
+        id: root_typecheck
+        shell: bash
+        run: |
+          set -uo pipefail
+          set +e
+          pnpm typecheck 2>&1 | tee "$CANDIDATE_EVIDENCE/root_typecheck.log"
+          phase_status=("${PIPESTATUS[@]}")
+          set -e
+          printf '%s\n' "${phase_status[0]}" > "$CANDIDATE_EVIDENCE/root_typecheck.exit"
+          test "${phase_status[1]}" -eq 0 || exit "${phase_status[1]}"
+          exit "${phase_status[0]}"
+
       - name: Run the complete existing disposable Agent Execution PostgreSQL gate
         id: postgres
         env:
