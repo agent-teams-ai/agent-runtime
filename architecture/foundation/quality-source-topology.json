@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "censusRoots": [
+    "packages/apps",
+    "packages/apps/embedded-runtime",
+    "packages/contexts",
+    "packages/platform"
+  ],
+  "packageRoots": [
+    ".",
+    "packages/apps/embedded-runtime",
+    "packages/contexts/agent-execution",
+    "packages/contexts/provider-access",
+    "packages/contexts/runtime-configuration",
+    "packages/contexts/runtime-security",
+    "packages/platform/filesystem-custody"
+  ],
+  "sourceRoots": [
+    "packages/apps/embedded-runtime/src",
+    "packages/contexts/agent-execution/src",
+    "packages/contexts/provider-access/src",
+    "packages/contexts/runtime-configuration/src",
+    "packages/contexts/runtime-security/src",
+    "packages/platform/filesystem-custody/src"
+  ],
+  "testRoots": [
+    "packages/contexts/agent-execution/tests",
+    "packages/contexts/provider-access/tests",
+    "packages/contexts/runtime-configuration/tests",
+    "packages/contexts/runtime-security/tests",
+    "packages/platform/filesystem-custody/tests"
+  ],
+  "excludedRoots": [
+    "experiments"
+  ],
+  "toolingFiles": [],
+  "derivedFrom": [
+    {
+      "path": "architecture/feature-module-standard/candidate-profile.json",
+      "sha256": "d05150f789650722db091e308fd6ef310b2932b046f561c4bb5d5fd12d8753a0"
+    },
+    {
+      "path": "architecture/foundation/quality-source-coverage.yaml",
+      "sha256": "d1dd40fbe1480ba8f6f67a652fccb357d5f5426e4395a38db99b03bc9f463d14"
+    }
+  ]
+}

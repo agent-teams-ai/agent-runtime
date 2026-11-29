@@ -19,6 +19,8 @@
   },
   "include": [
     "*.ts",
-    "../architecture/interactive-session-scope.test.ts"
+    "../architecture/interactive-session-scope.test.ts",
+    "../foundation/quality-adoption-inputs.ts",
+    "../foundation/quality-adoption-inputs.test.ts"
   ]
 }

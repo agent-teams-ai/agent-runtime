@@ -13,14 +13,15 @@ test("canonical qualification v2 covers every Runtime authorable type exactly on
     readFile(join(repositoryRoot, "architecture/foundation/document-authoring.yaml"), "utf8"),
     readFile(join(repositoryRoot, "package.json"), "utf8").then(JSON.parse),
   ]);
-  assert.equal(integration.schemaVersion, 3);
-  assert.equal(integration.cohort.cohortId, "docs-2026-10-03-stable31");
+  assert.equal(integration.schemaVersion, 4);
+  assert.equal(integration.cohort.schemaVersion, 3);
+  assert.equal(integration.cohort.cohortId, "docs-2026-11-29-runtime-token-v3");
   assert.deepEqual(integration.qualification, {
     contractPath: "architecture/foundation/docs-protocol-qualification.json",
     gateCommand: "pnpm docs:protocol:check"
   });
-  assert.equal(manifest.devDependencies["@agent-teams/docs-protocol"], "0.6.2");
-  assert.equal(manifest.devDependencies["@agent-teams/engineering-foundation"], "1.7.2");
+  assert.equal(manifest.devDependencies["@agent-teams/docs-protocol"], "0.7.0");
+  assert.equal(manifest.devDependencies["@agent-teams/engineering-foundation"], "4.2.0");
   assert.match(protocolProfileSource, /^schemaVersion: 3$/mu);
   assert.match(protocolProfileSource, /^  path: architecture\/foundation\/document-authoring\.yaml$/mu);
   assert.match(protocolProfileSource, /^  schemaVersion: 3$/mu);

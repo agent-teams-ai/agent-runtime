@@ -285,9 +285,9 @@ test('eight literal shards and explicit platform contract reject unknown, array,
   assert.throws(() => partitionExecutionFiles(['a', 'b', 'c'], 3), /index/);
   const linux = { platform: 'linux', arch: 'x64', uid: 1001, runnerOS: 'Linux', runnerArch: 'X64', execPath: process.execPath };
   validatePlatform('linux-x64', linux);
-  const mac = { platform: 'darwin', arch: 'arm64', uid: 501, runnerOS: 'macOS', runnerArch: 'ARM64', execPath: '/Users/runner/hostedtoolcache/node/26.11.1/arm64/bin/node' };
+  const mac = { platform: 'darwin', arch: 'arm64', uid: 501, runnerOS: 'macOS', runnerArch: 'ARM64', execPath: '/Users/runner/hostedtoolcache/node/26.12.1/arm64/bin/node' };
   validatePlatform('darwin-arm64', mac);
-  for (const bad of [linux, { ...mac, uid: 0 }, { ...mac, arch: 'x64' }, { ...mac, runnerOS: 'Linux' }, { ...mac, runnerArch: 'X64' }, { ...mac, execPath: process.execPath }, { ...mac, execPath: mac.execPath.replace('26.11.1', '24.18.0') }]) {
+  for (const bad of [linux, { ...mac, uid: 0 }, { ...mac, arch: 'x64' }, { ...mac, runnerOS: 'Linux' }, { ...mac, runnerArch: 'X64' }, { ...mac, execPath: process.execPath }, { ...mac, execPath: mac.execPath.replace('26.12.1', '24.18.0') }]) {
     assert.throws(() => validatePlatform('darwin-arm64', bad));
   }
   assert.throws(() => validatePlatform('linux-x64', mac));
@@ -428,7 +428,7 @@ test('fresh package CLI reaches its prerequisite and preserves its failure witho
   const temporary = await mkdtemp(join(tmpdir(), 'ar-package-cli-TEST-')); t.after(() => rm(temporary, { recursive: true, force: true }));
   const bin = join(temporary, 'bin'); await mkdir(bin);
   const pnpm = join(bin, 'pnpm');
-  await writeFile(pnpm, '#!/bin/sh\nif [ "$#" -eq 1 ] && [ "$1" = --version ]; then printf "11.18.0\\n"; else printf "TEST prerequisite refusal\\n"; exit 97; fi\n');
+  await writeFile(pnpm, '#!/bin/sh\nif [ "$#" -eq 1 ] && [ "$1" = --version ]; then printf "11.20.0\\n"; else printf "TEST prerequisite refusal\\n"; exit 97; fi\n');
   await chmod(pnpm, 0o755);
   const output = join(temporary, 'evidence');
   const env: NodeJS.ProcessEnv = { ...process.env, PATH: `${bin}:${process.env.PATH ?? ''}`, EXECUTION_TARGET: 'linux-x64', PACKAGE_SHARD: 'runtime-configuration',

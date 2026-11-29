@@ -1,25 +1,8 @@
 import assert from "node:assert/strict";
-import {
-  cpSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from "node:fs";
-import { readFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import test from "node:test";
-import { fileURLToPath } from "node:url";
-
-import {
-  CompilerState,
-  Extractor,
-  ExtractorConfig,
-  ExtractorLogLevel,
-} from "@microsoft/api-extractor";
+import { readFile, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import test, { type TestContext } from "node:test";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 import * as publicApi from "../../dist/index.js";
 import * as compositionApi from "../../dist/composition.js";
@@ -69,53 +52,41 @@ const privateCompositionTypes = [
 const packageRoot = fileURLToPath(new URL("../../", import.meta.url));
 const repositoryRoot = fileURLToPath(new URL("../../../../../", import.meta.url));
 
-const extractComposition = (root: string, label: string) => {
-  const diagnostics: { readonly id: string; readonly level: string; readonly text: string }[] = [];
-  const config = ExtractorConfig.prepare({
-    configObject: {
-      projectFolder: root,
-      mainEntryPointFilePath: join(root, "dist", "composition.d.ts"),
-      compiler: { tsconfigFilePath: join(root, "audit-tsconfig.json") },
-      apiReport: { enabled: false },
-      docModel: {
-        enabled: true,
-        apiJsonFilePath: join(root, `${label}.api.json`),
-        includeForgottenExports: false,
-      },
-      dtsRollup: { enabled: false },
-      tsdocMetadata: { enabled: false },
-      newlineKind: "lf",
-      testMode: true,
-      messages: {
-        compilerMessageReporting: { default: { logLevel: ExtractorLogLevel.Error } },
-        extractorMessageReporting: {
-          default: { logLevel: ExtractorLogLevel.Warning },
-          "ae-forgotten-export": { logLevel: ExtractorLogLevel.Error },
-          "ae-missing-release-tag": { logLevel: ExtractorLogLevel.None },
-          "ae-undocumented": { logLevel: ExtractorLogLevel.None },
-        },
-        tsdocMessageReporting: { default: { logLevel: ExtractorLogLevel.Warning } },
-      },
-    },
-    configObjectFullPath: undefined,
-    packageJsonFullPath: join(root, "package.json"),
-    projectFolderLookupToken: root,
-  });
-  const result = Extractor.invoke(config, {
-    compilerState: CompilerState.create(config),
-    localBuild: true,
-    showVerboseMessages: false,
-    messageCallback(message) {
-      diagnostics.push({
-        id: message.messageId,
-        level: message.logLevel,
-        text: message.text,
-      });
-      message.handled = true;
-    },
-  });
-  return { diagnostics, result };
-};
+type FileInventory = readonly { readonly path: string; readonly digest: string }[];
+interface NativePublicApiFixture {
+  readonly packageRoot: string;
+  bootstrap(): Promise<void>;
+  check(expected?: "passed" | "forgotten-export"): Promise<void>;
+  inventory(): Promise<FileInventory>;
+  dispose(): Promise<void>;
+}
+async function createFixture(context: TestContext): Promise<NativePublicApiFixture> {
+  const { createNativePublicApiFixture } = await import(pathToFileURL(join(
+    repositoryRoot, "scripts/architecture/public-api-oracle-test-support.ts",
+  )).href) as {
+    createNativePublicApiFixture(root: string): Promise<NativePublicApiFixture>;
+  };
+  const fixture = await createNativePublicApiFixture(packageRoot);
+  context.after(() => fixture.dispose());
+  return fixture;
+}
+const privateDeclaration = "dist/features/contained-turn-dispatch-authority/adapters/outbound/postgres/dispatch-consumption-repository.d.ts";
+function operationKeyMutation(declaration: string): string {
+  const importNeedle = 'import type { DispatchPgDeadlines, DispatchPgPool } from "./transaction.js";';
+  const signatureNeedle = "readAuthority(key: DispatchPublicationKey)";
+  assert.equal(declaration.split(importNeedle).length - 1, 1);
+  assert.equal(declaration.split(signatureNeedle).length - 1, 1);
+  const mutant = declaration
+    .replace(importNeedle, 'import type { OperationKey } from "./records.js";\n' + importNeedle)
+    .replace(signatureNeedle, "readAuthority(key: OperationKey)");
+  assert.notEqual(mutant, declaration, "PRIVATE_SIGNATURE_MUTATION_NOT_APPLIED");
+  assert.match(mutant, /readAuthority\(key: OperationKey\)/u);
+  return mutant;
+}
+function changedPaths(before: FileInventory, after: FileInventory): readonly string[] {
+  assert.deepEqual(after.map(file => file.path), before.map(file => file.path));
+  return after.filter((file, index) => file.digest !== before[index]?.digest).map(file => file.path);
+}
 
 const assertCuratedCompositionDeclaration = (declaration: string): void => {
   for (const name of supportedCompositionTypes) {
@@ -180,70 +151,65 @@ test("the composition privacy and closure oracle rejects missing or leaked contr
   );
 });
 
-test("strict declaration extraction rejects a private type restored in a reachable signature", t => {
-  const sandbox = mkdtempSync(join(tmpdir(), "runtime-security-private-type-"));
-  t.after(() => rmSync(sandbox, { recursive: true, force: true }));
-  cpSync(join(packageRoot, "dist"), join(sandbox, "dist"), { recursive: true });
-  cpSync(join(packageRoot, "package.json"), join(sandbox, "package.json"));
+async function assertExportedOperationKeyControl(
+  context: TestContext,
+  original: { readonly declaration: string; readonly mutant: string; readonly composition: string; readonly inputs: FileInventory },
+): Promise<void> {
+  const { declaration, mutant, composition, inputs } = original;
+  const fixture = await createFixture(context);
+  const before = await fixture.inventory();
+  assert.deepEqual(before, inputs.filter(file => file.path !== "architecture/public-api/runtime-security.json"),
+    "Explicit-export control must retain the original declaration and dependency closure.");
+  const repositoryDeclaration = join(fixture.packageRoot, privateDeclaration);
+  const barrelPath = join(fixture.packageRoot, "dist/composition.d.ts");
+  const recordsPath = join(dirname(repositoryDeclaration), "records.d.ts");
+  const records = await readFile(recordsPath, "utf8");
+  assert.equal(await readFile(repositoryDeclaration, "utf8"), declaration);
+  assert.equal(await readFile(barrelPath, "utf8"), composition);
+  for (const alias of [
+    'export type ConsumeKey = Parameters<DispatchConsumptionRepository["consumeAtomically"]>[0];',
+    'export type OperationKey = Omit<ConsumeKey, "grantRequestId">;',
+  ]) assert.equal(records.split(alias).length - 1, 1);
+  assert.doesNotMatch(composition, /\b(?:ConsumeKey|OperationKey)\b/u);
+  const explicitExport = 'export type { ConsumeKey, OperationKey } from "./features/contained-turn-dispatch-authority/adapters/outbound/postgres/records.js";';
+  const exportedComposition = composition + "\n" + explicitExport + "\n";
+  assert.equal(exportedComposition.split(explicitExport).length - 1, 1);
+  await writeFile(repositoryDeclaration, mutant);
+  await writeFile(barrelPath, exportedComposition);
+  assert.equal(await readFile(recordsPath, "utf8"), records);
+  assert.equal(await readFile(repositoryDeclaration, "utf8"), mutant);
+  assert.deepEqual(changedPaths(before, await fixture.inventory()), [
+    "packages/runtime-security/dist/composition.d.ts",
+    "packages/runtime-security/" + privateDeclaration,
+  ].toSorted());
+  assert.throws(
+    () => assertCuratedCompositionDeclaration(exportedComposition),
+    /PRIVATE_COMPOSITION_TYPE: OperationKey/u,
+  );
+  await fixture.bootstrap();
+  await fixture.check();
+}
 
-  const dependencies = join(sandbox, "node_modules", "@agent-teams");
-  mkdirSync(dependencies, { recursive: true });
-  symlinkSync(
-    join(repositoryRoot, "packages", "platform", "filesystem-custody"),
-    join(dependencies, "filesystem-custody"),
-    "dir",
-  );
-  writeFileSync(join(sandbox, "audit-tsconfig.json"), JSON.stringify({
-    compilerOptions: {
-      target: "ES2024",
-      module: "NodeNext",
-      moduleResolution: "NodeNext",
-      strict: true,
-      skipLibCheck: false,
-      lib: ["ES2024", "DOM"],
-      types: ["node"],
-      typeRoots: [join(repositoryRoot, "node_modules", "@types")],
-    },
-    include: ["dist/**/*.d.ts"],
-  }));
-
-  const baseline = extractComposition(sandbox, "baseline");
-  assert.equal(
-    baseline.result.succeeded,
-    true,
-    `STRICT_BASELINE_FAILED: ${JSON.stringify(baseline.diagnostics)}`,
-  );
-  assert.equal(baseline.result.errorCount, 0);
-
-  const repositoryDeclaration = join(
-    sandbox,
-    "dist/features/contained-turn-dispatch-authority/adapters/outbound/postgres/dispatch-consumption-repository.d.ts",
-  );
-  const declaration = readFileSync(repositoryDeclaration, "utf8");
-  const mutant = declaration
-    .replace(
-      'import type { DispatchPgDeadlines, DispatchPgPool } from "./transaction.js";',
-      'import type { OperationKey } from "./records.js";\nimport type { DispatchPgDeadlines, DispatchPgPool } from "./transaction.js";',
-    )
-    .replace(
-      "readAuthority(key: DispatchPublicationKey)",
-      "readAuthority(key: OperationKey)",
-    );
-  assert.notEqual(mutant, declaration, "PRIVATE_SIGNATURE_MUTATION_NOT_APPLIED");
-  assert.match(mutant, /readAuthority\(key: OperationKey\)/u);
-  writeFileSync(repositoryDeclaration, mutant);
-
-  assertCuratedCompositionDeclaration(
-    readFileSync(join(sandbox, "dist", "composition.d.ts"), "utf8"),
-  );
-  const rejected = extractComposition(sandbox, "private-operation-key");
-  assert.equal(rejected.result.succeeded, false, "PRIVATE_SIGNATURE_MUTATION_ACCEPTED");
-  assert.equal(rejected.result.errorCount, 1);
-  const errors = rejected.diagnostics.filter(diagnostic => diagnostic.level === "error");
-  assert.equal(errors.length, 1);
-  assert.equal(errors[0]?.id, "ae-forgotten-export");
-  assert.match(
-    errors[0]?.text ?? "",
-    /symbol "OperationKey" needs to be exported by the entry point composition\.d\.ts/u,
-  );
+test("strict declaration extraction rejects a private type restored in a reachable signature", async t => {
+  const fixture = await createFixture(t);
+  await fixture.bootstrap();
+  await fixture.check();
+  const before = await fixture.inventory();
+  const repositoryDeclaration = join(fixture.packageRoot, privateDeclaration);
+  const barrelPath = join(fixture.packageRoot, "dist/composition.d.ts");
+  const declaration = await readFile(repositoryDeclaration, "utf8");
+  const composition = await readFile(barrelPath, "utf8");
+  const mutant = operationKeyMutation(declaration);
+  await writeFile(repositoryDeclaration, mutant);
+  assert.deepEqual(changedPaths(before, await fixture.inventory()), [
+    "packages/runtime-security/" + privateDeclaration,
+  ]);
+  assert.equal(await readFile(barrelPath, "utf8"), composition);
+  assertCuratedCompositionDeclaration(composition);
+  try { await fixture.check("forgotten-export"); }
+  finally { await writeFile(repositoryDeclaration, declaration); }
+  assert.equal(await readFile(repositoryDeclaration, "utf8"), declaration);
+  assert.deepEqual(await fixture.inventory(), before);
+  await fixture.check();
+  await assertExportedOperationKeyControl(t, { declaration, mutant, composition, inputs: before });
 });

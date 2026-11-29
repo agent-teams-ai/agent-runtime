@@ -29,7 +29,7 @@ function mutate(directory, path, change) {
   writeFileSync(destination, path.endsWith(".yaml") ? stringify(value) : `${JSON.stringify(value, null, 2)}\n`);
 }
 
-test("EF 1.7.2 tooling retains EF 1.6.0 qualification and historical EF 1.5.1 observation with admission blocked", t => {
+test("EF 4.2.0 tooling retains EF 1.6.0 qualification and historical EF 1.5.1 observation with admission blocked", t => {
   assert.deepEqual(checkSdkGrowthProfile(fixture(t)), { status: "pending-authority-qualification", packages: 6, metadataRoots: 1, releaseEligible: false });
 });
 for (const script of ["sdk-growth:profile", "test:sdk-growth:profile", "test:sdk-growth:packed"]) {
@@ -312,15 +312,15 @@ test("reject detached C0 identity digest", t => {
   assert.throws(() => checkSdkGrowthProfile(directory), /SDK_C0_IDENTITY_DRIFT/u);
 });
 
-test("reject historical EF 1.6.0 qualification relabeled as EF 1.7.2", t => {
+test("reject historical EF 1.6.0 qualification relabeled as EF 4.2.0", t => {
   const directory = fixture(t);
-  mutate(directory, "architecture/sdk-growth/qualification.json", value => { value.registryQualification.version = "1.7.2"; });
+  mutate(directory, "architecture/sdk-growth/qualification.json", value => { value.registryQualification.version = "4.2.0"; });
   assert.throws(() => checkSdkGrowthProfile(directory), /SDK_REGISTRY_QUALIFICATION_DRIFT/u);
 });
 
 test("reject forged historical qualification content", t => {
   const directory = fixture(t);
-  mutate(directory, "architecture/sdk-growth/qualification.json", value => { value.scope = "EF 1.7.2 qualified"; });
+  mutate(directory, "architecture/sdk-growth/qualification.json", value => { value.scope = "EF 4.2.0 qualified"; });
   assert.throws(() => checkSdkGrowthProfile(directory), /SDK_HISTORICAL_QUALIFICATION_DRIFT/u);
 });
 
@@ -338,13 +338,13 @@ test("reject forged EF source provenance", t => {
 
 test("reject EF lock integrity detached from active identity", t => {
   const directory = fixture(t);
-  mutate(directory, "pnpm-lock.yaml", value => { value.packages["@agent-teams/engineering-foundation@1.7.2"].resolution.integrity = "sha512-forged"; });
+  mutate(directory, "pnpm-lock.yaml", value => { value.packages["@agent-teams/engineering-foundation@4.2.0"].resolution.integrity = "sha512-forged"; });
   assert.throws(() => checkSdkGrowthProfile(directory), /SDK_EF_LOCK_DRIFT/u);
 });
 
 test("reject EF lock importer redirected to a different resolution", t => {
   const directory = fixture(t);
-  mutate(directory, "pnpm-lock.yaml", value => { value.importers["."].devDependencies["@agent-teams/engineering-foundation"].version = "1.7.2(@types/node@0.0.0)"; });
+  mutate(directory, "pnpm-lock.yaml", value => { value.importers["."].devDependencies["@agent-teams/engineering-foundation"].version = "4.2.0(@types/node@0.0.0)"; });
   assert.throws(() => checkSdkGrowthProfile(directory), /SDK_EF_LOCK_DRIFT/u);
 });
 

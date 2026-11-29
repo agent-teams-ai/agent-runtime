@@ -17,7 +17,7 @@ export function validateNightlyWorkflow(value: unknown, runtime: unknown, platfo
       runtime: { uses: './.github/workflows/ci.yml' },
       'docs-protocol': {
         permissions: { contents: 'read', 'id-token': 'write' },
-        uses: 'agent-teams-ai/.github/.github/workflows/docs-protocol-check.yml@b30455e32cf5d54ade6d8301637701347e4ce57c',
+        uses: 'agent-teams-ai/.github/.github/workflows/docs-protocol-check.yml@1abb3d62e359b93920360b664bbcc43975954ca1',
       },
     },
   }, 'nightly must unconditionally reuse full CI and the exact central Docs pin');

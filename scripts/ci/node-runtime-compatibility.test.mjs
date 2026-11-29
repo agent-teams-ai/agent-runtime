@@ -11,7 +11,7 @@ const root = new URL("../../", import.meta.url);
 const read = async path => (await import("node:fs/promises")).readFile(new URL(path, root), "utf8");
 
 test("Node 26 default and custody image preserve Node 24 historical evidence", async () => {
-  assert.equal((await read(".node-version")).trim(), "26.11.1");
+  assert.equal((await read(".node-version")).trim(), "26.12.1");
   const manifest = JSON.parse(await read("package.json"));
   assert.equal(manifest.engines.node, ">=24.21.0 <25 || >=26.10.0 <27");
   const dockerfile = await read("packages/contexts/agent-execution/scripts/docker-custody-init/Dockerfile");
