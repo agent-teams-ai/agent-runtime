@@ -1,0 +1,105 @@
+# Inspect one existing public artifact; no resolver, test or managed upgrade runs here.
+name: Runtime source lock artifact evidence
+
+on:
+  push:
+    branches: [prep/runtime-source-lock-evidence-20261129-8441]
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: runtime-source-lock-evidence-8441
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    if: ${{ github.ref == 'refs/heads/prep/runtime-source-lock-evidence-20261129-8441' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout the exact inspection source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify the original artifact and emit its exact public lock bytes
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          test "$GITHUB_REPOSITORY" = "agent-teams-ai/agent-runtime"
+          test "$GITHUB_REPOSITORY_ID" = "1314129620"
+          test "$GITHUB_EVENT_NAME" = "push"
+          test "$GITHUB_REF" = "refs/heads/prep/runtime-source-lock-evidence-20261129-8441"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_SHA" = "$GITHUB_WORKFLOW_SHA"
+          test "$(git show -s --format=%P HEAD)" = "fea70b287d92349379c96e4b3e42acf5f0f3eee3"
+          test "$(git rev-parse 'fea70b287d92349379c96e4b3e42acf5f0f3eee3^{tree}')" = "b01a22b2e21a6820b04c8b6d3e81ba6b29f85246"
+          git diff --exit-code fea70b287d92349379c96e4b3e42acf5f0f3eee3 HEAD -- . ':(exclude).github/workflows/runtime-source-lock-evidence.yml'
+          test -z "$(git status --porcelain)"
+          evidence="$RUNNER_TEMP/runtime-source-lock-evidence"
+          mkdir "$evidence"
+          repo="repos/agent-teams-ai/agent-runtime"
+          gh api "$repo/actions/runs/46219869885/attempts/1" > "$evidence/original-run.json"
+          jq -e '.id == 46219869885 and .run_attempt == 1 and .event == "push" and .status == "completed" and .conclusion == "success" and .head_sha == "0c3d1388dbaa79228609732dd2443b6aa93b44fc" and .head_branch == "prep/runtime-source-lock-20261129-8441" and .path == ".github/workflows/runtime-managed-lock-input-preparation.yml" and .repository.id == 1314129620 and .head_repository.id == 1314129620' "$evidence/original-run.json" > /dev/null
+          gh api "$repo/actions/runs/46219869885/attempts/1/jobs?per_page=100" > "$evidence/original-jobs.json"
+          jq -e '.total_count == 1 and (.jobs | length) == 1 and .jobs[0].id == 141211955715 and .jobs[0].run_id == 46219869885 and .jobs[0].status == "completed" and .jobs[0].conclusion == "success" and (.jobs[0].steps | length) == 12 and all(.jobs[0].steps[]; .status == "completed" and .conclusion == "success")' "$evidence/original-jobs.json" > /dev/null
+          gh api "$repo/actions/artifacts/15293193903" > "$evidence/original-artifact.json"
+          jq -e '.id == 15293193903 and .name == "runtime-source-lock-preparation-46219869885-1" and .size_in_bytes == 78118 and .digest == "sha256:d063f9bbbc2f8f2fc12a9002c0a930b972cc073b7b26481e97a5cacc96f6f47f" and .expired == false and .workflow_run.id == 46219869885 and .workflow_run.repository_id == 1314129620 and .workflow_run.head_repository_id == 1314129620 and .workflow_run.head_sha == "0c3d1388dbaa79228609732dd2443b6aa93b44fc" and .workflow_run.head_branch == "prep/runtime-source-lock-20261129-8441"' "$evidence/original-artifact.json" > /dev/null
+          gh api "$repo/git/commits/0c3d1388dbaa79228609732dd2443b6aa93b44fc" > "$evidence/original-commit.json"
+          jq -e '.sha == "0c3d1388dbaa79228609732dd2443b6aa93b44fc" and .tree.sha == "8f7aec3cc0d8db5caa1f1d0fbdfa0211085de6e6" and (.parents | map(.sha)) == ["fea70b287d92349379c96e4b3e42acf5f0f3eee3"] and .author.name == "Илия" and .author.email == "iliyazelenkog@gmail.com" and .committer.name == "Илия" and .committer.email == "iliyazelenkog@gmail.com"' "$evidence/original-commit.json" > /dev/null
+          gh api "$repo/actions/artifacts/15293193903/zip" > "$evidence/original.zip"
+          test "$(wc -c < "$evidence/original.zip")" -eq 78118
+          printf 'd063f9bbbc2f8f2fc12a9002c0a930b972cc073b7b26481e97a5cacc96f6f47f  %s\n' "$evidence/original.zip" | sha256sum --check
+          unzip -tqq "$evidence/original.zip"
+          unzip -Z1 "$evidence/original.zip" > "$evidence/archive-members.txt"
+          test -z "$(sort "$evidence/archive-members.txt" | uniq -d)"
+          printf '%s\n' after-pnpm-lock.yaml before-pnpm-lock.yaml consumer-source.txt executor-source.txt lock-sha256.txt node-version.txt package.json pnpm-lock.patch pnpm-version.txt pnpm-workspace.yaml resolver-exit-code.txt resolver.log worktree-status.txt > "$evidence/expected-members.txt"
+          sed '/^\.node-version$/d' "$evidence/archive-members.txt" | sort > "$evidence/actual-members.txt"
+          cmp "$evidence/expected-members.txt" "$evidence/actual-members.txt"
+          while IFS= read -r name; do
+            unzip -p "$evidence/original.zip" "$name" > "$evidence/$name"
+            test -f "$evidence/$name"
+            test ! -L "$evidence/$name"
+            test "$(wc -c < "$evidence/$name")" -le 1048576
+          done < "$evidence/expected-members.txt"
+          printf '%s\n' 0c3d1388dbaa79228609732dd2443b6aa93b44fc 8f7aec3cc0d8db5caa1f1d0fbdfa0211085de6e6 > "$evidence/expected-executor.txt"
+          cmp "$evidence/expected-executor.txt" "$evidence/executor-source.txt"
+          git show -s --format='%H%n%T%n%P%n%an%n%ae%n%cn%n%ce' fea70b287d92349379c96e4b3e42acf5f0f3eee3 > "$evidence/expected-consumer.txt"
+          cmp "$evidence/expected-consumer.txt" "$evidence/consumer-source.txt"
+          for name in package.json pnpm-workspace.yaml; do
+            git show "fea70b287d92349379c96e4b3e42acf5f0f3eee3:$name" > "$evidence/expected-$name"
+            cmp "$evidence/expected-$name" "$evidence/$name"
+          done
+          git show fea70b287d92349379c96e4b3e42acf5f0f3eee3:pnpm-lock.yaml > "$evidence/expected-before.yaml"
+          cmp "$evidence/expected-before.yaml" "$evidence/before-pnpm-lock.yaml"
+          printf 'ae6ce482856d1e084d3375e0814fb418140cec975d8740259a266620c64b5a69  %s\n' "$evidence/before-pnpm-lock.yaml" | sha256sum --check
+          test "$(cat "$evidence/resolver-exit-code.txt")" = 0
+          test "$(cat "$evidence/node-version.txt")" = v26.11.1
+          test "$(cat "$evidence/pnpm-version.txt")" = 11.18.0
+          printf ' M pnpm-lock.yaml\n' > "$evidence/expected-status.txt"
+          cmp "$evidence/expected-status.txt" "$evidence/worktree-status.txt"
+          test "$(wc -l < "$evidence/lock-sha256.txt")" -eq 2
+          awk '{print $1}' "$evidence/lock-sha256.txt" > "$evidence/recorded-lock-hashes.txt"
+          sha256sum "$evidence/before-pnpm-lock.yaml" "$evidence/after-pnpm-lock.yaml" | awk '{print $1}' > "$evidence/actual-lock-hashes.txt"
+          cmp "$evidence/recorded-lock-hashes.txt" "$evidence/actual-lock-hashes.txt"
+          printf 'RUNTIME_ARTIFACT_VERIFIED run=46219869885 attempt=1 job=141211955715 head=0c3d1388dbaa79228609732dd2443b6aa93b44fc artifact=15293193903 bytes=78118 sha256=d063f9bbbc2f8f2fc12a9002c0a930b972cc073b7b26481e97a5cacc96f6f47f crc=passed\n'
+          for name in after-pnpm-lock.yaml pnpm-lock.patch consumer-source.txt executor-source.txt resolver-exit-code.txt lock-sha256.txt node-version.txt pnpm-version.txt worktree-status.txt; do
+            file="$evidence/$name"
+            bytes="$(wc -c < "$file")"
+            digest="$(sha256sum "$file" | cut -d ' ' -f 1)"
+            blob="$(git hash-object "$file")"
+            chunks=$(( ((bytes + 2) / 3 * 4 + 4095) / 4096 ))
+            printf 'RUNTIME_FILE_BEGIN name=%s bytes=%s sha256=%s git_blob=%s chunks=%s\n' "$name" "$bytes" "$digest" "$blob" "$chunks"
+            base64 --wrap=4096 "$file" | awk '{if (length($0) > 4096) exit 1; printf "RUNTIME_FILE_CHUNK %06d %s\n", NR, $0}'
+            printf 'RUNTIME_FILE_END name=%s chunks=%s\n' "$name" "$chunks"
+          done
+          git diff --exit-code HEAD
+          test -z "$(git ls-files --others --exclude-standard)"
+          printf 'RUNTIME_ARTIFACT_INSPECTION_COMPLETE original_resolver_exit=0 new_resolver_runs=0 new_tests=0 new_adoptions=0\n'
