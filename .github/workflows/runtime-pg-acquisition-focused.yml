@@ -1,0 +1,261 @@
+# Focused C1 evidence only; full Runtime preflight and managed adoption remain separate.
+name: Runtime PostgreSQL acquisition bound
+
+on:
+  push:
+    branches: [prep/runtime-pg-acquisition-focused-20261129-8441]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runtime-pg-acquisition-focused-8441
+  cancel-in-progress: false
+
+jobs:
+  focused:
+    if: ${{ github.ref == 'refs/heads/prep/runtime-pg-acquisition-focused-20261129-8441' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      SOURCE_REVISION: 7625a695b2f1b0a014ff61bab71896f7e72b2aeb
+      SOURCE_TREE: 2a1b5700493294b21c612e2c1211b08372468abf
+      EXPECTED_REVISION: ${{ github.sha }}
+    services:
+      postgres:
+        image: postgres:18.4-trixie@sha256:a02db8cac496f15b094798a38254f14d6e00741f709360e5e00bb6668ea31636
+        env:
+          POSTGRES_DB: contained_turn_test
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d contained_turn_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - name: Checkout exact focused source with full history
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Bind the reviewed two-file source and unchanged owner inputs
+        id: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "agent-teams-ai/agent-runtime"
+          test "$GITHUB_REPOSITORY_ID" = "1314129620"
+          test "$GITHUB_EVENT_NAME" = "push"
+          test "$GITHUB_REF" = "refs/heads/prep/runtime-pg-acquisition-focused-20261129-8441"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_REVISION"
+          test "$EXPECTED_REVISION" = "$GITHUB_WORKFLOW_SHA"
+          test "$(git show -s --format=%P HEAD)" = "$SOURCE_REVISION"
+          test "$(git rev-parse "$SOURCE_REVISION^{tree}")" = "$SOURCE_TREE"
+          test "$(git show -s --format=%P "$SOURCE_REVISION")" = "fea70b287d92349379c96e4b3e42acf5f0f3eee3"
+          git diff --exit-code "$SOURCE_REVISION" HEAD -- . ':(exclude).github/workflows/runtime-pg-acquisition-focused.yml'
+          test -z "$(git status --porcelain)"
+          owner=packages/contexts/agent-execution/src/features/interactive-agent-session/adapters/outbound/postgres-session-store.ts
+          test_file=packages/contexts/agent-execution/tests/features/interactive-agent-session/postgres-store.test.ts
+          test "$(git hash-object "$owner")" = f2fa5c77e9b7c9d3f6847127223bc9d8b9ceb942
+          test "$(git hash-object "$test_file")" = 4aaaf89ac7a9d7b56b6d280b881d2a3516d77e70
+          evidence="$RUNNER_TEMP/runtime-pg-acquisition-focused"
+          mkdir "$evidence"
+          printf 'C1_EVIDENCE=%s\n' "$evidence" >> "$GITHUB_ENV"
+          git rev-parse HEAD HEAD^{tree} > "$evidence/executor-source.txt"
+          git show -s --format='%H%n%T%n%P%n%an%n%ae%n%cn%n%ce' "$SOURCE_REVISION" > "$evidence/consumer-source.txt"
+          git diff --name-only fea70b287d92349379c96e4b3e42acf5f0f3eee3 "$SOURCE_REVISION" > "$evidence/source-paths.txt"
+          sha256sum "$owner" "$test_file" pnpm-lock.yaml > "$evidence/source-sha256.txt"
+
+      - name: Setup Node 24 Corepack and compatibility source
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24.21.0
+          package-manager-cache: false
+
+      - name: Setup pinned Runtime Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+
+      - name: Enable the repository's pinned pnpm
+        id: toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(node -p 'process.version')" = "v$(tr -d '\r\n' < .node-version)"
+          selectedNode="$(node -p 'process.execPath')"
+          corepackJs="$RUNNER_TOOL_CACHE/node/24.21.0/$(node -p 'process.arch')/lib/node_modules/corepack/dist/corepack.js"
+          test -f "$corepackJs"
+          export COREPACK_HOME="$RUNNER_TEMP/node-toolchain/corepack"
+          mkdir -p "$RUNNER_TEMP/node-toolchain/bin" "$COREPACK_HOME"
+          printf '#!/bin/sh\nexec "%s" "%s" pnpm "$@"\n' "$selectedNode" "$corepackJs" > "$RUNNER_TEMP/node-toolchain/bin/pnpm"
+          chmod 755 "$RUNNER_TEMP/node-toolchain/bin/pnpm"
+          printf '%s\n' "$RUNNER_TEMP/node-toolchain/bin" >> "$GITHUB_PATH"
+          printf 'COREPACK_HOME=%s\n' "$COREPACK_HOME" >> "$GITHUB_ENV"
+          pinned_pnpm="$(node -p 'JSON.parse(require("node:fs").readFileSync("package.json", "utf8")).packageManager')"
+          actual_pnpm="$("$selectedNode" "$corepackJs" pnpm --version)"
+          test "pnpm@$actual_pnpm" = "$pinned_pnpm"
+          printf 'node=%s\npnpm=%s\n' "$(node --version)" "$actual_pnpm" > "$C1_EVIDENCE/toolchain.txt"
+
+      - name: Install the unchanged frozen dependency graph
+        id: install
+        shell: bash
+        run: |
+          set -uo pipefail
+          set +e
+          pnpm install --frozen-lockfile 2>&1 | tee "$C1_EVIDENCE/install.log"
+          phase_status=("${PIPESTATUS[@]}")
+          set -e
+          printf '%s\n' "${phase_status[0]}" > "$C1_EVIDENCE/install.exit"
+          test "${phase_status[1]}" -eq 0 || exit "${phase_status[1]}"
+          exit "${phase_status[0]}"
+
+      - name: Admit the exact physical root compiler and its selected native package
+        id: compiler
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(node -p process.platform)" = linux
+          test "$(node -p process.arch)" = x64
+          test "$(node --version)" = v26.11.1
+          test "$(pnpm --version)" = 11.18.0
+          installation="$(realpath node_modules)"
+          compiler="$(realpath "$(node -p 'require.resolve("typescript/package.json")')")"
+          case "$compiler" in "$installation"/*) ;; *) exit 1 ;; esac
+          jq -e '.name == "typescript" and .version == "7.0.2" and .optionalDependencies["@typescript/typescript-linux-x64"] == "7.0.2"' "$compiler" > /dev/null
+          native="$(realpath "$(node -p 'require("node:module").createRequire(require.resolve("typescript/package.json")).resolve("@typescript/typescript-linux-x64/package.json")')")"
+          case "$native" in "$installation"/*) ;; *) exit 1 ;; esac
+          jq -e '.name == "@typescript/typescript-linux-x64" and .version == "7.0.2" and .os == ["linux"] and .cpu == ["x64"]' "$native" > /dev/null
+          compiler_entry="$(realpath "$(dirname "$compiler")/$(jq -er '.bin.tsc' "$compiler")")"
+          case "$compiler_entry" in "$installation"/*) ;; *) exit 1 ;; esac
+          test -f "$compiler_entry"
+          for issuer in . packages/apps/embedded-runtime packages/contexts/agent-execution packages/contexts/provider-access packages/contexts/runtime-configuration packages/contexts/runtime-security packages/platform/filesystem-custody; do
+            selected="$(cd "$issuer" && node -p 'require.resolve("typescript/package.json")')"
+            test "$(realpath "$selected")" = "$compiler"
+            printf '%s\t%s\n' "$issuer" "$selected" >> "$C1_EVIDENCE/compiler-issuers.txt"
+          done
+          cp "$compiler" "$C1_EVIDENCE/typescript-package.json"
+          cp "$native" "$C1_EVIDENCE/typescript-native-package.json"
+          sha256sum "$compiler" "$native" "$compiler_entry" > "$C1_EVIDENCE/compiler-sha256.txt"
+          pnpm exec tsc --version > "$C1_EVIDENCE/compiler-version.txt"
+          test "$(cat "$C1_EVIDENCE/compiler-version.txt")" = "Version 7.0.2"
+
+      - name: Build all six packages with the unchanged command
+        id: build
+        shell: bash
+        run: |
+          set -uo pipefail
+          set +e
+          pnpm product:build 2>&1 | tee "$C1_EVIDENCE/build.log"
+          phase_status=("${PIPESTATUS[@]}")
+          set -e
+          printf '%s\n' "${phase_status[0]}" > "$C1_EVIDENCE/build.exit"
+          test "${phase_status[1]}" -eq 0 || exit "${phase_status[1]}"
+          exit "${phase_status[0]}"
+
+      - name: Typecheck the complete existing root test projects
+        id: root_typecheck
+        shell: bash
+        run: |
+          set -uo pipefail
+          set +e
+          pnpm typecheck 2>&1 | tee "$C1_EVIDENCE/root_typecheck.log"
+          phase_status=("${PIPESTATUS[@]}")
+          set -e
+          printf '%s\n' "${phase_status[0]}" > "$C1_EVIDENCE/root_typecheck.exit"
+          test "${phase_status[1]}" -eq 0 || exit "${phase_status[1]}"
+          exit "${phase_status[0]}"
+
+      - name: Observe the original job-owned PostgreSQL service
+        id: database
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$POSTGRES_CONTAINER"
+          expected='postgres:18.4-trixie@sha256:a02db8cac496f15b094798a38254f14d6e00741f709360e5e00bb6668ea31636'
+          test "$(docker inspect --format '{{.Config.Image}}' "$POSTGRES_CONTAINER")" = "$expected"
+          docker inspect --format '{{.Id}} {{.Config.Image}} {{.State.Status}}' "$POSTGRES_CONTAINER" > "$C1_EVIDENCE/postgres-service.txt"
+          docker exec "$POSTGRES_CONTAINER" psql -X -qAt -U postgres -d contained_turn_test -c 'SELECT version();' > "$C1_EVIDENCE/postgres-version.txt"
+          cp packages/contexts/agent-execution/dist/features/interactive-agent-session/adapters/outbound/postgres-session-store.js "$C1_EVIDENCE/emitted-postgres-session-store.js"
+          sha256sum "$C1_EVIDENCE/emitted-postgres-session-store.js" > "$C1_EVIDENCE/emitted-sha256.txt"
+
+      - name: Run the existing public store file with actual PostgreSQL
+        id: postgres
+        working-directory: packages/contexts/agent-execution
+        timeout-minutes: 10
+        env:
+          POSTGRES_DURABILITY_URL: postgresql://postgres:postgres@127.0.0.1:5432/contained_turn_test
+        shell: bash
+        run: |
+          set -uo pipefail
+          test -n "$POSTGRES_DURABILITY_URL"
+          set +e
+          node --test --test-concurrency=1 tests/features/interactive-agent-session/postgres-store.test.ts 2>&1 | tee "$C1_EVIDENCE/postgres.log"
+          phase_status=("${PIPESTATUS[@]}")
+          set -e
+          printf '%s\n' "${phase_status[0]}" > "$C1_EVIDENCE/postgres.exit"
+          test "${phase_status[1]}" -eq 0 || exit "${phase_status[1]}"
+          exit "${phase_status[0]}"
+
+      - name: Verify the source remained exactly reviewed
+        id: clean
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_REVISION"
+          git diff --exit-code HEAD
+          test -z "$(git ls-files --others --exclude-standard)"
+          printf '%s\n' 'Focused C1 source, native store tests and client cleanup only; full Runtime gates and managed adoption remain separate.' > "$C1_EVIDENCE/scope.txt"
+
+      - name: Retain original step outcomes and source identity
+        if: ${{ always() }}
+        shell: bash
+        env:
+          FOCUSED_STEPS: ${{ toJSON(steps) }}
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/runtime-pg-acquisition-focused"
+          mkdir -p "$evidence"
+          printf '%s\n' "$FOCUSED_STEPS" > "$evidence/steps.json"
+          printf '%s\n' "$EXPECTED_REVISION" > "$evidence/event-source.txt"
+
+      - name: Export bounded original focused evidence for independent review
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/runtime-pg-acquisition-focused"
+          for name in consumer-source.txt executor-source.txt source-paths.txt source-sha256.txt toolchain.txt compiler-issuers.txt compiler-version.txt compiler-sha256.txt typescript-package.json typescript-native-package.json postgres-service.txt postgres-version.txt emitted-postgres-session-store.js emitted-sha256.txt install.exit build.exit root_typecheck.exit postgres.exit steps.json event-source.txt scope.txt; do
+            file="$evidence/$name"
+            if test ! -e "$file" && test ! -L "$file"; then
+              printf 'RUNTIME_FILE_UNOBSERVED name=%s\n' "$name"
+              continue
+            fi
+            test -f "$file"
+            test ! -L "$file"
+            bytes="$(wc -c < "$file")"
+            test "$bytes" -le 1048576
+            digest="$(sha256sum "$file" | cut -d ' ' -f 1)"
+            blob="$(git hash-object "$file")"
+            chunks=$(( ((bytes + 2) / 3 * 4 + 4095) / 4096 ))
+            printf 'RUNTIME_FILE_BEGIN name=%s bytes=%s sha256=%s git_blob=%s chunks=%s\n' "$name" "$bytes" "$digest" "$blob" "$chunks"
+            base64 --wrap=4096 "$file" | awk '{if (length($0) > 4096) exit 1; printf "RUNTIME_FILE_CHUNK %06d %s\n", NR, $0}'
+            printf 'RUNTIME_FILE_END name=%s chunks=%s\n' "$name" "$chunks"
+          done
+
+      - name: Retain the original focused test evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: runtime-pg-acquisition-focused-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/runtime-pg-acquisition-focused
+          if-no-files-found: error
+          retention-days: 14
