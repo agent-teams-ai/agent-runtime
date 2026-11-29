@@ -152,10 +152,14 @@ test("the composition privacy and closure oracle rejects missing or leaked contr
 });
 
 async function assertExportedOperationKeyControl(
-  context: TestContext, declaration: string, mutant: string, composition: string,
+  context: TestContext,
+  original: { readonly declaration: string; readonly mutant: string; readonly composition: string; readonly inputs: FileInventory },
 ): Promise<void> {
+  const { declaration, mutant, composition, inputs } = original;
   const fixture = await createFixture(context);
   const before = await fixture.inventory();
+  assert.deepEqual(before, inputs.filter(file => file.path !== "architecture/public-api/runtime-security.json"),
+    "Explicit-export control must retain the original declaration and dependency closure.");
   const repositoryDeclaration = join(fixture.packageRoot, privateDeclaration);
   const barrelPath = join(fixture.packageRoot, "dist/composition.d.ts");
   const recordsPath = join(dirname(repositoryDeclaration), "records.d.ts");
@@ -207,5 +211,5 @@ test("strict declaration extraction rejects a private type restored in a reachab
   assert.equal(await readFile(repositoryDeclaration, "utf8"), declaration);
   assert.deepEqual(await fixture.inventory(), before);
   await fixture.check();
-  await assertExportedOperationKeyControl(t, declaration, mutant, composition);
+  await assertExportedOperationKeyControl(t, { declaration, mutant, composition, inputs: before });
 });
