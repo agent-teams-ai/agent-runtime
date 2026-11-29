@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "profile": "typescript-node",
+  "typecheck": {
+    "projects": [
+      "experiments/interactive-provider-contract/tsconfig.json",
+      "scripts/ci/tsconfig.json",
+      "packages/apps/embedded-runtime/tsconfig.json",
+      "packages/contexts/agent-execution/tsconfig.json",
+      "packages/contexts/provider-access/tsconfig.json",
+      "packages/contexts/runtime-configuration/tsconfig.json",
+      "packages/contexts/runtime-security/tsconfig.json",
+      "packages/platform/filesystem-custody/tsconfig.json"
+    ]
+  },
+  "lint": {
+    "config": ".oxlintrc.type-aware.json",
+    "paths": [
+      "packages/apps/embedded-runtime/src",
+      "packages/contexts/agent-execution/src",
+      "packages/contexts/provider-access/src",
+      "packages/contexts/runtime-configuration/src",
+      "packages/contexts/runtime-security/src",
+      "packages/platform/filesystem-custody/src"
+    ]
+  },
+  "format": {
+    "paths": [
+      "."
+    ]
+  }
+}

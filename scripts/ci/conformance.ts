@@ -40,6 +40,16 @@ export function assertIdentityCallerSuccessor(predecessor: string, current: stri
   assert.equal(createHash('sha256').update(current).digest('hex'), currentDigest, 'identity successor contract digest');
 }
 
+export function assertDocsCallerSuccessor(predecessor: string, current: string, predecessorDigest: string, currentDigest: string): void {
+  const before = 'b30455e32cf5d54ade6d8301637701347e4ce57c';
+  const after = '1abb3d62e359b93920360b664bbcc43975954ca1';
+  const oldCall = `uses: agent-teams-ai/.github/.github/workflows/docs-protocol-check.yml@${before}`;
+  assert.equal(predecessor.split(oldCall).length, 2, 'exact predecessor Docs pin');
+  assert.equal(createHash('sha256').update(predecessor).digest('hex'), predecessorDigest, 'retained Docs predecessor bytes');
+  assert.equal(current, predecessor.replace(oldCall, oldCall.replace(before, after)), 'only reviewed Docs implementation pin may change');
+  assert.equal(createHash('sha256').update(current).digest('hex'), currentDigest, 'Docs successor contract digest');
+}
+
 function steps(value: unknown): Record<string, unknown>[] {
   assert.ok(Array.isArray(value));
   return value.map(object);
@@ -269,7 +279,7 @@ export async function conformance(root: string): Promise<void> {
   const read = (path: string) => readFile(resolve(root, path), 'utf8');
   const scripts = await readScripts(resolve(root, 'package.json'));
   assertInteractiveProviderPackage(JSON.parse(await read('experiments/interactive-provider-contract/package.json')) as unknown);
-  assert.equal((await read('.node-version')).trim(), '26.11.1');
+  assert.equal((await read('.node-version')).trim(), '26.12.1');
   validateBenchmark(parse(await read('.github/workflows/ci-benchmark.yml')));
   type Snapshot = { baseCommit: string; packageSha256: string; sourcePolicySha256: string };
   const baseline: Snapshot & { predecessor: Snapshot; scripts: Scripts; inventory: unknown } = JSON.parse(await read('scripts/ci/full-contract.json'));
@@ -300,8 +310,14 @@ export async function conformance(root: string): Promise<void> {
     assert.equal(typeof originalScripts[name], 'string', `${name} is retained by Docs migration`);
   }
   const currentManifest = JSON.parse(await read('package.json'));
-  for (const key of ['engines', 'packageManager', 'dependencies']) { assert.deepEqual(currentManifest[key], originalManifest[key], `current-main ${key}`); }
-  assert.deepEqual(currentManifest.devDependencies, { ...originalManifest.devDependencies, '@agent-teams/ci-input-proof': '0.1.0-rc.0' }, 'current-main devDependencies retain the baseline plus the exact shared comparator');
+  assert.deepEqual(currentManifest.engines, { ...originalManifest.engines, pnpm: '11.20.0' }, 'managed Docs successor preserves the consumer Node range');
+  assert.equal(currentManifest.packageManager, 'pnpm@11.20.0', 'exact managed Docs package manager');
+  assert.deepEqual(currentManifest.dependencies, originalManifest.dependencies, 'managed Docs successor preserves runtime dependencies');
+  assert.deepEqual(currentManifest.devDependencies, {
+    ...originalManifest.devDependencies, '@agent-teams/ci-input-proof': '0.1.0-rc.0',
+    '@agent-teams/docs-protocol': '0.7.0', '@agent-teams/docs-protocol-agent-teams': '0.9.0',
+    '@agent-teams/engineering-foundation': '4.2.0', 'stack-toolchain': 'catalog:',
+  }, 'current-main devDependencies retain the baseline plus the exact shared comparator, managed Docs successor and Stack presets');
   assert.deepEqual(baseline.scripts, originalManifest.scripts, 'original current-main scripts');
   assert.deepEqual(baseline.inventory, commandInventory(baseline.scripts, 'check'), 'original current-main leaf inventory');
   const originalPolicy = execFileSync('git', ['show', `${baseline.baseCommit}:architecture/foundation/source-dependencies.yaml`], { cwd: root });
@@ -318,7 +334,10 @@ export async function conformance(root: string): Promise<void> {
   const platform: Record<string, string> = JSON.parse(await read('scripts/ci/platform-contract.json'));
   assert.equal(createHash('sha256').update(await read('scripts/ci/platform-contract.predecessor.json')).digest('hex'), platform['scripts/ci/platform-contract.predecessor.json'], 'retained platform evidence bytes');
   const oldPlatform: Record<string, string> = JSON.parse(execFileSync('git', ['show', '73c771f254858db430d01d13c3cb433ef18b757d:scripts/ci/platform-contract.json'], { cwd: root, encoding: 'utf8' }));
-  for (const [key, value] of Object.entries(oldPlatform)) { if (!['runtime-macos', 'postgres-durability', '.github/workflows/node-26-compatibility.yml', 'scripts/ci/audit-node-engine-compatibility.mjs', 'scripts/ci/node-engine-compatibility.test.mjs', 'scripts/ci/node-runtime-compatibility.test.mjs', '.github/workflows/commit-author-identity.yml'].includes(key)) { assert.equal(platform[key], value, 'unrelated platform contract preserved'); } }
+  for (const [key, value] of Object.entries(oldPlatform)) { if (!['runtime-macos', 'postgres-durability', '.github/workflows/node-26-compatibility.yml', 'scripts/ci/audit-node-engine-compatibility.mjs', 'scripts/ci/node-engine-compatibility.test.mjs', 'scripts/ci/node-runtime-compatibility.test.mjs', '.github/workflows/commit-author-identity.yml', '.github/workflows/docs-protocol.yml'].includes(key)) { assert.equal(platform[key], value, 'unrelated platform contract preserved'); } }
+  const docsPath = '.github/workflows/docs-protocol.yml';
+  const predecessorDocs = execFileSync('git', ['show', `73c771f254858db430d01d13c3cb433ef18b757d:${docsPath}`], { cwd: root, encoding: 'utf8' });
+  assertDocsCallerSuccessor(predecessorDocs, await read(docsPath), oldPlatform[docsPath]!, platform[docsPath]!);
   const identityPath = '.github/workflows/commit-author-identity.yml';
   const predecessorIdentity = execFileSync('git', ['show', `73c771f254858db430d01d13c3cb433ef18b757d:${identityPath}`], { cwd: root, encoding: 'utf8' });
   assertIdentityCallerSuccessor(predecessorIdentity, await read(identityPath), oldPlatform[identityPath]!, platform[identityPath]!);

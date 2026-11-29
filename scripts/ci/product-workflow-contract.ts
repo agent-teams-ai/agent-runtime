@@ -225,7 +225,7 @@ export function validatePlatform(target: ExecutionTarget, observed: PlatformObse
   assert.equal(observed.runnerArch, mac ? 'ARM64' : 'X64', 'runner architecture mismatch');
   if (mac) {
     assert.ok(Number.isSafeInteger(observed.uid) && Number(observed.uid) > 0, 'Mac tests require non-root UID');
-    assert.match(observed.execPath, /^\/Users\/runner\/hostedtoolcache\/node\/26\.11\.1\/arm64\/bin\/node$/u, 'pinned Mac toolcache Node required');
+    assert.match(observed.execPath, /^\/Users\/runner\/hostedtoolcache\/node\/26\.12\.1\/arm64\/bin\/node$/u, 'pinned Mac toolcache Node required');
   }
 }
 export function workflowIdentity(env: NodeJS.ProcessEnv): WorkflowIdentity {

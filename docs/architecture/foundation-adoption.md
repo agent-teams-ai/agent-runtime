@@ -11,11 +11,13 @@ code_anchors:
     pattern: architecture/foundation/**
   - enforcement: required
     pattern: package.json
+  - enforcement: required
+    pattern: toolchain.config.json
 ---
 
 # Engineering Foundation adoption
 
-Status: active consumer policy; the Foundation 1.7.2 source upgrade remains preliminary. Installed and full qualification are pending.
+Status: active consumer policy; adoption of published Foundation 4.2.0, Docs 0.7.0 and managed adapter 0.9.0 is in preparation. Final managed graph, installed native checks and complete consumer qualification remain pending.
 
 Agent Runtime uses Engineering Foundation only as development tooling. Runtime
 code must not import it. Installation alone never enables policy: every active
@@ -32,11 +34,11 @@ capability below has an AR-owned configuration and executes in `pnpm check`.
 | `quality.executable-specifications` | enabled for synthetic architecture evidence | The ADR-0006 JSON oracle, ADR-0010 disposition, independent evaluator, property/mutation checks, and XState path evidence support accepted ADR-0009 and ADR-0010 authority; they do not bind or implement a production runtime or establish implementation/deployment qualification |
 | `documentation.local-references` | enabled | Local links and GitHub anchors under `docs`; the root README only points into that governed tree |
 | `governance.architecture-decisions` | enabled | Stable ADR frontmatter, lifecycle index, and immutable accepted baseline |
-| unified documentation protocol | portable activation retained; official stable31 migration applied | Portable profile v3, strict frozen-document sidecar, executable portable Skill and byte-preservation gate; Foundation 1.7.2 / Docs 0.6.2 / managed adapter 0.3.2 are exact development pins. The public adapter applied stable31 against Central `9625c6e6a73555d747cc4b0ba99a29549a75f107`; its after-check returned current. Retained stable28 receipts remain historical. Final installed/full qualification is pending. |
+| unified documentation protocol | portable activation retained; generation 3 adoption in preparation | Portable profile v3, strict frozen-document sidecar, executable portable Skill and byte-preservation gate. The published target is Foundation 4.2.0 / Docs 0.7.0 / managed adapter 0.9.0 in qualified cohort `docs-2026-11-29-runtime-token-v3`. Retained stable28 and stable31 receipts keep their original identities. A real managed lifecycle does not replace final installed/full consumer qualification. |
 | `quality.suppression-governance` | enabled | Inline suppressions require exact, expiring AR-owned waivers; security and access-control suppressions are non-waivable |
 | `quality.source-coverage` and canonical type-aware lint | enabled | The public Foundation route checks exact production selection, compiler coverage, protected rules, suppression governance and native gate reachability without a baseline or weakened production override |
-| execution-backed mandatory Node tests | configured for the critical CMS pin gate; 1.7.2 qualification pending | `test:consumer-modules` retains the public `agent-teams-node-test` CLI and `architecture/foundation/mandatory-node-tests.json`; `quality:adoption` binds the exact selected CMS file. Earlier public-CLI evidence does not qualify the new release. |
-| TypeScript and Oxlint base presets | enabled | Existing Node correctness and consumer-owned production/test maintainability budgets remain blocking |
+| execution-backed mandatory Node tests | configured for the critical CMS pin gate; 4.2.0 qualification pending | `test:consumer-modules` retains the public `agent-teams-node-test` CLI and `architecture/foundation/mandatory-node-tests.json`; `quality:adoption` binds the exact selected CMS file. Earlier public-CLI evidence does not qualify the new release. |
+| TypeScript and Oxlint base presets | published Stack Toolchain 0.4.0 selected | Foundation 4 no longer exports the preset facade. Consumer configuration names the direct Stack development dependency; existing Node correctness and production/test maintainability budgets remain blocking. |
 | deterministic scaffolding | configured and consumer-qualified | Four exact bounded-context package identities are owned by immutable ADR-0005; synthetic Plan, Apply, and generated-package checks are blocking |
 | `package.public-api-compatibility` | A3 enrollment, trusted activation pending | Six private package archives and public imports are qualified against EF 1.6.0; source-bound typed observation, released history and external authority grant remain pending. The local SDK profile gate cannot authorize a release. |
 | `contract.protobuf-evolution` | gated | Enable when AR accepts its first Published Language Protobuf module and released descriptor |
@@ -166,9 +168,42 @@ forbidden.
 
 Agent Runtime activates the published `quality.source-coverage` capability
 through `quality:coverage:scope` in the fast gate and `lint:typed` in the full
-gate. The profile uses the six existing production package tsconfigs, the
-consumer-owned source and feature-module authorities, and the existing native
-quality terminal. The protected Foundation presets remain unchanged.
+gate. Foundation 4 requires quality profile v5. The consumer-owned
+`toolchain.config.json` retains the exact eight existing compiler projects: six
+production package tsconfigs, the CI project and the interactive-provider
+contract project. This file is the sole executable project-list authority.
+Ordinary product builds and typechecking remain separate required commands.
+
+The manually maintained neutral technical topology preserves the previous
+six production package/source roots, root package, five declared test roots,
+broad package census and explicit experiments exclusion. Its bindings hash the
+actual immutable FMS profile and current quality profile. The existing
+`quality:adoption` route checks both those hashes and the exact retained scope;
+the standalone public quality command independently rejects stale bindings.
+The separate active FMS conformance gate retains architecture ownership. This
+migration introduces no FMS package dependency or peer-policy exception.
+
+The new source-reading, digest, topology and project assertions live in
+`scripts/foundation/quality-adoption-inputs.ts`; their rejecting tests also
+use TypeScript. Both files join the existing strict CI compiler project, so
+the eight-project census is unchanged. The established JavaScript entrypoint
+retains its older CMS and command-routing assertions and delegates the new v5
+inputs to that typed owner. Keeping that existing invocation avoids changing
+the repository's required gate route and its unrelated CMS contracts in this
+profile migration. The retained JavaScript entrypoint and its older tests have
+no static TypeScript coverage; their runtime assertions remain mandatory.
+
+The existing suppression policy, unknown-assertion bridge admissions and two
+native mappings remain unchanged. The two owned Darwin `.mjs` build adapters
+remain lint and suppression inputs; they do not claim TypeScript compiler
+membership. Stack's published typed preset retains TypeScript protections and
+its explicit JavaScript treatment. No production file becomes tooling or test
+code to satisfy the migration.
+
+The initial v5 invocation budget is 300000 ms for the complete observation and
+tool sequence. It is a finite ceiling, not measured performance evidence. Final
+qualification must retain the actual timing, a real installed-tool lint defect
+with its corrected passing counterpart, and the complete required gate.
 
 The route rejects missing production sources, compiler gaps, stale or unknown
 suppressions, weakened protected rules and no-op or indirect command wiring.
@@ -206,9 +241,9 @@ Foundation contract.
 
 ## Documentation protocol boundary
 
-The shared Docs Protocol is the only documentation command UX. Engineering
-Foundation owns catalog parsing and every mutation or recovery action. Agent
-Runtime owns only the declarative profile, metadata schema, owner catalog,
+The shared Docs Protocol is the only documentation command UX. Its published
+portable authoring and managed integration owners supply mutation and recovery.
+Agent Runtime owns the declarative profile, metadata schema, owner catalog,
 sidecar, templates, indexes, and semantic validation IDs.
 
 Accepted ADRs and registered evidence are never rewritten to adopt catalog
@@ -231,7 +266,37 @@ trusted lock graph does not replace these consumer scenarios. The frozen CI
 contract retains its historical nesting; routing conformance compares expanded
 leaf commands and their multiplicity to preserve its complete inventory.
 
-## Foundation 1.7.2 source upgrade
+## Foundation 4.2 adoption preparation
+
+Foreign native dependencies are resolved before the managed transition. The
+Host source adds catalog-owned Stack Toolchain 0.4.0 and retires only the two
+unused leaf API Extractor declarations and their sole catalog entry. The source
+keeps its original managed pins and Node/pnpm declarations until the public
+controller owns the transition. Ordinary resolution after a managed image can
+change its peer-qualified closure, so it cannot be treated as the same qualified
+managed graph.
+
+The supported retained target-lock route preserves every foreign, shared and
+orphan graph entry and checks the exact qualified managed closure before and
+after frozen installation. Its same-root lifecycle also retains an independent
+Host inverse: original source file bytes are installed strictly without running
+an old compiler or consumer CLI, then the exact clean Host source is reapplied
+before a new managed preparation. Physical preparations, receipts and completion
+records are not portable authority and are never rewritten by native adoption.
+
+Current native configuration, schema migration and API-oracle tests are separate
+consumer-owned changes after the managed output. Any later committed rollback
+must reverse overlapping native whole-file changes before requesting a fresh
+managed restore. No current evidence rewrites stable28/stable31 receipts or the
+retained SDK public-API admission history. SDK authority qualification, the five
+portable Docs scenarios, applicable native gates and full `pnpm check` remain
+independent obligations.
+
+## Retained Foundation 1.7.2 source upgrade
+
+The following section records the prior source upgrade and its then-pending
+qualification. Its version, source and receipt facts are historical; they do not
+assert that the current 4.2 adoption has passed the required gates.
 
 The exact root development dependency and regenerated frozen registry lock
 select 1.7.2 after the official stable31 migration. The tooling floor

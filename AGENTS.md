@@ -75,8 +75,8 @@ or adding a baseline:
 
 Verification workflow:
 
-- Tooling defaults to pinned Node 26.11.1 in `.node-version` and pnpm
-  11.18.0. Retain explicit Node 24.21.0 compatibility coverage and historical
+- Tooling defaults to pinned Node 26.12.1 in `.node-version` and pnpm
+  11.20.0. Retain explicit Node 24.21.0 compatibility coverage and historical
   runtime receipts unchanged. Node 26 uses Node 24 Corepack JavaScript via the
   selected Node executable and a job-owned pnpm shim; no global installation.
 - `test:consumer-modules` uses installed `agent-teams-node-test` for the

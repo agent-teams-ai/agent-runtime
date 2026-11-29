@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import "./quality-adoption-inputs.test.ts";
 import { assertQualityAdoption, readQualityAdoption } from "./check-quality-adoption.mjs";
 
 const accepted = await readQualityAdoption();
@@ -15,10 +16,9 @@ const mutations = {
   missing: value => { delete value.foundation.capabilities["quality.source-coverage"]; },
   disabled: value => { value.foundation.capabilities["quality.source-coverage"].enabled = false; },
   "wrong profile": value => { value.foundation.capabilities["quality.source-coverage"].configPath = "other.yaml"; },
-  "stale coverage schema": value => { value.profile.schemaVersion = 1; },
   "wrong bridge admissions": value => { value.profile.bridgeAdmissionsPath = "other.json"; },
-  "wrong authority": value => { value.profile.featureProfilePath = "other.json"; },
-  "wrong pin": value => { value.manifest.devDependencies["@agent-teams/engineering-foundation"] = "^1.7.2"; },
+  "missing toolchain pin": value => { delete value.manifest.devDependencies["stack-toolchain"]; },
+  "wrong pin": value => { value.manifest.devDependencies["@agent-teams/engineering-foundation"] = "^4.2.0"; },
   "stale pin": value => { value.manifest.devDependencies["@agent-teams/engineering-foundation"] = "1.7.1"; },
   "missing typed lint companion": value => { delete value.manifest.devDependencies["oxlint-tsgolint"]; },
   "no-op scope": value => { value.manifest.scripts["quality:coverage:scope"] = "true"; },

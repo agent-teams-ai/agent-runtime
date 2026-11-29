@@ -20,8 +20,8 @@ test("published engine ranges catch a dependency that rejects Node 26", () => {
   const lockfile = `packages:\n\n  'example@1.0.0':\n    engines: {node: '>=24.18.0 <25'}\n`;
   const result = auditNodeEngineCompatibility([], lockfile);
   assert.deepEqual(result.find(({target}) => target === "24.21.0"), {target: "24.21.0", blockers: []});
-  assert.deepEqual(result.find(({target}) => target === "26.11.1"), {
-    target: "26.11.1",
+  assert.deepEqual(result.find(({target}) => target === "26.12.1"), {
+    target: "26.12.1",
     blockers: [{name: "example@1.0.0", range: ">=24.18.0 <25"}],
   });
 });
@@ -95,7 +95,7 @@ test("Node 26 lane explicitly rejects incompatible engine and peer fixtures with
 });
 
 test("pnpm workspace strict settings reject fresh and locked invalid engine and peer graphs", t => {
-  assert.equal(spawnSync("pnpm", ["--version"], {encoding: "utf8"}).stdout.trim(), "11.18.0");
+  assert.equal(spawnSync("pnpm", ["--version"], {encoding: "utf8"}).stdout.trim(), "11.20.0");
   const fixture = mkdtempSync(join(tmpdir(), "capture-pnpm-strict-"));
   t.after(() => rmSync(fixture, {recursive: true, force: true}));
   const workspace = readFileSync(new URL("../../pnpm-workspace.yaml", import.meta.url));
@@ -137,12 +137,12 @@ test("preinstall audit admits the current default floor and reports a dependency
   writeFileSync(manifest, JSON.stringify({name: "current-floor", engines: {node: ">=24.21.0 <25 || >=26.10.0 <27"}}));
   const compatible = auditNodeEngineCompatibility([manifest], "packages:\n");
   assert.deepEqual(compatible, [
-    {target: "24.21.0", blockers: []}, {target: "26.11.1", blockers: []},
+    {target: "24.21.0", blockers: []}, {target: "26.12.1", blockers: []},
   ]);
   const blocked = auditNodeEngineCompatibility([manifest],
     "packages:\n  dependency@1.0.0:\n    engines: {node: '>=24.22.0 <25 || >=26.10.0 <27'}\n");
   assert.deepEqual(blocked, [
     {target: "24.21.0", blockers: [{name: "dependency@1.0.0", range: ">=24.22.0 <25 || >=26.10.0 <27"}]},
-    {target: "26.11.1", blockers: []},
+    {target: "26.12.1", blockers: []},
   ]);
 });

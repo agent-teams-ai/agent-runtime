@@ -10,13 +10,13 @@ const generated = Object.fromEntries([
 ].map((id) => [`packages/contexts/${id}`, { name: `@agent-teams/${id}`, private: true }]));
 const inputs = (version = "0.21.0") => {
   const manifest = { packageManager: "pnpm@11.18.0", devDependencies: {
-    [foundation]: version, typescript: "catalog:", "@types/node": "catalog:", unrelated: "workspace:*",
+    [foundation]: version, "stack-toolchain": "catalog:", typescript: "catalog:", "@types/node": "catalog:", unrelated: "workspace:*",
   } };
-  const versions = { [foundation]: `${version}(@types/node@24.13.3)`, typescript: "7.0.2", "@types/node": "24.13.3" };
+  const versions = { [foundation]: `${version}(@types/node@24.13.3)`, "stack-toolchain": "0.4.0(eslint@10.3.0)", typescript: "7.0.2", "@types/node": "24.13.3" };
   const entries = Object.fromEntries(Object.entries(versions).map(([name, value]) => [name, {
     specifier: manifest.devDependencies[name], version: value,
   }]));
-  const workspace = { catalog: { typescript: "7.0.2", "@types/node": "24.13.3" } };
+  const workspace = { catalog: { "stack-toolchain": "0.4.0", typescript: "7.0.2", "@types/node": "24.13.3" } };
   const lock = {
     lockfileVersion: "9.0", settings: { autoInstallPeers: true },
     catalogs: { default: Object.fromEntries(Object.entries(workspace.catalog).map(([name, value]) => [name, { specifier: value, version: value }])) },
@@ -36,7 +36,7 @@ test("projects exact existing specs and peer resolutions; preserves all non-impo
     const { manifest, lock } = projectFixtureLock(...args);
     assert.deepEqual(args, before);
     assert.deepEqual(manifest, { name: "runtime-scaffold-fixture", private: true, packageManager: args[0].packageManager,
-      devDependencies: { [foundation]: version, typescript: "catalog:", "@types/node": "catalog:" } });
+      devDependencies: { [foundation]: version, "stack-toolchain": "catalog:", typescript: "catalog:", "@types/node": "catalog:" } });
     assert.deepEqual(lock, { ...args[1], importers: { ".": { devDependencies: args[1].importers["."].devDependencies },
       ...Object.fromEntries(Object.keys(generated).map((path) => [path, {}])) } });
     lock.snapshots["unreferenced@2.0.0"].optionalDependencies.retained = "changed";
@@ -50,6 +50,8 @@ const invalidCases = {
   "missing pin": (args) => { delete args[0].packageManager; },
   "missing root": (args) => { delete args[1].importers["."]; },
   "missing manifest dependency": (args) => { delete args[0].devDependencies.typescript; },
+  "missing public preset dependency": (args) => { delete args[0].devDependencies["stack-toolchain"]; },
+  "missing public preset resolution": (args) => { delete args[1].snapshots["stack-toolchain@0.4.0(eslint@10.3.0)"]; },
   "missing locked dependency": (args) => { delete args[1].importers["."].devDependencies.typescript; },
   "mismatching specifier": (args) => { args[1].importers["."].devDependencies[foundation].specifier = "99.0.0"; },
   "malformed resolution version": (args) => { args[1].importers["."].devDependencies.typescript.version = {}; },

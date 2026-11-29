@@ -16,9 +16,9 @@ import {
 
 const stableConfigIssue = (issue, path, message) => issue("FM_UNSUPPORTED_CONFIG", path, 1, message);
 const configMessage = "TypeScript configuration or an extends parent is missing, unreadable, or unsupported";
-const FOUNDATION_PRESET = "@agent-teams/engineering-foundation/presets/typescript/node.json";
-const FOUNDATION_NAME = "@agent-teams/engineering-foundation";
-const FOUNDATION_VERSION = "1.7.2";
+const STACK_PRESET = "stack-toolchain/presets/typescript/node.json";
+const STACK_NAME = "stack-toolchain";
+const STACK_VERSION = "0.4.0";
 const requireFromHere = createRequire(import.meta.url);
 const compareText = (left, right) => left < right ? -1 : left > right ? 1 : 0;
 const slash = (value) => String(value).replaceAll("\\", "/");
@@ -150,12 +150,12 @@ const externalPresetConfig = async (path, packageRoot, active = new Set(), budge
   } finally {active.delete(canonicalPath);}
 };
 
-const inspectFoundationPreset = async (context, configPath) => {
+const inspectStackPreset = async (context, configPath) => {
   try {
-    const manifestPath = await realpath(requireFromHere.resolve(`${FOUNDATION_NAME}/package.json`));
+    const manifestPath = await realpath(requireFromHere.resolve(`${STACK_NAME}/package.json`));
     const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
-    if (manifest.name !== FOUNDATION_NAME || manifest.version !== FOUNDATION_VERSION) {throw new Error("unexpected preset authority");}
-    const packageRoot = dirname(manifestPath), presetPath = requireFromHere.resolve(FOUNDATION_PRESET);
+    if (manifest.name !== STACK_NAME || manifest.version !== STACK_VERSION) {throw new Error("unexpected preset authority");}
+    const packageRoot = dirname(manifestPath), presetPath = requireFromHere.resolve(STACK_PRESET);
     await externalPresetConfig(presetPath, packageRoot);
   } catch {context.issues.push(stableConfigIssue(context.issue, configPath, configMessage));}
 };
@@ -194,7 +194,7 @@ const inspectTsconfig = async (context, configPath, optional, visited = new Set(
   }
   const rules = new Map(), parents = Array.isArray(config.extends) ? config.extends : config.extends === undefined ? [] : [config.extends];
   for (const parent of parents) {
-    if (parent === FOUNDATION_PRESET) {await inspectFoundationPreset(context, configPath); continue;}
+    if (parent === STACK_PRESET) {await inspectStackPreset(context, configPath); continue;}
     const parentPath = relativeConfigPath(configPath, parent);
     if (!parentPath) {context.issues.push(stableConfigIssue(context.issue, configPath, configMessage)); continue;}
     const inherited = await inspectTsconfig(context, parentPath, false, visited, active);

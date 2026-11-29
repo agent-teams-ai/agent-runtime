@@ -185,9 +185,9 @@ export function checkSdkGrowthProfile(repository = root) {
   // Retained qualificationInput/registry receipts authenticate EF 1.6.0 only.
   // A tooling upgrade does not qualify the new SDK surface or grant authority.
   assert.deepEqual(activation.installedTooling, {
-    version: "1.7.2",
-    npmIntegrity: "sha512-2wmq4g8rWgXQ2qBVY2Tb7HVP9LFsuBAUMcDhgCqixLA0RA9H3OrwXy7b7jK2gS6SggK9XCplNb03mVLR2EyzRg==",
-    sourceBase: "a196056fddb01936f16d0d21211e296fc4e06d56",
+    version: "4.2.0",
+    npmIntegrity: "sha512-EdrmNHmjHLf/csomH4RAo4qkqjdC8SfJ6/x42Toyizoah4oLBoBaEw86tzrwwhAMfNvjVApvOv5pLvn6gUAc0w==",
+    sourceBase: "d52739de356a463a5bfc487076d0ac66242580ab",
     typedObservationStatus: "not-captured", strictExtractionStatus: "not-captured",
     authorityStatus: "not-invoked-current-typed-observation-pending", releaseEligible: false
   }, "SDK_INSTALLED_TOOLING_DRIFT");
@@ -195,7 +195,7 @@ export function checkSdkGrowthProfile(repository = root) {
   const selected = lock.importers["."].devDependencies;
   const foundation = selected["@agent-teams/engineering-foundation"];
   assert.equal(foundation.specifier, activation.installedTooling.version, "SDK_EF_LOCK_DRIFT");
-  assert.equal(foundation.version, `${activation.installedTooling.version}(@types/node@${selected["@types/node"].version})`, "SDK_EF_LOCK_DRIFT");
+  assert.equal(foundation.version, activation.installedTooling.version, "SDK_EF_LOCK_DRIFT");
   assert.equal(lock.packages[`@agent-teams/engineering-foundation@${activation.installedTooling.version}`].resolution.integrity, activation.installedTooling.npmIntegrity, "SDK_EF_LOCK_DRIFT");
   assert.equal(activation.qualificationInput.archiveSha256, activation.registry.tarballSha256, "SDK_EF_ARCHIVE_DRIFT");
   assert.equal(activation.qualificationInput.npmIntegrity, activation.registry.integrity, "SDK_EF_INTEGRITY_DRIFT");

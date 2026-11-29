@@ -1,5 +1,6 @@
 const requiredDependencies = [
   "@agent-teams/engineering-foundation",
+  "stack-toolchain",
   "typescript",
   "@types/node",
 ];

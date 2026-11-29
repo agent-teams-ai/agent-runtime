@@ -63,6 +63,11 @@ const runSyntheticLegacyTest = async () => {
       qualificationEventDigest: digest("TEST-only synthetic qualification event"),
       schemas: { consumerIntegration: 3, managedState: 2, docsProtocol: 1 },
     };
+    // Exercise the retained public Profile3/Cohort2 API with the current installed packages.
+    // Successor-only fields never become legacy authority or a generation3 lifecycle proof.
+    delete cohort.candidateDigest;
+    cohort.runtime = { node: ">=24.18.0 <25", pnpm: ">=11.17.0 <12",
+      runtimeClosureDigest: digest("TEST-only unobserved legacy runtime closure") };
     cohort.assets = describeCanonicalConsumerAssets(cohort);
     const profile = { ...historical, schemaVersion: 3,
       repository: { provider: "github", id: "1", nameWithOwner: "TEST/runtime-managed" }, cohort };
