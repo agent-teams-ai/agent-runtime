@@ -6,9 +6,7 @@ import {
 import type { CodexAppServerPermissionBoundary } from "./codex-app-server-permission-boundary.js";
 import type { CodexEffectCustodyBinding } from "./codex-app-server-effect-custody.js";
 import { validateAndNormalizeCodexThreadItem } from "./codex-app-server-item-schema.js";
-import {
-  type CodexEndpointPathObservation,
-} from "./codex-app-server-path-identity.js";
+import type { CodexEndpointPathObservation } from "./codex-app-server-path-identity.js";
 import {
   bindCommandExecutionPaths,
   bindEffectCustody,
