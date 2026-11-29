@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import {randomUUID} from "node:crypto";
 import test from "node:test";
 import {Pool} from "pg";
-import {migrateInteractiveSessionStore, verifyInteractiveSessionStore, PostgresInteractiveSessionStore, type InteractivePostgresClient} from "../../../dist/features/interactive-agent-session/adapters/outbound/postgres-session-store.js";
+import {createInteractiveSessionFeature, migrateInteractiveSessionStore, verifyInteractiveSessionStore, PostgresInteractiveSessionStore,
+  type InteractivePostgresClient, type InteractiveSessionFeature, type InteractiveSessionStore, type StoreWrite} from "../../../dist/composition.js";
 import {fixture, open, ref} from "./support.ts";
 
 type ErrorListener = (error: Error) => void;
@@ -201,6 +202,99 @@ test("a throwing release does not remove the guard before client custody is tran
   assert.equal(listeners.size, 1); assert.doesNotThrow(() => {for (const listener of listeners) {listener(new Error("TEST late failure"));}});
 });
 
+// Actual PostgreSQL admission and receipts; the driver and custody remain controlled TEST fixtures.
+async function verifyNativeCommandCapacity(pool: Pool): Promise<void> {
+  const capacityRef = {...ref, sessionId: "session-TEST-capacity"};
+  const leftNative = new PostgresInteractiveSessionStore(pool); const rightNative = new PostgresInteractiveSessionStore(pool);
+  const gate = Promise.withResolvers<void>(); const firstReads = new Set<string>();
+  const reads: {side: string; generation: number; revision: number}[] = [];
+  const writes: {side: string; revision: number; result: StoreWrite}[] = [];
+  let armed = false; let basis = -1; let timedOut = false;
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  const racingStore = (native: PostgresInteractiveSessionStore, side: string): InteractiveSessionStore => ({
+    create: record => native.create(record),
+    read: async target => {
+      const current = await native.read(target); // The actual query and original client.release have both completed.
+      if (armed && current) {
+        reads.push({side, generation: current.generation, revision: current.revision});
+        if (current.revision === basis && !firstReads.has(side)) {
+          firstReads.add(side); if (firstReads.size === 2) {gate.resolve();}
+          await gate.promise;
+          if (timedOut) {throw new Error("TEST PostgreSQL read coordination timed out");}
+        }
+      }
+      return current;
+    },
+    compareAndSwap: async (previous, next) => {
+      const result = await native.compareAndSwap(previous, next);
+      if (armed) {writes.push({side, revision: previous.revision, result});}
+      return result;
+    },
+  });
+  const f = fixture(racingStore(leftNative, "left"));
+  const deps = {...f.deps, limits: {...f.deps.limits, queuedInputs: 8, commands: 5}};
+  const primary = createInteractiveSessionFeature(deps);
+  const secondary = createInteractiveSessionFeature({...deps, store: racingStore(rightNative, "right"), newOperationId: () => "other-operation:C"});
+  let reconnected: InteractiveSessionFeature | undefined;
+  const flights: ReturnType<InteractiveSessionFeature["session"]["submit"]>[] = [];
+  const failures: unknown[] = [];
+  const input = (id: string) => ({commandId: `command:${id}`, inputId: `input:${id}`, content: `TEST native capacity ${id}`});
+  try {
+    assert.equal((await primary.session.open(capacityRef, "open", "config-1", ["mcp"])).status, "accepted");
+    assert.equal((await primary.session.submit(capacityRef, input("A"))).status, "accepted");
+    const before = await leftNative.read(capacityRef); assert.ok(before); basis = before.revision;
+    armed = true;
+    timeout = setTimeout(() => {timedOut = true; gate.resolve();}, 10_000);
+    flights.push(primary.session.submit(capacityRef, input("B")), secondary.session.submit(capacityRef, input("C")));
+    const [left, right] = await Promise.all(flights); assert.ok(left); assert.ok(right);
+    clearTimeout(timeout); armed = false;
+    assert.equal(timedOut, false, "native read coordination must complete, not qualify by timeout");
+    assert.deepEqual(reads.slice(0, 2).map(read => [read.generation, read.revision]), [[1, basis], [1, basis]]);
+    assert.equal(firstReads.size, 2, "both public owners read the same real revision before either CAS");
+    const conflict = writes.find(write => write.result === "conflict"); assert.ok(conflict, "one actual PostgreSQL CAS must conflict");
+    assert.equal(conflict.revision, basis);
+    assert.ok(reads.some(read => read.side === conflict.side && read.revision > basis), "the actual CAS loser rereads the committed winner");
+    assert.deepEqual([left.status, right.status].toSorted(), ["accepted", "backpressure"], "interactive.pg.capacity-reservation");
+    assert.deepEqual(writes.map(write => write.result).toSorted(), ["conflict", "written"]);
+    const current = await leftNative.read(capacityRef); assert.ok(current);
+    assert.equal(current.inputs.length, 2); assert.equal(current.commands.length, 3);
+    const winner = left.status === "accepted" ? {result: left, input: input("B")} : {result: right, input: input("C")};
+    assert.ok(winner.result.receipt);
+    for (const queued of current.inputs) {
+      assert.equal((await primary.session.interrupt(capacityRef, `cancel:${queued.inputId}`, queued.operationId)).status, "accepted");
+    }
+    const full = await leftNative.read(capacityRef); assert.ok(full);
+    assert.deepEqual(full.commands.map(command => command.commandId), ["open", "command:A", winner.input.commandId, "cancel:input:A", `cancel:${winner.input.inputId}`]);
+    assert.deepEqual(full.inputs.map(queued => queued.status), ["cancelled", "cancelled"]);
+    const fresh = new PostgresInteractiveSessionStore(pool);
+    assert.deepEqual(await fresh.read(capacityRef), full, "a fresh real store sees the original full journal");
+    reconnected = createInteractiveSessionFeature({...deps, store: fresh});
+    const replay = await reconnected.session.submit(capacityRef, winner.input);
+    assert.equal(replay.status, "duplicate"); assert.deepEqual(replay.receipt, winner.result.receipt);
+    assert.equal((await reconnected.session.submit(capacityRef, {...winner.input, content: "changed meaning"})).status, "conflict");
+    for (const queued of current.inputs) {
+      assert.equal((await reconnected.session.interrupt(capacityRef, `cancel:${queued.inputId}`, queued.operationId)).status, "duplicate");
+      assert.equal((await reconnected.session.interrupt(capacityRef, `cancel:${queued.inputId}`, "different-operation")).status, "conflict");
+    }
+    assert.deepEqual(await fresh.read(capacityRef), full, "replay and conflict do not append or replace original receipts");
+    assert.equal(f.calls.opened, 1); assert.deepEqual(f.calls.handoffs, []); assert.deepEqual(f.calls.interrupts, []);
+  } catch (error) {failures.push(error);}
+  finally {
+    armed = false; clearTimeout(timeout); gate.resolve();
+    for (const settled of await Promise.allSettled(flights)) {
+      if (settled.status === "rejected" && !failures.includes(settled.reason)) {failures.push(settled.reason);}
+    }
+    // The feature that owns the original driver closes before admission-only/reconnected owners.
+    for (const feature of [primary, secondary, reconnected]) {
+      if (!feature) {continue;}
+      try {assert.ok(["accepted", "duplicate"].includes((await feature.control.cleanup(capacityRef)).status), "native capacity cleanup remains incomplete");}
+      catch (error) {failures.push(error);}
+    }
+  }
+  if (failures.length === 1) {throw failures[0];}
+  if (failures.length > 1) {throw new AggregateError(failures, "TEST native command capacity and cleanup failed");}
+}
+
 test("CI disposable PostgreSQL checks actual interactive session constraints", {
   skip: process.env.POSTGRES_DURABILITY_URL === undefined,
 }, async () => {
@@ -277,6 +371,7 @@ test("CI disposable PostgreSQL checks actual interactive session constraints", {
       assert.equal(recovered?.sessionId, candidate.sessionId, "fresh physical read sees the original owner state");
       assert.equal(recovered?.generation, candidate.generation);
       assert.equal(recovered?.revision, candidate.revision);
+      await verifyNativeCommandCapacity(pool);
     } finally {await pool.end();}
   } finally {
     try {if (created) {await admin.query(`DROP SCHEMA ${schema} CASCADE`);}}

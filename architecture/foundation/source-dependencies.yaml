@@ -3145,6 +3145,7 @@ boundaries:
   - scripts/ci/script-routing.ts
   - scripts/ci/policy.ts
   - scripts/ci/gate.ts
+  - scripts/ci/candidate-preflight.ts
   - scripts/ci/inventory.ts
   - scripts/ci/measure.ts
   - scripts/ci/conformance.ts
@@ -3184,6 +3185,7 @@ boundaries:
     - node:child_process
     - node:crypto
     - node:fs/promises
+    - node:module
     - node:os
     - node:path
     - node:perf_hooks

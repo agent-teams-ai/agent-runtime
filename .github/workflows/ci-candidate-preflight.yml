@@ -1,0 +1,275 @@
+name: Runtime candidate preflight
+
+on:
+  push:
+    branches:
+      - feat/session-control-capacity
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runtime-candidate-${{ github.sha }}-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    if: ${{ github.ref == 'refs/heads/feat/session-control-capacity' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      GIT_AUTHOR_NAME: iliya
+      GIT_AUTHOR_EMAIL: iliyazelenkog@gmail.com
+      GIT_COMMITTER_NAME: iliya
+      GIT_COMMITTER_EMAIL: iliyazelenkog@gmail.com
+      EXPECTED_REVISION: ${{ github.sha }}
+    services:
+      postgres:
+        image: postgres:18.4-trixie@sha256:a02db8cac496f15b094798a38254f14d6e00741f709360e5e00bb6668ea31636
+        env:
+          POSTGRES_DB: contained_turn_test
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d contained_turn_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - name: Checkout exact candidate with full history
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Bind exact source and nonempty committed change scope
+        id: scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          export CANDIDATE_EVIDENCE="$RUNNER_TEMP/runtime-candidate-preflight"
+          printf 'CANDIDATE_EVIDENCE=%s\n' "$CANDIDATE_EVIDENCE" >> "$GITHUB_ENV"
+          mkdir -p "$CANDIDATE_EVIDENCE"
+          [[ "$EXPECTED_REVISION" =~ ^[a-f0-9]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$EXPECTED_REVISION"
+          test "$EXPECTED_REVISION" = "$GITHUB_WORKFLOW_SHA"
+          test "$(git rev-parse --is-shallow-repository)" = false
+          test -z "$(git status --porcelain)"
+          base="$(git rev-parse --verify refs/remotes/origin/main^{commit})"
+          merge_base="$(git merge-base --all HEAD refs/remotes/origin/main)"
+          [[ "$base" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$merge_base" =~ ^[a-f0-9]{40}$ ]]
+          test "$merge_base" != "$EXPECTED_REVISION"
+          git diff --name-only "$merge_base..HEAD" > "$CANDIDATE_EVIDENCE/changed-paths.txt"
+          test -s "$CANDIDATE_EVIDENCE/changed-paths.txt"
+          for path in \
+            packages/contexts/agent-execution/src/features/interactive-agent-session/application/use-cases/session-mutation.ts \
+            packages/contexts/agent-execution/src/features/interactive-agent-session/application/use-cases/interactive-session-owner.ts \
+            packages/contexts/agent-execution/tests/features/interactive-agent-session/postgres-store.test.ts \
+            scripts/ci/er-process-observer.ts; do
+            git diff --name-only "$merge_base..HEAD" -- "$path" | grep -Fx "$path"
+          done
+          printf '%s\n' "$base" > "$CANDIDATE_EVIDENCE/origin-main.txt"
+          printf '%s\n' "$merge_base" > "$CANDIDATE_EVIDENCE/merge-base.txt"
+          git rev-parse HEAD HEAD^{tree} > "$CANDIDATE_EVIDENCE/source.txt"
+          # Foundation's unchanged changed command selects this exact remote ref
+          # and its unique merge base even when checkout leaves HEAD detached.
+          object=8e5e859d10981e1623d0617e933afc68a9e8770c
+          if ! git cat-file -e "$object^{commit}"; then
+            git fetch --no-tags origin "$object"
+          fi
+          test "$(git rev-parse "$object^{commit}")" = "$object"
+          git fsck --connectivity-only --no-reflogs "$object"
+
+      - name: Setup Node 24 Corepack and compatibility source
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24.21.0
+          package-manager-cache: false
+
+      - name: Preserve exact Node 24 TEST executable
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(node -p 'process.version')" = v24.21.0
+          selected_legacy="$(node -p 'process.execPath')"
+          printf 'NODE24_TEST_EXECUTABLE=%s\n' "$selected_legacy" >> "$GITHUB_ENV"
+          printf 'LEGACY_TEST_NODE_EXECUTABLE=%s\n' "$selected_legacy" >> "$GITHUB_ENV"
+
+      - name: Setup pinned Runtime Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+
+      - name: Enable the repository's pinned pnpm
+        id: toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(node -p 'process.version')" = "v$(tr -d '\r\n' < .node-version)"
+          selectedNode="$(node -p 'process.execPath')"
+          corepackJs="$RUNNER_TOOL_CACHE/node/24.21.0/$(node -p 'process.arch')/lib/node_modules/corepack/dist/corepack.js"
+          test -f "$corepackJs"
+          export COREPACK_HOME="$RUNNER_TEMP/node-toolchain/corepack"
+          mkdir -p "$RUNNER_TEMP/node-toolchain/bin" "$COREPACK_HOME"
+          printf '#!/bin/sh\nexec "%s" "%s" pnpm "$@"\n' "$selectedNode" "$corepackJs" > "$RUNNER_TEMP/node-toolchain/bin/pnpm"
+          chmod 755 "$RUNNER_TEMP/node-toolchain/bin/pnpm"
+          printf '%s\n' "$RUNNER_TEMP/node-toolchain/bin" >> "$GITHUB_PATH"
+          printf 'COREPACK_HOME=%s\n' "$COREPACK_HOME" >> "$GITHUB_ENV"
+          pinned_pnpm="$(node -p 'JSON.parse(require("node:fs").readFileSync("package.json", "utf8")).packageManager')"
+          actual_pnpm="$("$selectedNode" "$corepackJs" pnpm --version)"
+          test "pnpm@$actual_pnpm" = "$pinned_pnpm"
+          printf 'node=%s\npnpm=%s\n' "$(node --version)" "$actual_pnpm" > "$CANDIDATE_EVIDENCE/toolchain.txt"
+
+      - name: Install the unchanged frozen dependency graph
+        id: install
+        shell: bash
+        run: |
+          set -uo pipefail
+          set +e
+          pnpm install --frozen-lockfile 2>&1 | tee "$CANDIDATE_EVIDENCE/install.log"
+          phase_status=("${PIPESTATUS[@]}")
+          set -e
+          printf '%s\n' "${phase_status[0]}" > "$CANDIDATE_EVIDENCE/install.exit"
+          test "${phase_status[1]}" -eq 0 || exit "${phase_status[1]}"
+          exit "${phase_status[0]}"
+
+      - name: Verify the exact root compiler metadata before strict checking
+        id: root_floor
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual_compiler="$(node -p 'require("typescript/package.json").version')"
+          printf '%s\n' "$actual_compiler" > "$CANDIDATE_EVIDENCE/root-compiler-version.txt"
+          node -p 'require.resolve("typescript/package.json")' > "$CANDIDATE_EVIDENCE/root-compiler-path.txt"
+          sha256sum pnpm-lock.yaml > "$CANDIDATE_EVIDENCE/lock.sha256"
+          test "$actual_compiler" = 7.0.2
+
+      - name: Strictly typecheck the existing CI owner including compiler inspection
+        id: strict_ci
+        shell: bash
+        run: |
+          set -uo pipefail
+          set +e
+          pnpm typecheck:ci 2>&1 | tee "$CANDIDATE_EVIDENCE/strict_ci.log"
+          phase_status=("${PIPESTATUS[@]}")
+          set -e
+          printf '%s\n' "${phase_status[0]}" > "$CANDIDATE_EVIDENCE/strict_ci.exit"
+          test "${phase_status[1]}" -eq 0 || exit "${phase_status[1]}"
+          exit "${phase_status[0]}"
+
+      - name: Build all six packages with the unchanged command
+        id: build
+        shell: bash
+        run: |
+          set -uo pipefail
+          set +e
+          pnpm product:build 2>&1 | tee "$CANDIDATE_EVIDENCE/build.log"
+          phase_status=("${PIPESTATUS[@]}")
+          set -e
+          printf '%s\n' "${phase_status[0]}" > "$CANDIDATE_EVIDENCE/build.exit"
+          test "${phase_status[1]}" -eq 0 || exit "${phase_status[1]}"
+          exit "${phase_status[0]}"
+
+      - name: Run the complete existing disposable Agent Execution PostgreSQL gate
+        id: postgres
+        env:
+          POSTGRES_DURABILITY_URL: postgresql://postgres:postgres@127.0.0.1:5432/contained_turn_test
+        shell: bash
+        run: |
+          set -uo pipefail
+          set +e
+          pnpm --filter @agent-teams/agent-execution test:postgres 2>&1 | tee "$CANDIDATE_EVIDENCE/postgres.log"
+          phase_status=("${PIPESTATUS[@]}")
+          set -e
+          printf '%s\n' "${phase_status[0]}" > "$CANDIDATE_EVIDENCE/postgres.exit"
+          test "${phase_status[1]}" -eq 0 || exit "${phase_status[1]}"
+          exit "${phase_status[0]}"
+
+      - name: Inspect the reviewed embedded compiler binding before Foundation initialization
+        id: embedded_floor
+        shell: bash
+        run: |
+          set -uo pipefail
+          set +e
+          node scripts/ci/candidate-preflight.ts 2>&1 | tee "$CANDIDATE_EVIDENCE/embedded_floor.log"
+          phase_status=("${PIPESTATUS[@]}")
+          set -e
+          printf '%s\n' "${phase_status[0]}" > "$CANDIDATE_EVIDENCE/embedded_floor.exit"
+          test "${phase_status[1]}" -eq 0 || exit "${phase_status[1]}"
+          exit "${phase_status[0]}"
+
+      - name: Run the literal required changed-file command
+        id: changed
+        shell: bash
+        run: |
+          set -uo pipefail
+          set +e
+          pnpm check:changed 2>&1 | tee "$CANDIDATE_EVIDENCE/changed.log"
+          phase_status=("${PIPESTATUS[@]}")
+          set -e
+          printf '%s\n' "${phase_status[0]}" > "$CANDIDATE_EVIDENCE/changed.exit"
+          test "${phase_status[1]}" -eq 0 || exit "${phase_status[1]}"
+          exit "${phase_status[0]}"
+
+      - name: Run the literal required handoff command
+        id: fast
+        shell: bash
+        run: |
+          set -uo pipefail
+          set +e
+          pnpm check:fast 2>&1 | tee "$CANDIDATE_EVIDENCE/fast.log"
+          phase_status=("${PIPESTATUS[@]}")
+          set -e
+          printf '%s\n' "${phase_status[0]}" > "$CANDIDATE_EVIDENCE/fast.exit"
+          test "${phase_status[1]}" -eq 0 || exit "${phase_status[1]}"
+          exit "${phase_status[0]}"
+
+      - name: Run the literal authoritative full command
+        id: full
+        shell: bash
+        run: |
+          set -uo pipefail
+          set +e
+          pnpm check 2>&1 | tee "$CANDIDATE_EVIDENCE/full.log"
+          phase_status=("${PIPESTATUS[@]}")
+          set -e
+          printf '%s\n' "${phase_status[0]}" > "$CANDIDATE_EVIDENCE/full.exit"
+          test "${phase_status[1]}" -eq 0 || exit "${phase_status[1]}"
+          exit "${phase_status[0]}"
+
+      - name: Verify source stayed at the exact candidate
+        id: clean
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_REVISION"
+          git diff --exit-code
+          git diff --cached --exit-code
+          test -z "$(git ls-files --others --exclude-standard)"
+
+      - name: Retain GitHub's original step outcomes
+        if: ${{ always() }}
+        shell: bash
+        env:
+          PREFLIGHT_STEPS: ${{ toJSON(steps) }}
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/runtime-candidate-preflight"
+          mkdir -p "$evidence"
+          printf '%s\n' "$PREFLIGHT_STEPS" > "$evidence/steps.json"
+          printf '%s\n' "$EXPECTED_REVISION" > "$evidence/event-source.txt"
+
+      - name: Retain original logs and exact-source observations
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: runtime-candidate-preflight-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/runtime-candidate-preflight
+          if-no-files-found: error
+          retention-days: 14
