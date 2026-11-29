@@ -26,6 +26,76 @@ test("construction does not migrate; migration is explicit and borrows its pool"
   assert.match(calls[0]!, /CREATE TABLE IF NOT EXISTS interactive_session_v1/u); assert.equal(releases, 1);
 });
 
+test("original acquisition rejection and successful ownership transfer replenish the per-store bound", async () => {
+  const pending: ReturnType<typeof Promise.withResolvers<InteractivePostgresClient>>[] = [];
+  let available = false; let connects = 0; let releases = 0;
+  const store = new PostgresInteractiveSessionStore({connect: () => {
+    connects++;
+    if (available) {return Promise.resolve(observable({query: async () => ({rows: [], rowCount: 0}), release: () => {releases++;}}));}
+    const original = Promise.withResolvers<InteractivePostgresClient>(); pending.push(original); return original.promise;
+  }});
+  const reads = Array.from({length: 32}, async () => assert.rejects(store.read(ref), /interactive_store_acquisition_failed/u));
+  for (const flight of reads) {void flight.catch(() => {});}
+  try {
+    await Promise.resolve(); assert.equal(connects, 32);
+    const refused = assert.rejects(store.read(ref), /interactive_store_acquisition_failed/u);
+    reads.push(refused); void refused.catch(() => {});
+    await Promise.resolve(); assert.equal(connects, 32, "the refused call must not acquire another client");
+    await refused;
+    for (const original of pending) {original.reject(new Error("TEST native connection refused"));}
+    await Promise.all(reads);
+    available = true;
+    for (let index = 0; index < 64; index++) {assert.equal(await store.read(ref), undefined);}
+    assert.equal(releases, 64, "transferred clients return through the existing owner");
+  } finally {
+    for (const original of pending) {original.reject(new Error("TEST acquisition cleanup"));}
+    await Promise.allSettled(reads);
+  }
+});
+
+test("late acquisitions release their debit only after confirmed native transfer", async context => {
+  context.mock.timers.enable({apis: ["setTimeout"]});
+  const pending: ReturnType<typeof Promise.withResolvers<InteractivePostgresClient>>[] = [];
+  const store = new PostgresInteractiveSessionStore({connect: () => {
+    const original = Promise.withResolvers<InteractivePostgresClient>(); pending.push(original); return original.promise;
+  }});
+  const reads = Array.from({length: 32}, async () => assert.rejects(store.read(ref), /interactive_store_acquisition_timeout/u));
+  for (const flight of reads) {void flight.catch(() => {});}
+  const fresh: Promise<unknown>[] = [];
+  try {
+    await Promise.resolve(); assert.equal(pending.length, 32);
+    context.mock.timers.tick(5000); await Promise.all(reads);
+    const returned = Promise.withResolvers<void>(); let releases = 0;
+    const uncertainListeners = new Set<ErrorListener>();
+    const transferredListeners = new Set<ErrorListener>();
+    pending.forEach((original, index) => original.resolve(observable({
+      query: async () => {throw new Error("TEST expired acquisition issued SQL");},
+      release: () => {
+        releases++; if (releases === 32) {returned.resolve();}
+        if (index === 0) {throw new Error("TEST release outcome unknown");}
+        if (index === 1) {for (const listener of transferredListeners) {listener(new Error("TEST socket failed during successful release"));}}
+      },
+    }, index === 0 ? uncertainListeners : index === 1 ? transferredListeners : new Set<ErrorListener>())));
+    await returned.promise;
+    assert.equal(uncertainListeners.size, 1, "uncertain transfer retains its existing error guard");
+    assert.equal(transferredListeners.size, 0, "successful native transfer precedes health-error reporting");
+    for (let index = 0; index < 31; index++) {const flight = store.read(ref); fresh.push(flight); void flight.catch(() => {});}
+    await Promise.resolve(); assert.equal(pending.length, 63);
+    const refused = assert.rejects(store.read(ref), /interactive_store_acquisition_failed/u);
+    fresh.push(refused); void refused.catch(() => {});
+    await Promise.resolve(); assert.equal(pending.length, 63, "the unresolved late release still consumes one debit");
+    await refused;
+    for (const original of pending.slice(32)) {
+      original.resolve(observable({query: async () => ({rows: [], rowCount: 0}), release: () => {}}));
+    }
+    assert.deepEqual(await Promise.all(fresh), Array.from({length: 32}, () => undefined));
+  } finally {
+    for (const original of pending) {original.reject(new Error("TEST acquisition cleanup"));}
+    await Promise.allSettled([...reads, ...fresh]);
+    context.mock.timers.reset();
+  }
+});
+
 test("existing schema missing, weakened or unvalidated CHECK constraints is held before adoption", async () => {
   const columns = ["tenant_id", "project_id", "session_id", "generation", "revision", "state"]
     .map((name, index) => ({name, type: index === 3 || index === 4 ? "bigint" : index === 5 ? "jsonb" : "text", required: true}));
@@ -202,6 +272,70 @@ test("a throwing release does not remove the guard before client custody is tran
   assert.equal(listeners.size, 1); assert.doesNotThrow(() => {for (const listener of listeners) {listener(new Error("TEST late failure"));}});
 });
 
+async function verifyNativeAcquisitionBound(observer: Pool, databaseUrl: string, schema: string): Promise<void> {
+  // No native acquisition timer may remove the original waiters before the
+  // adapter's five-second observer deadline is exercised.
+  const pool = new Pool({connectionString: databaseUrl, max: 1, connectionTimeoutMillis: 0, options: `-c search_path=${schema}`});
+  const originals: Promise<unknown>[] = []; const reads: Promise<void>[] = []; const failures: unknown[] = [];
+  const queued = Promise.withResolvers<void>(); const returned = Promise.withResolvers<void>();
+  let releaseBlocker: (() => void) | undefined;
+  let connects = 0; let releases = 0; let queries = 0;
+  const store = new PostgresInteractiveSessionStore({connect: async (): Promise<InteractivePostgresClient> => {
+    connects++;
+    const original = pool.connect(); originals.push(original);
+    if (connects === 32) {queued.resolve();}
+    const physical = await original;
+    return {
+      query: async config => {queries++; return physical.query(config);},
+      release: discard => {physical.release(discard); releases++; if (releases === 32) {returned.resolve();}},
+      on: (event, listener) => {physical.on(event, listener);},
+      removeListener: (event, listener) => {physical.removeListener(event, listener);},
+    };
+  }});
+  try {
+    const before = await new PostgresInteractiveSessionStore(observer).read(ref); assert.ok(before);
+    const rowsBefore = await observer.query("SELECT tenant_id, project_id, session_id, state FROM interactive_session_v1 ORDER BY tenant_id, project_id, session_id");
+    const blocker = await pool.connect(); releaseBlocker = () => {blocker.release();};
+    for (let index = 0; index < 32; index++) {
+      const flight = assert.rejects(store.read(ref), /interactive_store_acquisition_timeout/u);
+      reads.push(flight); void flight.catch(() => {});
+    }
+    await Promise.race([queued.promise, Promise.all(reads)]);
+    assert.equal(connects, 32); assert.equal(pool.waitingCount, 32);
+    const refusedRead = assert.rejects(store.read(ref), /interactive_store_acquisition_failed/u);
+    reads.push(refusedRead); void refusedRead.catch(() => {});
+    await Promise.resolve();
+    assert.equal(connects, 32, "interactive.pg.acquisition-limit");
+    await refusedRead;
+    assert.equal(queries, 0);
+    await Promise.all(reads);
+    assert.equal(pool.waitingCount, 32, "native requests survive observer timeout");
+    const refusedWrite = assert.rejects(store.compareAndSwap(before, {...before, revision: before.revision + 1}), /interactive_store_acquisition_failed/u);
+    reads.push(refusedWrite); void refusedWrite.catch(() => {});
+    await Promise.resolve();
+    assert.equal(connects, 32, "interactive.pg.acquisition-timeout-retains-debit");
+    await refusedWrite; assert.equal(queries, 0, "refused write issues no SQL");
+    const release = releaseBlocker; releaseBlocker = undefined; release();
+    await returned.promise;
+    assert.equal(pool.waitingCount, 0); assert.equal(releases, 32);
+    assert.equal(queries, 0, "late clients are returned without executing expired reads");
+    assert.deepEqual(await store.read(ref), before, "fresh read works after actual late-client return");
+    assert.equal(connects, 33); assert.equal(releases, 33); assert.equal(queries, 1);
+    const rowsAfter = await observer.query("SELECT tenant_id, project_id, session_id, state FROM interactive_session_v1 ORDER BY tenant_id, project_id, session_id");
+    assert.deepEqual(rowsAfter.rows, rowsBefore.rows, "saturation and refused mutation preserve every original row");
+  } catch (error) {failures.push(error);}
+  finally {
+    const release = releaseBlocker; releaseBlocker = undefined;
+    try {release?.();} catch (error) {failures.push(error);}
+    for (const result of await Promise.allSettled([...reads, ...originals])) {
+      if (result.status === "rejected" && !failures.includes(result.reason)) {failures.push(result.reason);}
+    }
+    try {await pool.end();} catch (error) {failures.push(error);}
+  }
+  if (failures.length === 1) {throw failures[0];}
+  if (failures.length > 1) {throw new AggregateError(failures, "TEST native acquisition capacity and cleanup failed");}
+}
+
 // Actual PostgreSQL admission and receipts; the driver and custody remain controlled TEST fixtures.
 async function verifyNativeCommandCapacity(pool: Pool): Promise<void> {
   const capacityRef = {...ref, sessionId: "session-TEST-capacity"};
@@ -372,6 +506,7 @@ test("CI disposable PostgreSQL checks actual interactive session constraints", {
       assert.equal(recovered?.generation, candidate.generation);
       assert.equal(recovered?.revision, candidate.revision);
       await verifyNativeCommandCapacity(pool);
+      await verifyNativeAcquisitionBound(pool, databaseUrl, schema);
     } finally {await pool.end();}
   } finally {
     try {if (created) {await admin.query(`DROP SCHEMA ${schema} CASCADE`);}}

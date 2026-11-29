@@ -17,15 +17,17 @@ export interface InteractivePostgresClient {
 }
 export interface InteractivePostgresPool {readonly connect: () => Promise<InteractivePostgresClient>}
 type OwnedClient = Pick<InteractivePostgresClient, "query" | "release">;
-function ownClient(client: InteractivePostgresClient): OwnedClient {
+const MAX_PENDING_ACQUISITIONS = 32;
+function ownClient(client: InteractivePostgresClient, acquisitionSettled?: () => void): OwnedClient {
   if (typeof client.on !== "function" || typeof client.removeListener !== "function") {
     client.release(true);
+    acquisitionSettled?.();
     throw new TypeError("interactive_store_error_registration_required");
   }
   const health = {failed: false};
   const onError = () => {health.failed = true;};
   try {client.on("error", onError);} catch {
-    client.release(true); client.removeListener("error", onError);
+    client.release(true); acquisitionSettled?.(); client.removeListener("error", onError);
     throw new TypeError("interactive_store_error_registration_failed");
   }
   const assertHealthy = () => {if (health.failed) {throw new Error("interactive_store_connection_failed");}};
@@ -41,6 +43,7 @@ function ownClient(client: InteractivePostgresClient): OwnedClient {
       // idle handler or destroys the client before returning. A throwing custom
       // release has not proved transfer, so retain the nonthrowing error guard.
       client.release(discard === true || health.failed);
+      acquisitionSettled?.();
       client.removeListener("error", onError);
       // A synchronous socket fault during release must not confirm a read or
       // SQL write. Custody has already transferred; never release twice.
@@ -48,17 +51,17 @@ function ownClient(client: InteractivePostgresClient): OwnedClient {
     },
   };
 }
-const acquire = (pool: InteractivePostgresPool): Promise<OwnedClient> => new Promise((resolve, reject) => {
+const acquire = (pool: InteractivePostgresPool, acquisitionSettled?: () => void): Promise<OwnedClient> => new Promise((resolve, reject) => {
   let expired = false;
   const timer = setTimeout(() => {expired = true; reject(new Error("interactive_store_acquisition_timeout"));}, 5000);
   void Promise.resolve().then(() => pool.connect()).then(client => {
     clearTimeout(timer);
     try {
-      const owned = ownClient(client);
-      if (expired) {owned.release();} else {resolve(owned);}
+      const owned = ownClient(client, acquisitionSettled);
+      if (expired) {owned.release();} else {acquisitionSettled?.(); resolve(owned);}
     } catch {reject(new Error("interactive_store_acquisition_failed"));}
     return null;
-  }, () => {clearTimeout(timer); reject(new Error("interactive_store_acquisition_failed")); return null;});
+  }, () => {clearTimeout(timer); acquisitionSettled?.(); reject(new Error("interactive_store_acquisition_failed")); return null;});
 });
 /** Explicit migration. Constructing this borrowed-pool store never mutates schema or closes the pool. */
 export async function migrateInteractiveSessionStore(pool: InteractivePostgresPool): Promise<void> {
@@ -89,10 +92,25 @@ export async function verifyInteractiveSessionStore(pool: InteractivePostgresPoo
 }
 export class PostgresInteractiveSessionStore implements InteractiveSessionStore {
   readonly #pool: InteractivePostgresPool;
+  #pendingAcquisitions = 0;
   constructor(pool: InteractivePostgresPool) {this.#pool = pool;}
 
+  #acquire(): Promise<OwnedClient> {
+    // Per-store original acquisition bound, not a pool-wide or control reserve.
+    if (this.#pendingAcquisitions >= MAX_PENDING_ACQUISITIONS) {return Promise.reject(new Error("interactive_store_acquisition_failed"));}
+    this.#pendingAcquisitions++;
+    let settled = false;
+    // An observer timeout never calls this settlement callback. A late client
+    // needs confirmed native transfer; a throwing native release keeps the debit.
+    return acquire(this.#pool, () => {
+      if (settled) {return;}
+      settled = true;
+      this.#pendingAcquisitions--;
+    });
+  }
+
   async #write(body: (client: OwnedClient) => Promise<StoreWrite>): Promise<StoreWrite> {
-    const client = await acquire(this.#pool);
+    const client = await this.#acquire();
     let committing = false; let discard = false; let outcome: StoreWrite = "unknown";
     let originalFailure: unknown; let failedBeforeCommit = false;
     try {
@@ -128,7 +146,7 @@ export class PostgresInteractiveSessionStore implements InteractiveSessionStore 
     });
   }
   async read(ref: SessionScope & {readonly sessionId: string}): Promise<SessionRecord | undefined> {
-    const client = await acquire(this.#pool);
+    const client = await this.#acquire();
     let discard = false;
     try {
       const result = await client.query(query("SELECT state,generation,revision FROM interactive_session_v1 WHERE tenant_id=$1 AND project_id=$2 AND session_id=$3", [ref.tenantId, ref.projectId, ref.sessionId]));
