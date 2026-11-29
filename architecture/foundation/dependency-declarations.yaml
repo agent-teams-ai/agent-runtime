@@ -17,6 +17,7 @@ policies:
     - fast-check
     - json-schema-to-typescript
     - oxlint
+    - stack-toolchain
     - typescript
     - xstate
   exactRegistryDevelopmentOnlyPackages:

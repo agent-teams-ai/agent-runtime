@@ -130,6 +130,7 @@
     "oxc-parser": "catalog:",
     "oxlint": "catalog:",
     "oxlint-tsgolint": "catalog:",
+    "stack-toolchain": "catalog:",
     "typescript": "catalog:",
     "xstate": "catalog:",
     "yaml": "catalog:"
