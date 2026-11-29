@@ -1,7 +1,7 @@
-import {
-  type ProviderAccessBindingRecord,
-  type ProviderAccessProviderValue,
-  type ProviderAccessScopeValue,
+import type {
+  ProviderAccessBindingRecord,
+  ProviderAccessProviderValue,
+  ProviderAccessScopeValue,
 } from "../domain/provider-access-binding.js";
 import type { ProviderAccessBindingRepository } from "./ports/outbound/provider-access-binding-repository.js";
 import { observeCanonicalProviderAccessBinding } from "./observe-provider-access-binding.js";
