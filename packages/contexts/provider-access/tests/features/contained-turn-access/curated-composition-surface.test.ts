@@ -1,10 +1,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import test from "node:test";
-import { fileURLToPath } from "node:url";
-
-import { Extractor, ExtractorConfig } from "@microsoft/api-extractor";
+import test, { type TestContext } from "node:test";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 import * as composition from "../../../dist/composition.js";
 
@@ -57,48 +55,29 @@ const assertPrivateTypesStayClosed = (declaration: string): void => {
   }
 };
 
-const assertPrivateTypesStayTransitivelyClosed = (): void => {
+const assertPrivateTypesStayTransitivelyClosed = async (context: TestContext): Promise<void> => {
   const packageRoot = fileURLToPath(new URL("../../../", import.meta.url));
-  const config = ExtractorConfig.prepare({
-    configObject: {
-      projectFolder: packageRoot,
-      mainEntryPointFilePath: join(packageRoot, "dist/composition.d.ts"),
-      compiler: { tsconfigFilePath: join(packageRoot, "tsconfig.json") },
-      apiReport: { enabled: false },
-      docModel: { enabled: false, includeForgottenExports: false },
-      dtsRollup: { enabled: false },
-      tsdocMetadata: { enabled: false },
-      messages: {
-        compilerMessageReporting: { default: { logLevel: "error" } },
-        extractorMessageReporting: {
-          default: { logLevel: "warning" },
-          "ae-forgotten-export": { logLevel: "error" },
-          "ae-missing-release-tag": { logLevel: "none" },
-          "ae-undocumented": { logLevel: "none" },
-        },
-        tsdocMessageReporting: { default: { logLevel: "warning" } },
-      },
-    },
-    configObjectFullPath: undefined,
-    packageJsonFullPath: join(packageRoot, "package.json"),
-  });
-  const errors: string[] = [];
-  const result = Extractor.invoke(config, {
-    localBuild: true,
-    messageCallback(message: { logLevel: string; text: string; handled: boolean }) {
-      if (message.logLevel === "error") {errors.push(message.text);}
-      message.handled = true;
-    },
-  });
-  assert.equal(result.errorCount, 0, `TRANSITIVE_COMPOSITION_PRIVACY: ${errors.join("\n")}`);
-  assert.equal(result.succeeded, true, `TRANSITIVE_COMPOSITION_PRIVACY: ${errors.join("\n")}`);
+  const repositoryRoot = fileURLToPath(new URL("../../../../../../", import.meta.url));
+  const { createNativePublicApiFixture } = await import(pathToFileURL(join(
+    repositoryRoot, "scripts/architecture/public-api-oracle-test-support.ts",
+  )).href) as {
+    createNativePublicApiFixture(root: string): Promise<{
+      bootstrap(): Promise<void>;
+      check(): Promise<void>;
+      dispose(): Promise<void>;
+    }>;
+  };
+  const fixture = await createNativePublicApiFixture(packageRoot);
+  context.after(() => fixture.dispose());
+  await fixture.bootstrap();
+  await fixture.check();
 };
 
-test("composition has an exact runtime surface and a curated type-only contract closure", async () => {
+test("composition has an exact runtime surface and a curated type-only contract closure", async t => {
   assert.deepEqual(Object.keys(composition).toSorted(), [...runtimeExports]);
   const declaration = await readFile(new URL("../../../dist/composition.d.ts", import.meta.url), "utf8");
   assertPrivateTypesStayClosed(declaration);
-  assertPrivateTypesStayTransitivelyClosed();
+  await assertPrivateTypesStayTransitivelyClosed(t);
   for (const name of [
     "CredentialGenerationField",
     "PostgresCredentialRenderingOwner",
