@@ -204,6 +204,41 @@ jobs:
           test "${phase_status[1]}" -eq 0 || exit "${phase_status[1]}"
           exit "${phase_status[0]}"
 
+      - name: Create the fresh HTTP evidence database in the owned PostgreSQL service
+        id: http_evidence_database
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        shell: bash
+        run: |
+          set -uo pipefail
+          test -n "$POSTGRES_CONTAINER"
+          printf '%s\n' "$POSTGRES_CONTAINER" > "$CANDIDATE_EVIDENCE/postgres-service-container.txt"
+          set +e
+          docker exec "$POSTGRES_CONTAINER" createdb -U postgres http_evidence_test_runtime_candidate 2>&1 | tee "$CANDIDATE_EVIDENCE/http_evidence_database.log"
+          phase_status=("${PIPESTATUS[@]}")
+          set -e
+          printf '%s\n' "${phase_status[0]}" > "$CANDIDATE_EVIDENCE/http_evidence_database.exit"
+          test "${phase_status[1]}" -eq 0 || exit "${phase_status[1]}"
+          exit "${phase_status[0]}"
+
+      - name: Run the existing HTTP evidence file with its explicit native opt-in
+        id: http_postgres
+        working-directory: packages/contexts/agent-execution
+        timeout-minutes: 10
+        env:
+          HOST_HTTP_EVIDENCE_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/http_evidence_test_runtime_candidate
+          HOST_HTTP_EVIDENCE_TEST_FRESH_DATABASE: "yes"
+        shell: bash
+        run: |
+          set -uo pipefail
+          set +e
+          node --test --test-concurrency=1 tests/features/contained-agent-turn/postgres-http-egress-evidence.test.ts 2>&1 | tee "$CANDIDATE_EVIDENCE/http_postgres.log"
+          phase_status=("${PIPESTATUS[@]}")
+          set -e
+          printf '%s\n' "${phase_status[0]}" > "$CANDIDATE_EVIDENCE/http_postgres.exit"
+          test "${phase_status[1]}" -eq 0 || exit "${phase_status[1]}"
+          exit "${phase_status[0]}"
+
       - name: Inspect the reviewed embedded compiler binding before Foundation initialization
         id: embedded_floor
         shell: bash

@@ -128,6 +128,78 @@ instead of `backpressure`; the original emitted bytes were restored and the
 positive suite rerun. These are source-bound synthetic results. Full repository
 and deployment-specific gates remain distinct and are not credited by them.
 
+### Native PostgreSQL qualification, 2026-11-29
+
+The [candidate source `6e1d5d5`](https://github.com/agent-teams-ai/agent-runtime/commit/6e1d5d5778679fb4ab233b29630bb7b65811c5c4)
+extends the existing interactive PostgreSQL case through the public composition
+factory and two real session stores. Both owners complete a read of the same
+revision before competing for a five-command budget. One CAS wins; the loser
+observes the real conflict, rereads the added interruption obligation and refuses
+data admission. Two first interrupts consume their reserved slots, and exact
+replay still returns the original receipt at the full journal limit. The fixture
+uses `commands: 5` and `queuedInputs: 8` so an unrelated queue limit cannot make
+the capacity assertion pass. Original calls and owners are joined during cleanup.
+
+The [original hosted run `46208825431/1`](https://github.com/agent-teams-ai/agent-runtime/actions/runs/46208825431/attempts/1)
+passed frozen installation, all six package builds, the unchanged root
+`pnpm typecheck` projects and the complete existing Agent Execution PostgreSQL
+runner on Node 26.11.1, pnpm 11.18.0, TypeScript 7.0.2 and PostgreSQL 18.4.
+The runner reported 117 passes, zero failures and one existing HTTP-evidence
+fresh-database opt-in skip out of 118 tests; the interactive native case passed.
+Artifact `15288373460` retains the exact source, original exits and logs.
+The subsequent metadata guard observed Foundation 1.7.2 -> API Extractor 7.58.12
+-> TypeScript 5.9.3 and refused before initializing that compiler.
+`check:changed`, `check:fast` and `check` were skipped. This is scoped native
+database and strict compilation evidence; repository delivery remains pending
+the owned toolchain migration and unchanged complete gates.
+
+### C0 continuation boundary
+
+Reuse the session record's command/input limits, original receipts and revision
+CAS; its PostgreSQL adapter borrows the pool. Existing PA and RS grants remain
+separate authorities. The same session cleanup owner retains the original
+factory flight and returned handle until its exact closure obligations settle.
+These facts reserve no CPU, worker, database connection or provider I/O.
+The selected continuation supersedes a standalone SQL grant/release fixture
+that would duplicate Stage K without an actual admitted consumer.
+
+Use one placement and one pool within the selected ordinary Codex/Linux+Docker
+direction as the proposed first physical integration scope, with no automatic
+movement. The enforceable resource vector, quota values and native release facts
+remain unselected. C0 can choose bounded fixture constants, tenant cases, claim
+batches and a candidate ordering policy and qualify their laws now; it cannot
+infer physical capacity or a replay-retention horizon from the Stage K model.
+
+Three existing owners supply the remaining integration facts:
+
+- The native integration and protocol owners provide the versioned executable
+  fixture and exact client, keeper, init, image/artifact and OS/profile identities
+  required by [NATIVE-INTEGRATION](agent-runtime-architecture-program-plan.md#native-team-coordination-contract-native-integration).
+  Its existing seven-part contract covers transport/errors; stable attempt and
+  child-purpose identity with lost-ACK query; validated launch/mount/descriptor
+  facts; autonomous deadlines; bounded readiness/stdio/write/exit outcomes;
+  exclusive cleanup-only recovery; and identity-bound resource ownership.
+  Runtime consumes that contract; it does not create another wire schema,
+  custodian, journal or eighth frozen V1 port.
+- Runtime AE/PA/RS/Host owners bind the accepted Linux profile, closed receipt
+  set, current authority, resource costs and exact release receipt, including
+  actual control reserves at ingress, DB, disk, RPC and provider enforcement.
+  No SQL transaction spans provider work or draining.
+- Run Orchestration supplies its accepted OD-033 mapping revision, authorized
+  caller, deadline, replay identity, successor/retry budget, stop behavior and
+  retention horizon. At observed source `2034493`, OD-033 remains open;
+  Interactive/Scheduled/Maintenance is a candidate taxonomy, not a Runtime enum.
+  This blocks the dependent product journey, not pure policy work or the
+  current PostgreSQL command witness.
+
+C0 still requires the actual pool/unit/scope/authority, accounting transaction,
+policy revision, original receipt, release fact, retention rule and FMS/CMS
+adoption. C1 must integrate that accounting with its real consumer; this selected
+journal increment is only part of it. C2 still needs fair dispatch, downstream
+control capacity and native cutoff/reclaim. C3 still needs the accepted product
+mapping and disposable worker journey. Keep those completion claims separate
+from the scoped result above and the existing delivery matrix.
+
 ## Execution shape
 
 Prefer an asynchronous owner-local queue backed by the existing PostgreSQL
@@ -166,7 +238,7 @@ Keep product importance, scheduling class, resource cost and delivery durability
 separate. Run Orchestration owns the authorized product-to-technical mapping;
 Work Coordination owns Work priority and Agent Attention owns orientation intent.
 The product taxonomy candidate lives in
-[Orchestrator OD-033](https://github.com/agent-teams-ai/agent-teams-orchestrator/blob/53d658426110efafa7580db648c1dc2e63c5ff36/docs/open-decisions/OD-033-ooda-convergence-and-context-activation.md#workload-classification-acceptance).
+[Orchestrator OD-033](https://github.com/agent-teams-ai/agent-teams-orchestrator/blob/2034493ec6d294e267b7bb3e7fa4d5d5d32ec4d2/docs/open-decisions/OD-033-ooda-convergence-and-context-activation.md#workload-classification-acceptance).
 This link tracks a proposed decision, not a pinned runtime contract or an
 accepted shared enum. Before production, review the accepted mapping revision
 and update this consumer acceptance with it; do not copy business policy here.
