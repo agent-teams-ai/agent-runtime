@@ -32,13 +32,13 @@ test("portable v3 preserves strict Authoring v3 authority and both semantic vali
     ["index", "architecture", "adr", "evidence", "qualification-plan"]);
 });
 
-test("projected direct tooling pins and disabled release-age waiting preserve the package manager", async () => {
+test("projected direct tooling pins and disabled release-age waiting bind the managed package manager", async () => {
   const manifest = await json("package.json"), workspace = await yaml("pnpm-workspace.yaml");
-  assert.equal(manifest.packageManager, "pnpm@11.18.0");
-  assert.deepEqual(manifest.engines, { node: ">=24.21.0 <25 || >=26.10.0 <27", pnpm: "11.18.0" });
-  assert.equal(manifest.devDependencies["@agent-teams/engineering-foundation"], "1.7.2");
-  assert.equal(manifest.devDependencies["@agent-teams/docs-protocol"], "0.6.2");
-  assert.equal(manifest.devDependencies["@agent-teams/docs-protocol-agent-teams"], "0.3.2");
+  assert.equal(manifest.packageManager, "pnpm@11.20.0");
+  assert.deepEqual(manifest.engines, { node: ">=24.21.0 <25 || >=26.10.0 <27", pnpm: "11.20.0" });
+  assert.equal(manifest.devDependencies["@agent-teams/engineering-foundation"], "4.2.0");
+  assert.equal(manifest.devDependencies["@agent-teams/docs-protocol"], "0.7.0");
+  assert.equal(manifest.devDependencies["@agent-teams/docs-protocol-agent-teams"], "0.9.0");
   for (const section of ["dependencies", "optionalDependencies", "peerDependencies"]) {
     assert.equal(Object.hasOwn(manifest[section] ?? {}, "@agent-teams/docs-protocol-agent-teams"), false);
   }
@@ -50,11 +50,11 @@ test("projected direct tooling pins and disabled release-age waiting preserve th
   assert.equal(workspace.minimumReleaseAge, 0);
   assert.equal(Object.hasOwn(workspace, "minimumReleaseAgeStrict"), false);
   assert.deepEqual(workspace.minimumReleaseAgeExclude, [
-    "@agent-teams/repository-mutation@0.2.2",
-    "@agent-teams/document-authoring@0.3.2",
-    "@agent-teams/docs-protocol@0.6.2",
-    "@agent-teams/docs-protocol-agent-teams@0.3.2",
-    "@agent-teams/engineering-foundation@1.7.2",
+    "@agent-teams/repository-mutation@0.5.2",
+    "@agent-teams/document-authoring@0.3.9",
+    "@agent-teams/docs-protocol@0.7.0",
+    "@agent-teams/docs-protocol-agent-teams@0.9.0",
+    "@agent-teams/engineering-foundation@4.2.0",
     "@get-modular/core@0.6.0",
     "@get-modular/assembly@0.6.0",
     "@get-modular/resources@0.2.0",
@@ -69,7 +69,7 @@ test("projected direct tooling pins and disabled release-age waiting preserve th
     "@anthropic-ai/claude-agent-sdk-win32-arm64@0.3.305",
     "@anthropic-ai/claude-agent-sdk-win32-x64@0.3.305",
   ]);
-  assert.match(await read("scripts/architecture/feature-module-config.mjs"), /const FOUNDATION_VERSION = "1\.7\.2";/u);
+  assert.match(await read("scripts/architecture/feature-module-config.mjs"), /const STACK_VERSION = "0\.4\.0";/u);
 });
 
 test("managed Skill remains byte-exact with the selected installed Cohort and semantic gate", async () => {
@@ -132,10 +132,10 @@ test("Source Dependencies uses schema v3 with root package and every workspace p
   assert.match(source, /"architecture\.source-dependencies", "--consumer", root, "--json"/u);
 });
 
-test("stable31 managed bytes stay exact and the current Foundation source policy retains reviewed scope", async () => {
+test("current managed target bytes stay exact and the Foundation source policy retains reviewed scope", async () => {
   const expected = {
-    "architecture/foundation/docs-consumer-integration.json": "d6f71aa0f662c7cca716799258430732493229e7deb1d71c8d6d61bcc40f8dd8",
-    "architecture/foundation/docs-protocol-managed-state.json": "e359a5dc89e5cc49d4bee0830e686b8f314fd39b564c9dd88d71144e07bed0c6",
+    "architecture/foundation/docs-consumer-integration.json": "eb76e7a8dc7dc13c05d2e8f40cc6b7b46e3e7806a81a1752a1984dc623464326",
+    "architecture/foundation/docs-protocol-managed-state.json": "7f8672482303bc5362530018569d926b86e591bb20034c36a549e1cf0fcf1e20",
     "architecture/foundation/docs-protocol-qualification.json": "1f7e50ec5b0e6ecc991668b83790b2367062240043c4b885c58377855968969b",
     "architecture/foundation/document-authoring.yaml": "d6f5ba4b178e742e122f6711c9d989d52a77768eb68527b0ecdf3c9a9699c6d2",
   };
@@ -197,6 +197,50 @@ test("stable31 managed bytes stay exact and the current Foundation source policy
     ]
   ];
   let currentSourcePolicyBytes = await read("architecture/foundation/source-dependencies.yaml");
+  // Restore only the two exact typed quality roots and one test-facing entrypoint.
+  for (const [id, source, occurrences] of [
+    ["tooling.foundation-quality", "scripts/foundation/quality-adoption-inputs.ts", 2],
+    ["tooling.foundation-quality-tests", "scripts/foundation/quality-adoption-inputs.test.ts", 1]
+  ]) {
+    const marker = `- id: ${id}\n`;
+    const parts = currentSourcePolicyBytes.split(marker);
+    assert.equal(parts.length, 2, "exact typed quality owner");
+    const end = parts[1].indexOf("\n- id:");
+    assert.ok(end > 0, "bounded typed quality owner");
+    const body = parts[1].slice(0, end);
+    const rootLine = `  - ${source}\n`;
+    assert.equal(body.split(rootLine).length - 1, occurrences, "reviewed typed quality roots and entrypoint");
+    currentSourcePolicyBytes = parts[0] + marker + body.replaceAll(rootLine, "") + parts[1].slice(end);
+  }
+  // Quality v5 freshness admits one digest primitive in the existing exact development boundary.
+  const qualityMarker = "- id: tooling.foundation-quality\n";
+  const qualityParts = currentSourcePolicyBytes.split(qualityMarker);
+  assert.equal(qualityParts.length, 2, "exact quality adoption boundary");
+  const qualityEnd = qualityParts[1].indexOf("\n- id:");
+  assert.ok(qualityEnd > 0, "bounded quality adoption boundary");
+  const qualityBody = qualityParts[1].slice(0, qualityEnd);
+  const qualityDigestAdmission = "    - node:child_process\n    - node:crypto\n";
+  assert.equal(qualityBody.split(qualityDigestAdmission).length, 2, "one reviewed quality digest admission");
+  currentSourcePolicyBytes = qualityParts[0] + qualityMarker + qualityBody.replace(qualityDigestAdmission,
+    "    - node:child_process\n") + qualityParts[1].slice(qualityEnd);
+  // The native public-API oracle retires only the two unused legacy Extractor allowances.
+  // Restore those exact test-boundary lines before authenticating every retained predecessor.
+  for (const id of ["test.provider-access", "test.runtime-security"]) {
+    const marker = `- id: ${id}\n`;
+    const parts = currentSourcePolicyBytes.split(marker);
+    assert.equal(parts.length, 2, "exact native-oracle test boundary");
+    const end = parts[1].indexOf("\n- id:");
+    assert.ok(end > 0, "bounded native-oracle test boundary");
+    const body = parts[1].slice(0, end);
+    const adjacent = "    - '@anthropic-ai/claude-agent-sdk'\n    - '@opencode-ai/plugin'\n";
+    assert.equal(body.split(adjacent).length, 2, "exact retired allowance location");
+    assert.equal(body.includes("@microsoft/api-extractor"), false, "unused Extractor allowance remains retired");
+    const prior = body.replace(adjacent,
+      "    - '@anthropic-ai/claude-agent-sdk'\n    - '@microsoft/api-extractor'\n    - '@opencode-ai/plugin'\n");
+    currentSourcePolicyBytes = parts[0] + marker + prior + parts[1].slice(end);
+  }
+  assert.equal(sha256(currentSourcePolicyBytes), "90f99378a48ba60cb9a5e88eaa99c93c6070b45397c26a976d21d1a3f0b6cba2",
+    "native oracle reversal retains the exact be8a55df source-policy predecessor");
   for (const [text, count] of interactivePolicyAdditions) {
     assert.equal(currentSourcePolicyBytes.split(text).length - 1, count, "exact admitted interactive SourcePolicy insertion");
     currentSourcePolicyBytes = currentSourcePolicyBytes.replaceAll(text, "");

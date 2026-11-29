@@ -218,9 +218,9 @@ jobs:
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
           assert.equal(`${process.platform}-${process.arch}`, process.env.CAPTURE_TARGET);
-          assert.equal(process.version, 'v26.11.1');
+          assert.equal(process.version, 'v26.12.1');
           NODE
-          test "$(pnpm --version)" = "11.18.0"
+          test "$(pnpm --version)" = "11.20.0"
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile

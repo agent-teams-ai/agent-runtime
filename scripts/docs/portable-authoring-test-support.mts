@@ -30,6 +30,7 @@ async function copyFile(source: string, destination: string) {
 }
 
 async function addRequiredAnchorFixtures(root: string) {
+  await copyFile(join(repositoryRoot, "toolchain.config.json"), join(root, "toolchain.config.json"));
   await copyFile(join(repositoryRoot, "architecture/feature-module-standard/candidate-profile.json"), join(root, "architecture/feature-module-standard/candidate-profile.json"));
   await copyFile(join(repositoryRoot, "experiments/runtime-profile-behavior/spec/runtime-operation-oracle/contained-turn-v1-contract.json"), join(root, "experiments/runtime-profile-behavior/spec/runtime-operation-oracle/contained-turn-v1-contract.json"));
   await copyFile(join(repositoryRoot, "packages/contexts/agent-execution/tests/live/claude-contained-turn-live-canary.mjs"), join(root, "packages/contexts/agent-execution/tests/live/claude-contained-turn-live-canary.mjs"));

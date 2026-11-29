@@ -1037,8 +1037,10 @@ boundaries:
   roots:
   - scripts/foundation/check-native-quality.mjs
   - scripts/foundation/check-quality-adoption.mjs
+  - scripts/foundation/quality-adoption-inputs.ts
   entrypoints:
   - scripts/foundation/check-quality-adoption.mjs
+  - scripts/foundation/quality-adoption-inputs.ts
   allow:
     boundaries:
     - tooling.ci-full-gate
@@ -1047,6 +1049,7 @@ boundaries:
     builtins:
     - node:assert/strict
     - node:child_process
+    - node:crypto
     - node:fs/promises
     - node:path
     - node:url
@@ -1055,6 +1058,7 @@ boundaries:
   dependencyMode: development
   roots:
   - scripts/foundation/check-quality-adoption.test.mjs
+  - scripts/foundation/quality-adoption-inputs.test.ts
   - scripts/foundation/source-inputs.test.mjs
   entrypoints: []
   allow:
@@ -1850,7 +1854,6 @@ boundaries:
     - '@agent-teams/runtime-security'
     - '@agentclientprotocol/sdk'
     - '@anthropic-ai/claude-agent-sdk'
-    - '@microsoft/api-extractor'
     - '@opencode-ai/plugin'
     - '@types/node'
     - '@types/pg'
@@ -2107,7 +2110,6 @@ boundaries:
     - '@agent-teams/runtime-security'
     - '@agentclientprotocol/sdk'
     - '@anthropic-ai/claude-agent-sdk'
-    - '@microsoft/api-extractor'
     - '@opencode-ai/plugin'
     - '@types/node'
     - '@types/pg'

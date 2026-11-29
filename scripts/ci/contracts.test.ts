@@ -10,7 +10,7 @@ import { commandInventory, routedScripts } from './script-routing.ts';
 import type { Scripts } from './script-routing.ts';
 import { readScripts } from './inventory.ts';
 import { assertCmsComposite, captureCmsComposite, cmsBinding, cmsContract, cmsFile, inputPaths, assertPhaseTestExecution, createTestResultCollector, mandatoryRunnerSummary, tapResult, toolchainKeys } from './measure.ts';
-import { assertIdentityCallerSuccessor, object as workflowObject, schedulingForEvent, validateBenchmark, validateWorkflow } from './conformance.ts';
+import { assertDocsCallerSuccessor, assertIdentityCallerSuccessor, object as workflowObject, schedulingForEvent, validateBenchmark, validateWorkflow } from './conformance.ts';
 import type { SchedulingEvent } from './conformance.ts';
 import { compare } from './compare.ts';
 import type { Receipt } from './compare.ts';
@@ -439,7 +439,7 @@ test('paired evidence rejects missing phases, missing test identities, new skips
     const commands = commandInventory(scripts, entry).filter(command => entry !== 'check:ci:architecture' || command.script !== 'test:consumer-modules');
     const inventory = commandInventory(scripts, entry);
     return { entry, sha: '1'.repeat(40), workflowSha: '1'.repeat(40), inputTree: '2'.repeat(40),
-      node: 'v26.11.1', pnpm: '11.18.0', runnerOS: 'Linux', cachePolicy: 'none',
+      node: 'v26.12.1', pnpm: '11.20.0', runnerOS: 'Linux', cachePolicy: 'none',
       runnerImage: { os: 'ubuntu24', version: 'explicit receipt unit fixture', arch: 'X64' },
       toolchain: Object.fromEntries(toolchainKeys(entry).map(key => [key,
         key === 'rustc' ? 'rustc 1.97.1 (explicit unit fixture)' : key === 'cargo' ? 'cargo 1.97.1 (explicit unit fixture)' : 'explicit compiler unit fixture'])),
@@ -587,4 +587,24 @@ test('identity successor accepts only the reviewed immutable pin with authentica
   assert.throws(() => validate(`${predecessor}\n`, current));
   assert.throws(() => assertIdentityCallerSuccessor(predecessor, current, 'a'.repeat(64), platform[path]!));
   assert.throws(() => assertIdentityCallerSuccessor(predecessor, current, oldPlatform[path]!, 'a'.repeat(64)));
+});
+
+test('Docs successor accepts only the reviewed immutable pin with authenticated predecessor', async () => {
+  const path = '.github/workflows/docs-protocol.yml';
+  const predecessor = execFileSync('git', ['show', `73c771f254858db430d01d13c3cb433ef18b757d:${path}`], { encoding: 'utf8' });
+  const oldPlatform: Record<string, string> = JSON.parse(execFileSync('git', ['show', '73c771f254858db430d01d13c3cb433ef18b757d:scripts/ci/platform-contract.json'], { encoding: 'utf8' }));
+  const platform: Record<string, string> = JSON.parse(await readFile(new URL('./platform-contract.json', import.meta.url), 'utf8'));
+  const current = await readFile(path, 'utf8');
+  const validate = (before: string, after: string) =>
+    assertDocsCallerSuccessor(before, after, oldPlatform[path]!, platform[path]!);
+  validate(predecessor, current);
+  for (const changed of [predecessor, current.replace('1abb3d62e359b93920360b664bbcc43975954ca1', 'main'),
+    current.replace('1abb3d62e359b93920360b664bbcc43975954ca1', 'a'.repeat(40)),
+    current.replace('pull_request:', 'pull_request_target:'), current.replace('contents: read', 'contents: write'),
+    `${current}    if: false\n`]) {
+    assert.throws(() => validate(predecessor, changed));
+  }
+  assert.throws(() => validate(`${predecessor}\n`, current));
+  assert.throws(() => assertDocsCallerSuccessor(predecessor, current, 'a'.repeat(64), platform[path]!));
+  assert.throws(() => assertDocsCallerSuccessor(predecessor, current, oldPlatform[path]!, 'a'.repeat(64)));
 });

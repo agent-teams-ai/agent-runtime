@@ -80,7 +80,7 @@ const withVerifiedArchives = async (
 };
 
 const consumePackedArchives = async (root: string, dependencies: Record<string, string>): Promise<void> => {
-  assert.equal(run("pnpm", ["--version"], repositoryRoot), "11.18.0", "packed verification requires pinned pnpm");
+  assert.equal(run("pnpm", ["--version"], repositoryRoot), "11.20.0", "packed verification requires pinned pnpm");
   const archives = join(root, "archives");
   const consumer = join(root, "consumer");
   await mkdir(consumer);
@@ -95,7 +95,7 @@ const consumePackedArchives = async (root: string, dependencies: Record<string, 
   }
   await writeFile(join(consumer, "package.json"), JSON.stringify({
     name: "disposable-agent-runtime-packed-consumer", private: true, type: "module",
-    packageManager: "pnpm@11.18.0", dependencies,
+    packageManager: "pnpm@11.20.0", dependencies,
     devDependencies: { typescript: "7.0.2", "@types/node": "24.13.3" },
   }));
   await writeFile(join(consumer, "pnpm-workspace.yaml"), JSON.stringify({ overrides: dependencies, minimumReleaseAgeExclude: gmPins.map(pin => `${pin.name}@${pin.version}`) }));
