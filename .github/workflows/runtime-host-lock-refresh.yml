@@ -1,0 +1,180 @@
+name: Runtime Host advisory lock correction diagnostic
+
+on:
+  push:
+    branches: [diagnostic/runtime-host-advisory-lock-20261129]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runtime-host-lock-refresh-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  host-lock-refresh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    env:
+      PNPM_ARCHIVE_INTEGRITY: sha512-M9g8d9qC9J+6g2klxvG4QRgewxMrZwY5vQEvcHX1x89jTF+HAUfBmq50ePrAHfCdiJLogEVIlu3SPumzN1dWPA==
+      NODE_OPTIONS: --max-old-space-size=2048
+      GOMEMLIMIT: 1GiB
+      GOMAXPROCS: '2'
+    steps:
+      - name: Checkout the reviewed diagnostic
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          path: driver
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Checkout the exact source for ordinary pnpm resolution
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: 578bbe70bdc8b85633fe5c94cfe69174722d3860
+          path: source
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Checkout a separate exact source for Node 24 frozen installation
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: 578bbe70bdc8b85633fe5c94cfe69174722d3860
+          path: compatibility
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Establish the finite source and isolated tool roots
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = agent-teams-ai/agent-runtime
+          test "$GITHUB_REPOSITORY_ID" = 1314129620
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/diagnostic/runtime-host-advisory-lock-20261129
+          test "$(git -C driver rev-parse HEAD)" = "$GITHUB_SHA"
+          for checkoutRoot in source compatibility; do
+            test "$(git -C "$checkoutRoot" rev-parse HEAD)" = 578bbe70bdc8b85633fe5c94cfe69174722d3860
+            test "$(git -C "$checkoutRoot" rev-parse 'HEAD^{tree}')" = 945a5282b0ec93032a8f253cdd3df33b9165452a
+            test -z "$(git -C "$checkoutRoot" status --porcelain)"
+          done
+          diagnosticRoot="$RUNNER_TEMP/runtime-host-lock-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir "$diagnosticRoot"
+          mkdir "$diagnosticRoot/pnpm-store" "$diagnosticRoot/config" "$diagnosticRoot/tooling-evidence"
+          printf 'HOST_LOCK_ROOT=%s\n' "$diagnosticRoot" >> "$GITHUB_ENV"
+          printf 'pnpm_config_store_dir=%s\n' "$diagnosticRoot/pnpm-store" >> "$GITHUB_ENV"
+          printf 'XDG_CONFIG_HOME=%s\n' "$diagnosticRoot/config" >> "$GITHUB_ENV"
+      - name: Setup the exact source compatibility runtime
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24.21.0
+          check-latest: false
+          package-manager-cache: false
+      - name: Retain physical Node 24
+        run: |
+          set -euo pipefail
+          test "$(node --version)" = v24.21.0
+          printf 'HOST_LOCK_NODE24=%s\n' "$(node -p 'process.execPath')" >> "$GITHUB_ENV"
+      - name: Setup the exact default source runtime
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 26.11.1
+          check-latest: false
+          package-manager-cache: false
+      - name: Verify the exact pnpm archive before executing it
+        run: |
+          set -euo pipefail
+          test "$(node --version)" = v26.11.1
+          printf 'HOST_LOCK_NODE26=%s\n' "$(node -p 'process.execPath')" >> "$GITHUB_ENV"
+          archive="$HOST_LOCK_ROOT/tooling-evidence/pnpm-11.18.0.tgz"
+          metadata="$HOST_LOCK_ROOT/tooling-evidence/pnpm-11.18.0-metadata.json"
+          curl --fail --silent --show-error --proto '=https' --tlsv1.2 --max-time 90 --max-filesize 67108864 --output "$archive" https://registry.npmjs.org/pnpm/-/pnpm-11.18.0.tgz
+          curl --fail --silent --show-error --proto '=https' --tlsv1.2 --max-time 60 --max-filesize 1048576 --output "$metadata" https://registry.npmjs.org/pnpm/11.18.0
+          node --input-type=module -e '
+            import assert from "node:assert/strict";
+            import {readFileSync,writeFileSync} from "node:fs";
+            import {createHash} from "node:crypto";
+            const bytes=readFileSync(process.argv[1]), metadataBytes=readFileSync(process.argv[2]);
+            const metadata=JSON.parse(metadataBytes.toString("utf8"));
+            assert.equal(metadata.name,"pnpm"); assert.equal(metadata.version,"11.18.0");
+            assert.equal(metadata.dist.tarball,"https://registry.npmjs.org/pnpm/-/pnpm-11.18.0.tgz");
+            assert.equal(metadata.bin.pnpm,"bin/pnpm.mjs");
+            const integrity="sha512-"+createHash("sha512").update(bytes).digest("base64");
+            assert.equal(integrity,process.env.PNPM_ARCHIVE_INTEGRITY);
+            assert.equal(metadata.dist.integrity,integrity);
+            assert.equal(createHash("sha1").update(bytes).digest("hex"),"6eb0fa6a5dc5ddfa7b802e612a99d7e25ab564a4");
+            writeFileSync(process.argv[3],JSON.stringify({
+              integrity,archiveSha256:createHash("sha256").update(bytes).digest("hex"),
+              metadataSha256:createHash("sha256").update(metadataBytes).digest("hex"),
+              metadataSource:"https://registry.npmjs.org/pnpm/11.18.0",observedAt:new Date().toISOString()
+            },null,2)+"\n",{flag:"wx"});
+          ' "$archive" "$metadata" "$HOST_LOCK_ROOT/tooling-evidence/pnpm-archive.json"
+          mkdir "$HOST_LOCK_ROOT/pnpm-package"
+          tar --extract --gzip --file "$archive" --directory "$HOST_LOCK_ROOT/pnpm-package" --no-same-owner
+          node --input-type=module -e '
+            import assert from "node:assert/strict";
+            import {readFileSync,lstatSync,writeFileSync} from "node:fs";
+            import {createHash} from "node:crypto";
+            const root=process.argv[1], manifest=JSON.parse(readFileSync(root+"/package.json","utf8"));
+            assert.equal(manifest.name,"pnpm"); assert.equal(manifest.version,"11.18.0");
+            assert.equal(manifest.bin.pnpm,"bin/pnpm.mjs");
+            const entry=root+"/bin/pnpm.mjs", stat=lstatSync(entry);
+            assert(stat.isFile()&&!stat.isSymbolicLink());
+            writeFileSync(process.argv[2],JSON.stringify({
+              manifest,entry,entrySha256:createHash("sha256").update(readFileSync(entry)).digest("hex")
+            },null,2)+"\n",{flag:"wx"});
+          ' "$HOST_LOCK_ROOT/pnpm-package/package" "$HOST_LOCK_ROOT/tooling-evidence/pnpm-installed.json"
+          test "$(node "$HOST_LOCK_ROOT/pnpm-package/package/bin/pnpm.mjs" --version)" = 11.18.0
+      - name: Install only the isolated strict native compiler and YAML reader
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          toolsRoot="$HOST_LOCK_ROOT/typecheck"
+          mkdir "$toolsRoot"
+          node --input-type=module -e '
+            import {writeFileSync} from "node:fs";
+            writeFileSync(process.argv[1],JSON.stringify({
+              name:"runtime-host-lock-refresh-typecheck",private:true,type:"module",packageManager:"pnpm@11.18.0",
+              devDependencies:{"typescript":"7.0.2","@types/node":"24.13.3","yaml":"2.9.0"}
+            },null,2)+"\n",{flag:"wx"});
+          ' "$toolsRoot/package.json"
+          cd "$toolsRoot"
+          "$HOST_LOCK_NODE26" "$HOST_LOCK_ROOT/pnpm-package/package/bin/pnpm.mjs" install --ignore-scripts --ignore-pnpmfile --engine-strict --strict-peer-dependencies --registry=https://registry.npmjs.org/
+          cp package.json pnpm-lock.yaml "$HOST_LOCK_ROOT/tooling-evidence/"
+          "$HOST_LOCK_NODE26" --input-type=module -e '
+            import assert from "node:assert/strict";
+            import {readFileSync,writeFileSync} from "node:fs";
+            import {createRequire} from "node:module";
+            const require=createRequire(process.argv[1]+"/package.json");
+            const compilerPath=require.resolve("typescript/package.json");
+            const compiler=JSON.parse(readFileSync(compilerPath,"utf8"));
+            assert.equal(compiler.name,"typescript"); assert.equal(compiler.version,"7.0.2");
+            const nativeName="@typescript/typescript-"+process.platform+"-"+process.arch;
+            assert.equal(compiler.optionalDependencies[nativeName],"7.0.2");
+            const nativePath=createRequire(compilerPath).resolve(nativeName+"/package.json");
+            const native=JSON.parse(readFileSync(nativePath,"utf8"));
+            assert.equal(native.name,nativeName); assert.equal(native.version,"7.0.2");
+            const yamlPath=require.resolve("yaml/package.json"), yaml=JSON.parse(readFileSync(yamlPath,"utf8"));
+            assert.equal(yaml.name,"yaml"); assert.equal(yaml.version,"2.9.0");
+            writeFileSync(process.argv[2],JSON.stringify({compilerPath,compiler,nativePath,native,yamlPath,yaml},null,2)+"\n",{flag:"wx"});
+          ' "$toolsRoot" "$HOST_LOCK_ROOT/tooling-evidence/compiler-and-yaml.json"
+          ln -s "$toolsRoot/node_modules" "$GITHUB_WORKSPACE/driver/node_modules"
+      - name: Strictly typecheck the complete finite helper
+        run: |
+          set -euo pipefail
+          "$HOST_LOCK_NODE26" "$HOST_LOCK_ROOT/typecheck/node_modules/typescript/bin/tsc" --project "$GITHUB_WORKSPACE/driver/tsconfig.runtime-host-lock-refresh.json" --pretty false
+      - name: Resolve the bounded Host update and require both strict frozen installations
+        run: |
+          set -euo pipefail
+          "$HOST_LOCK_NODE26" "$GITHUB_WORKSPACE/driver/scripts/diagnostics/runtime-host-lock-refresh.ts" 2>&1 | tee "$HOST_LOCK_ROOT/tooling-evidence/host-lock-refresh.log"
+      - name: Preserve actual lock bytes, delta, native checks and any refusal
+        if: ${{ always() && env.HOST_LOCK_ROOT != '' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: runtime-host-lock-refresh-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.HOST_LOCK_ROOT }}/evidence/
+            ${{ env.HOST_LOCK_ROOT }}/tooling-evidence/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
