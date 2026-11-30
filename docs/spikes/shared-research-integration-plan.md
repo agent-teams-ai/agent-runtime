@@ -204,3 +204,21 @@ a new scheduler, custody owner or runtime implementation.
 
 Use the existing owner slices and negative tests for remaining real-system
 qualification. No new dependency, production change or accepted decision.
+
+### Structured-output evidence refinement
+
+The [cross-SDK source verification](https://github.com/agent-teams-ai/engineering-research/blob/7995274a249ec21abddf05b9b088e3641cd5a1e9/docs/competitors/competitor-watchlist.md#agentfield-cross-sdk-structured-output-contract-verification-2026-11-30)
+retains 14 additional isolated cases and exact source/log identities.
+Plain JSON Schema objects bypass validation in the inspected TypeScript
+and Python paths, and malformed JSON repair can change quoted string
+content. The TypeScript runner can report parsed success despite a raw
+provider failure. The inspected Go path has additional schema enforcement
+when a destination is provided. Preserve provider terminal outcome,
+artifact bytes/provenance and schema validation, and effect reconciliation
+as separate facts. A repaired artifact is a derivation, not the original
+receipt. Optional model-based formatting requires its own current egress
+and usage authority; no implicit full execution replay or promotion of
+partial output to successful completion. Reuse existing Runtime, Provider
+Access and artifact owners. These are source-extract observations, not
+product E2E or adoption of the research toolchain. No new production
+subsystem or release gate is introduced.
