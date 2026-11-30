@@ -244,3 +244,28 @@ No parallel observation engine is proposed.
 
 Use the existing owner qualification for the remaining real-system
 experiments. No production change or new release gate is introduced.
+
+### Released-server evidence refinement
+
+The [released-server verification](https://github.com/agent-teams-ai/engineering-research/blob/ea134a9cf6916080edecde8a0f388d740c058edf/docs/competitors/competitor-watchlist.md#agentfield-released-server-verification-2026-11-30)
+retains the hash-verified AgentField v0.1.147 binary identity, three
+successful local HTTP experiment scripts and five real-server scenario
+groups, separately from the 53 isolated cases. The earlier inability
+to acquire the binary is resolved. The control plane and SQLite were
+real; worker and receiver were synthetic loopback fixtures.
+
+The actual released-server test confirms relay retention across a
+controller process kill and restart, first-write behavior for conflicting
+sequence data, a 403 for a different named owner, and acceptance of
+an already acknowledged sequence after the in-memory watermark is
+lost. This is the documented subscriber-deduplication tradeoff, not
+proof of physical custody or shared-tenant authorization. The actual
+delivery test also distinguishes a received HTTP callback from its
+persisted delivery receipt. Preserve existing technical operation,
+observation, effect and provider continuation owners. No new feed,
+scheduler or native custody replacement is proposed.
+
+Multi-controller PostgreSQL, real provider continuation and shared-tenant
+qualification remain separate owner-local obligations. This document
+promotes only the competitor evidence class for the tested scenarios;
+no qualification of our product, new decision or release gate follows.
