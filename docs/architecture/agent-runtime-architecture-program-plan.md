@@ -86,6 +86,10 @@ or authority source.
   permission to perform an effect. Resolve original-command recovery and
   stale-receiver fencing through AR's existing owner before the affected
   effect path, including restore and retained guard horizons.
+  The [delayed-delivery and restore cases](https://github.com/agent-teams-ai/engineering-research/blob/6f7669f070011e4751550b343471fb11e99ab31d/docs/studies/decade-scale-architecture-follow-through-2026-11-28.md#compaction-across-delayed-delivery-and-restored-queues)
+  and [cross-version replay cases](https://github.com/agent-teams-ai/engineering-research/blob/6f7669f070011e4751550b343471fb11e99ab31d/docs/studies/decade-scale-architecture-follow-through-2026-11-28.md#replay-compatibility-across-contract-versions)
+  inform this existing recovery owner; they are bounded research inputs,
+  not adopted Runtime semantics.
 
 Record choices and the first accepting/rejecting evidence in the existing
 owner issues, slice contract or successor ADR as applicable. Do not copy a
