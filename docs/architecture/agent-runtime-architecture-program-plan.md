@@ -58,6 +58,42 @@ C0-C3 remains the capacity delivery owner. Accepted contexts/ADRs, frozen
 contained, native ownership and current pins are unchanged; future fleet or
 hostile-tenancy qualification does not become a prerequisite for pure S1/S2.
 
+## Cross-product prerequisites (2026-11-30)
+
+Before assigning the corresponding dependent v3 slice, consult the
+[greenfield plan's preliminary decisions](agent-runtime-greenfield-foundation-plan.md#предварительный-пакет-решений-для-v3)
+and the existing [Platform-Orchestrator boundary review](https://github.com/agent-teams-ai/agent-teams-platform/blob/main/docs/architecture/platform-orchestrator-review/README.md).
+The latter is consumer-side integration review, not an AR Published Language
+or authority source.
+
+- S2-C/D storage and publication: resolve
+  [#245](https://github.com/agent-teams-ai/agent-runtime/issues/245) for
+  feature-owned tables, mappings and migrations in the supported PostgreSQL
+  bundle, without cycles or database types leaking into portable contracts.
+- Fully Local storage integration: resolve
+  [#246](https://github.com/agent-teams-ai/agent-runtime/issues/246) with the
+  Orchestrator Local Supervisor owner. Native PostgreSQL is already selected
+  for that product profile. Specify acquisition, readiness, restart,
+  connection and borrowed-resource release authority; do not reopen engine
+  selection or let AR terminate another owner's process.
+- Before publishing each consumed runtime scope/session/operation capability,
+  reconcile its exact Published Language, failure outcomes, compatible
+  recovery window and conformance with
+  [Orchestrator OD-004](https://github.com/agent-teams-ai/agent-teams-orchestrator/blob/main/docs/open-decisions/OD-004-runtime-capability-ports.md)
+  and the [consumer boundary](https://github.com/agent-teams-ai/agent-teams-orchestrator/blob/main/docs/architecture/runtime-boundary.md).
+  Preserve separate product grants, Run intent and AR technical authority;
+  neither a Platform entitlement nor an Orchestrator observation grants
+  permission to perform an effect. Resolve original-command recovery and
+  stale-receiver fencing through AR's existing owner before the affected
+  effect path, including restore and retained guard horizons.
+
+Record choices and the first accepting/rejecting evidence in the existing
+owner issues, slice contract or successor ADR as applicable. Do not copy a
+consumer's provisional names into AR's public schema or treat S1-S5 completion
+as C0-C3 qualification. This is navigation to existing dependencies, not
+implementation authorization or an additional global gate; independent pure
+library work retains its original scope.
+
 ## 1. Goal, scope and completion
 
 Scoped successor accepted on 2026-10-21:
