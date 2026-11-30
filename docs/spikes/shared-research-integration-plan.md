@@ -222,3 +222,25 @@ partial output to successful completion. Reuse existing Runtime, Provider
 Access and artifact owners. These are source-extract observations, not
 product E2E or adoption of the research toolchain. No new production
 subsystem or release gate is introduced.
+
+### Delivery and observation evidence refinement
+
+The [relay and delivery verification](https://github.com/agent-teams-ai/engineering-research/blob/62f578ed254c5211659e8fc9f12a3b0a1e9aad57/docs/competitors/competitor-watchlist.md#agentfield-durable-relay-and-webhook-delivery-verification-2026-11-30)
+contains seven additional isolated SQL assertions and a retained
+child-process claim-exit experiment. The complete shared dossier has
+53 isolated cases; it is not a full upstream server or product E2E.
+
+The upstream remote transport also has a separate SQL transcript relay
+and durable first-owner record; the command Hub and producer pending
+buffer are not equivalent to that relay. Keep this positive distinction.
+The SQLite fixture confirms retained ordered data and exact resend
+deduplication, but conflicting sequence payloads are ignored and a
+deleted acknowledged entry can be inserted again after loss of the
+in-memory watermark. Preserve the existing observation feed with
+explicit stream identity, exact payload, cursor and gap semantics.
+A transcript retention policy and transport acknowledgement cannot
+erase or establish authoritative operation, effect or custody receipts.
+No parallel observation engine is proposed.
+
+Use the existing owner qualification for the remaining real-system
+experiments. No production change or new release gate is introduced.
