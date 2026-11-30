@@ -289,3 +289,20 @@ Runtime observation and Agent Context boundaries; a locator, event
 cursor or historical participation does not confer current authority.
 No independently authenticated tenant, provider continuation or
 multi-host qualification is implied. No new dependency or gate.
+
+### Released signed DID evidence refinement
+
+The [signed DID experiment](https://github.com/agent-teams-ai/engineering-research/blob/8311cc73702c94458e8a2483956d78dae7b03c2d/docs/competitors/competitor-watchlist.md#af-l08--actual-signed-did-request-and-memory-scope-boundaries)
+adds 14 passing HTTP assertions on the verified release. Verified
+DID precedence, body tampering rejection, timestamp checks and
+same-process signature replay rejection are positive controls.
+Two separately signed synthetic agent identities using one shared
+API key still share session-scoped access. This is not an
+independently credentialed tenant test or a signature bypass.
+
+At existing Runtime and Agent Context boundaries, bind verified
+principal and current scoped authority to the intended operation;
+a session selector or historic proof is not a grant.
+Cross-process replay, resource-selector binding and DID revocation
+are open qualification questions. No new dependency, adopted
+architecture decision, product qualification or gate follows.
