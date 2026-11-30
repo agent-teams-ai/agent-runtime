@@ -269,3 +269,23 @@ Multi-controller PostgreSQL, real provider continuation and shared-tenant
 qualification remain separate owner-local obligations. This document
 promotes only the competitor evidence class for the tested scenarios;
 no qualification of our product, new decision or release gate follows.
+
+### Released replay and Memory evidence refinement
+
+The [nested replay experiment](https://github.com/agent-teams-ai/engineering-research/blob/0db211120c59078fdcca68de82ec971925084192/docs/competitors/competitor-watchlist.md#af-l06--actual-nested-replay-and-occurrence-identity)
+confirms distinct equal-input child occurrences can reuse the first
+original result in the released controller. Preserve distinct
+technical operation/effect identity and existing reconciliation.
+Do not treat equal inputs as proof that an external effect is a retry.
+
+The [Memory authority experiment](https://github.com/agent-teams-ai/engineering-research/blob/0db211120c59078fdcca68de82ec971925084192/docs/competitors/competitor-watchlist.md#af-l07--actual-memory-scope-and-caller-identity-boundaries)
+adds 32 HTTP assertions on two local authorization profiles.
+Actor-scope ownership and wildcard history checks are useful
+controls, but explicit session/workflow reads and history retain
+shared selector semantics. Unsigned API-key clients may assert
+identity even with DID request authentication enabled. Preserve
+verified scoped grants and tenant/session/Run bindings at existing
+Runtime observation and Agent Context boundaries; a locator, event
+cursor or historical participation does not confer current authority.
+No independently authenticated tenant, provider continuation or
+multi-host qualification is implied. No new dependency or gate.
