@@ -265,8 +265,9 @@ persisted delivery receipt. Preserve existing technical operation,
 observation, effect and provider continuation owners. No new feed,
 scheduler or native custody replacement is proposed.
 
-Multi-controller PostgreSQL, real provider continuation and shared-tenant
-qualification remain separate owner-local obligations. This document
+The initial released-server profile did not cover multi-controller
+PostgreSQL, real provider continuation or shared-tenant qualification.
+Later sections refine the PostgreSQL evidence. This document
 promotes only the competitor evidence class for the tested scenarios;
 no qualification of our product, new decision or release gate follows.
 
@@ -327,3 +328,39 @@ an accepted result. Verify the persisted receipt and derived
 projection as well as the API status. Test crash windows before
 and after dispatch and the exact unknown-effect reconciliation.
 No new custody owner, dependency or product qualification.
+
+### Released automatic recovery and shared capacity evidence
+
+The [automatic handoff experiment](https://github.com/agent-teams-ai/engineering-research/blob/c7e3bdb8b8abb480a8dd419688abac789b166a3c/docs/competitors/competitor-watchlist.md#af-l12--automatic-handoff-before-old-worker-completion)
+observed a new Run succeeding before the old worker settled.
+The old execution then reported success while its workflow stayed
+failed. Early completion before the grace deadline correctly
+prevented automatic restart.
+
+The [shared PostgreSQL admission experiment](https://github.com/agent-teams-ai/engineering-research/blob/c7e3bdb8b8abb480a8dd419688abac789b166a3c/docs/competitors/competitor-watchlist.md#af-l13--shared-postgresql-and-per-controller-admission)
+confirmed two real controllers each accepting one held invocation
+of the same agent, despite each local limit being one. Both
+rejected further local admissions and restored capacity after
+completion. The knob is process-local, not a fleet-wide budget.
+
+The [concurrent automatic handoff experiment](https://github.com/agent-teams-ai/engineering-research/blob/c7e3bdb8b8abb480a8dd419688abac789b166a3c/docs/competitors/competitor-watchlist.md#af-l14--concurrent-automatic-handoff-on-shared-postgresql)
+used an intentional SQL timing barrier in a disposable database.
+Both controllers dispatched successors before the source forward
+pointer was committed. Both successors succeeded with distinct
+Run IDs and the same source and attempt number; only one source
+pointer remained visible. This reproduces the documented upstream
+limitation, not an uninstrumented race frequency or actual duplicate
+external provider effect.
+
+Preserve the existing execution-generation, custody and effect
+receipt contracts. Require a unique durable recovery claim before
+dispatch, fence late completion, and reconcile uncertain effect
+acceptance instead of repeating the operation. Test concurrent
+recovery with shared PostgreSQL, delayed pointer persistence,
+both lineage directions and real worker invocation counts.
+Separate process-local throttles from shared reservation at its owner.
+The two-controller tests ran on one hosted Linux runner with real
+PostgreSQL 16.16 and a hash-verified v0.1.147 binary. Network
+partitions, independent tenants and native provider continuation
+remain separate qualifications. No production change, dependency,
+new architecture decision or release gate is introduced.
