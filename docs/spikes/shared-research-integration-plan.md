@@ -155,3 +155,26 @@ stop criteria; estimate only uncovered owner-local work and keep the
 ordinary and capacity estimates separate. No AgentField dependency,
 parallel allocator, new provider ABI or release gate is admitted here.
 Zero production lines in this documentation change.
+
+### Deeper verification and owner follow-through
+
+The [second pinned source review](https://github.com/agent-teams-ai/engineering-research/blob/3b8f8648a78e68292bf5cff64ace0373f69083f4/docs/competitors/competitor-watchlist.md#agentfield-deeper-verification-2026-11-30)
+contains AF-R01-R08, thirty immutable source references, eight executed
+isolated algorithm probes, counterevidence, alternatives and remaining
+real-system E2E experiments. The extracted Go probe is not an upstream
+server run or product qualification.
+
+AF-R01 confirms the isolated canonicalizer collapses distinct large integers and duplicate keys; reject
+lossy digest inputs before the owner receipt, distinguish equal payload from effect identity and
+reconcile unknown acceptance. AF-R03 confirms two independent limiter instances can each grant the same
+node and independent signature caches do not share state. Keep durable capacity conservation, technical
+generations and scoped receiver enforcement. AF-R04 inspected all three SDK waiters: persistence of
+answer and polling while a waiter survives do not prove process-death recovery. AF-R02/R06 require pinned
+activation, explicit disabled eligibility, boot-specific enrollment and durable outstanding-intent
+reconstruction. AF-R05/R07/R08 reinforce trusted key identity, strict result schema and bounds, scoped
+verified principal, no permissive fallback. Map only uncovered scenarios to S1-S5 or separate C0-C3; no
+AgentField dependency, native custody replacement or new release gate.
+
+Reconcile against current owner tests before any implementation. The
+central record explicitly keeps unverified deployment behavior open.
+Zero production changes; no adopted ADR, dependency or qualification.
