@@ -178,3 +178,29 @@ AgentField dependency, native custody replacement or new release gate.
 Reconcile against current owner tests before any implementation. The
 central record explicitly keeps unverified deployment behavior open.
 Zero production changes; no adopted ADR, dependency or qualification.
+
+### Retained evidence and owner gap reconciliation
+
+The [third pinned review](https://github.com/agent-teams-ai/engineering-research/blob/d55ef151e3d0f12840764ee6e07041f24e43c7a2/docs/competitors/competitor-watchlist.md#agentfield-evidence-reconciliation-and-owner-gap-review-2026-11-30)
+retains the previous eight and eight further executed isolated cases,
+exact source/log Git blobs and the current owner evidence inventory.
+All 16 cases passed their observation or control assertions, not an
+upstream server or product E2E. No existing qualification is promoted.
+
+The new source-extract approval probes reproduce stale explicit round
+fallback and request/execution mismatch; the callback transport must not
+reinterpret a conflicting request identity as a current native permission.
+Preserve exact provider operation and generation, the original receipt,
+and current cutoff; do not create a product-question owner in AR. The
+inspected TS harness can report successful parsed output despite a raw
+provider error, and accepts plain JSON without schema validation; the Go
+runner has additional schema enforcement. Keep output validity, provider
+terminal status, effects and artifact custody independent. Existing
+PostgreSQL fresh-process recovery, egress adversarial tests and Stage K
+scoped capacity evidence cover important owner-local cases. The residual
+work is actual cross-host allocation, re-registration/activation fencing
+and provider-native continuation qualification inside S1-S5/C0-C3, not
+a new scheduler, custody owner or runtime implementation.
+
+Use the existing owner slices and negative tests for remaining real-system
+qualification. No new dependency, production change or accepted decision.
