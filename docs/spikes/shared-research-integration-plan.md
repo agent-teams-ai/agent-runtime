@@ -120,3 +120,38 @@ process own promotion. This proposal qualifies no profile and accepts no new
 contract. Central research cannot change those owners by publication. Resolve a
 real semantic conflict through the owning successor process; retain independent
 ordinary-runtime delivery while the separate fleet envelope is qualified.
+
+## AgentField follow-through (2026-11-30)
+
+The [pinned AgentField audit](https://github.com/agent-teams-ai/engineering-research/blob/253e4308d916064d91f8651b07cfda46c43653c6/docs/competitors/competitor-watchlist.md#agentfield-targeted-source-audit-2026-11-30)
+retains twelve positive patterns, twelve antipatterns and ten counterexamples
+with exact upstream source references. This maps only technical Runtime
+applicability to ordinary v3 S1-S5 and separate capacity C0-C3. The current
+donor implementation is historical evidence, not the rewrite baseline;
+retain the existing native-team custody split and owner admission gates.
+No upstream test execution, active-worker benchmark or new qualification
+is claimed.
+
+| Finding and priority | Existing owner / delivery | Proposed rejecting evidence |
+| --- | --- | --- |
+| P0, AF-A03/A04/E01 | Ordinary operation, dispatch, persistence and [execution generation](../architecture/execution-generation-model.md) | AgentField's inspected TS harness retries the entire prompt on error text; restart from first line reuses equal input/context outputs, not stack state. Kill after provider acceptance or external effect but before receipt; reconcile original identity without resend. Distinguish partial output, terminal result, cancellation, cleanup and unknown acceptance. |
+| P0, AF-A01/A02/A05/E02 | C0-C3 and native custody | Upstream in-memory admission/Hub state and recommended single replica per node ID/version are counterexamples. Two workers under one profile/version, worker partition, reboot, re-registration, lost lease and late output must not duplicate dispatch or release capacity before physical fencing. No new supervisor or copied process manager. |
+| P0, AF-P04/E03 | [Capacity admission](../architecture/capacity-admission-delivery-plan.md), C1/C2 | Separate pending/active count and bytes, technical lease and global budget authority. Test same-tenant load, blocked prefix, nested parent waiting for child, independent control reserve and cross-pool quota conservation. Product descendant/depth/cost policy is Orchestrator-owned input, not AR business policy. |
+| P0, AF-P06/A08/E04 | Existing ordinary session/permission and observation contracts | Python pending pause futures are in memory alongside server-persisted metadata. Durable approval does not prove durable continuation. Test crash while parked, duplicate/late answer, cutoff, wrong scope and release of scarce permits. Provider-native reply acceptance remains technical; product questions/continuation remain with Orchestrator. |
+| P0, AF-A06/A07/A10/E05 | Runtime Security, Provider Access, native custody | Explicit no-match denial, grant generations, secret references and containment stay authoritative. Upstream provider auto flags and process-local signature cache do not replace these. Reject bypass, cross-tenant, stale/expired grant and replay after reboot; no real credentials. |
+| P1, AF-P07/A09/E08 | Ordinary provider capability/adapter, public SDK | Investigate concise harness DX, doctor/availability, native structured output and common error result. Inspected upstream schema helper returns raw parsed data for schemas lacking a parse method; validate against versioned schema explicitly. Bound artifacts, isolate paths, reject stale/symlink output, unknown option and partial exit. Do not copy native process lifecycle, auto-install/hidden fallback or blindly use provider flags. |
+| P1, AF-P05/E02/E07 | [Communication boundaries](../architecture/communication-boundaries.md) and existing connectivity owner | Outbound node connector is a reference, not transport selection. Prove authenticated enrollment, protocol negotiation, durable feed cursor/replay, boot/generation fence and safe reconnect. Separate output/telemetry from authoritative observations; graph belongs to consumer. |
+| P2, AF-P08/P10/E09/E10 | Runtime configuration/operation evidence owners | Preserve pinned activation/provider binding across ordinary execution; changed profile requires explicit authorized transition. Optional signed receipts must bind the correct technical facts without changing authority or duplicating native custody receipts. |
+
+Keep the [accepted foundation](../architecture/architecture-foundation.md),
+the [readiness register](../architecture/readiness.md) and the separate
+capacity program. Reconcile existing tests before adding one new fixture.
+Benchmark claims on registration or synthetic function overhead cannot
+qualify simultaneous real agent sessions, custody, or fleet recovery.
+Investigate additional SDK/adapter paths before generalizing observed
+limitations across languages or providers. The central record contains
+conditional comparative scores, production/test LOC ranges and research
+stop criteria; estimate only uncovered owner-local work and keep the
+ordinary and capacity estimates separate. No AgentField dependency,
+parallel allocator, new provider ABI or release gate is admitted here.
+Zero production lines in this documentation change.
