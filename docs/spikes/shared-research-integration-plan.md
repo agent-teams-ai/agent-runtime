@@ -306,3 +306,24 @@ a session selector or historic proof is not a grant.
 Cross-process replay, resource-selector binding and DID revocation
 are open qualification questions. No new dependency, adopted
 architecture decision, product qualification or gate follows.
+
+### Released worker replacement and crash evidence refinement
+
+The [worker replacement experiment](https://github.com/agent-teams-ai/engineering-research/blob/35c858927d075a4a3c3db371a13f98d2e5d36c59/docs/competitors/competitor-watchlist.md#af-l09--live-worker-replacement-and-terminal-state-divergence)
+reproduced a stale worker's late completion changing an orphaned
+execution from failed to succeeded. The workflow state machine
+rejected that transition and both persisted rows diverged.
+The [timer](https://github.com/agent-teams-ai/engineering-research/blob/35c858927d075a4a3c3db371a13f98d2e5d36c59/docs/competitors/competitor-watchlist.md#af-l10--controller-crash-during-deferred-orphan-reap)
+and [queue](https://github.com/agent-teams-ai/engineering-research/blob/35c858927d075a4a3c3db371a13f98d2e5d36c59/docs/competitors/competitor-watchlist.md#af-l11--accepted-queue-after-hard-controller-crash)
+experiments show additional lost dispatch or recovery progress
+in the tested single-controller SQLite profile.
+
+Preserve the existing custody, execution-generation and
+effect-receipt invariants: replacement registration does not
+prove old-process death. Require current fencing at terminal
+receipt commit, never overwrite authoritative terminal state
+with stale results, and distinguish a late observation from
+an accepted result. Verify the persisted receipt and derived
+projection as well as the API status. Test crash windows before
+and after dispatch and the exact unknown-effect reconciliation.
+No new custody owner, dependency or product qualification.
