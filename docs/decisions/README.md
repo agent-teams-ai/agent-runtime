@@ -29,6 +29,7 @@ related:
   - ADR-0024
   - ADR-0090
   - ADR-0091
+  - ADR-0094
 blocked_by: []
 code_anchors:
   - enforcement: required
@@ -119,6 +120,10 @@ immutable evidence; a later change uses an explicit superseding decision.
   accepts the scoped persistent Claude successor, durable input/control owner
   and synthetic-first C checkpoint; implementation/adoption remain pending and
   contained-turn authority is unchanged.
+- [ADR-0094: Portable Continuation Context Application Design](0094-portable-continuation-context-application-design.md)
+  accepts the bounded technical semantics for future no-turn application to a
+  fresh continuation target. The current API is unsupported for that capability;
+  implementation, scoped adoption and actual receiver qualification remain pending.
 
 ## Superseded
 
