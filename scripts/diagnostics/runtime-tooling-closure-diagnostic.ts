@@ -57,6 +57,14 @@ const command = (label: string, executable: string, args: readonly string[], cwd
     executable, args, cwd, status: result.status, signal: result.signal,
     error: result.error?.message ?? null,
   });
+  if (result.error !== undefined || result.signal !== null || result.status !== 0) {
+    const tail = (output: string | null): string =>
+      Buffer.from(output ?? "", "utf8").subarray(-8192).toString("utf8");
+    console.error("RUNTIME_M2_COMMAND_FAILURE_V1 " + JSON.stringify({
+      label, status: result.status, signal: result.signal, error: result.error?.message ?? null,
+      stdoutTail: tail(result.stdout), stderrTail: tail(result.stderr), maximumBytesPerStream: 8192,
+    }));
+  }
   if (required) {
     assert.equal(result.error, undefined, label);
     assert.equal(result.signal, null, label);
@@ -187,6 +195,8 @@ for (const scenario of scenarios) {
   const afterClosure = managedClosure(readLock(root));
   const delta = differences(baselineClosure, afterClosure);
   save(scenario.name + "-managed-delta.json", delta);
+  for (const change of delta)
+    console.log("RUNTIME_M2_MANAGED_DELTA_V1 " + JSON.stringify({ scenario: scenario.name, ...change }));
   save(scenario.name + "-expected-delta.json", differences(expectedClosure, afterClosure));
   const completedInstall = add.error === undefined && add.signal === null && add.status === 0;
   const publicCheck = completedInstall ? check(root, scenario.name + "-public-check", false) : null;
