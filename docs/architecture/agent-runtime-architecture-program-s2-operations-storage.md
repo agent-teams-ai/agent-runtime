@@ -608,6 +608,19 @@ A plan, fake suite, build, merge or npm publication alone proves none of durable
 | S2-D | fresh security owner, security/PA adapters and provider-owned materialization composition | S2-C; coordinate S3 owner file ownership; three complete adapters and grants tests |
 | S2-E | Host/ACL/adapters switch and replaced ordinary deletion | S2-B/D plus S4 forced port edits; storage verification and recovery runbook pass |
 
+Cross-Host UNKNOWN follow-through in [#257](https://github.com/agent-teams-ai/agent-runtime/issues/257)
+belongs to this sequence: S2-A/B owns the operation contract, S2-C/D owns its
+durable adapters, and S2-E with S4 proves the Host/execution integration.
+Production work for that follow-through is deferred to these owning slices.
+Retain [#260](https://github.com/agent-teams-ai/agent-runtime/pull/260)'s no-replay
+requirements and the [test-only existing-claim investigation in #273](https://github.com/agent-teams-ai/agent-runtime/pull/273)
+at `7a35f047` as evidence inputs. Map existing admitted claim/proof mechanisms to the target
+contracts before proposing another admission store or owner. Qualification must
+bind the same operation and scope through the pre-effect ownership, dispatch and
+retained receipt, and exercise the actual composition path. A green test of an
+isolated claim or a test-authored gate does not qualify that integration or close
+#257; the existing acceptance and dispatch-claim phases remain distinct.
+
 Group the cards into three natural PR checkpoints: operations (A/B), all-owner storage (C/D),
 and coordinated consumer cutover/deletion (E). This checkpoint has an atomic routing
 switch only; independently committed owner migrations are explicitly not all-owner atomic. Subdivide only where review size requires a coherent seam.
