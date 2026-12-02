@@ -120,11 +120,18 @@ async function permission(iterator: AsyncIterator<Event>): Promise<{ ref: string
   throw new Error('real canUseTool callback did not reach the interaction API');
 }
 
-test('official SDK process: isolated multi-turn/MCP, queued permission reply, interrupt and explicit resume', { timeout: 120_000, skip: process.platform === 'win32' }, async () => {
+test('official SDK process: isolated multi-turn/MCP, queued permission reply, interrupt and explicit resume', { timeout: 120_000, skip: process.platform === 'win32' }, async (t) => {
   const root = await mkdtemp(join(tmpdir(), 'TEST-interactive-sdk-process-'));
   const workspace = join(root, 'workspace'); const home = join(root, 'home'); const configDir = join(root, 'config');
   await Promise.all([workspace, home, configDir].map((path) => mkdir(path, { mode: 0o700 })));
-  const model = await startLocalModelFixture();
+  const afterToolReply = Promise.withResolvers<void>();
+  const finishPermissionTurn = Promise.withResolvers<void>();
+  const model = await startLocalModelFixture(async (request) => {
+    if (request.marker === 'B_PERMISSION' && request.hasToolResult) {
+      afterToolReply.resolve();
+      await finishPermissionTurn.promise;
+    }
+  });
   const mcpSource = fileURLToPath(new URL('../harness/local-anthropic-fixture.ts', import.meta.url));
   const owners = [custody(join(root, 'a.pid')), custody(join(root, 'b.pid'))];
   const readiness: unknown[] = [];
@@ -191,14 +198,31 @@ test('official SDK process: isolated multi-turn/MCP, queued permission reply, in
     const permissionSend = await deadline(b.submit({ inputId: 'input-b-permission', operationRef: 'b-permission', content: 'SDK_FIXTURE_B_PERMISSION' }));
     assert.equal(permissionSend.ok, true);
     const pending = await permission(bEvents);
-    const queued = b.submit({ inputId: 'input-b-after', operationRef: 'b-after', content: 'SDK_FIXTURE_B_AFTER_PERMISSION' });
+    let queuedSettled = false;
+    const queued = b.submit({ inputId: 'input-b-after', operationRef: 'b-after', content: 'SDK_FIXTURE_B_AFTER_PERMISSION' })
+      .then((receipt) => { queuedSettled = true; return receipt; });
     assert.equal(model.requests.some((request) => request.marker === 'B_AFTER_PERMISSION'), false);
     assert.equal((await b.respondToInteraction(pending.ref, { kind: 'permission', decision: 'allow' })).ok, true);
+    // The real MCP reply has reached the SDK's next model request. Holding that
+    // final response keeps this distinct from the earlier permission wait.
+    await deadline(afterToolReply.promise);
+    t.diagnostic(JSON.stringify({ stage: 'after-tool-reply', queuedSettled,
+      requests: model.requests.filter((request) => request.marker.startsWith('B_')) }));
+    assert.equal(queuedSettled, false, 'tool reply alone cannot release the next input');
+    assert.equal(model.requests.some((request) => request.marker === 'B_AFTER_PERMISSION'), false,
+      'the next input cannot reach the model before the active technical terminal');
+    finishPermissionTurn.resolve();
     const approved = [...pending.events, ...await collectTurn(bEvents, 'b-permission')];
-    assert.ok(approved.some((event) => event.kind === 'text' && event.text === 'FIXTURE_DONE_B_PERMISSION'));
+    assert.ok(approved.some((event) => event.kind === 'text' && event.text === 'FIXTURE_DONE_B_PERMISSION'
+      && event.operationRef === 'b-permission' && event.inputId === 'input-b-permission'));
     assert.equal((await deadline(queued)).ok, true);
     const afterPermission = await collectTurn(bEvents, 'b-after');
-    assert.ok(afterPermission.some((event) => event.kind === 'text' && event.text === 'FIXTURE_DONE_B_AFTER_PERMISSION'));
+    assert.equal(model.requests.filter((request) => request.marker === 'B_AFTER_PERMISSION').length, 1,
+      'the next input reaches the native model exactly once');
+    assert.ok(afterPermission.some((event) => event.kind === 'text' && event.text === 'FIXTURE_DONE_B_AFTER_PERMISSION'
+      && event.operationRef === 'b-after' && event.inputId === 'input-b-after'));
+    t.diagnostic(JSON.stringify({ stage: 'permission-terminal-and-next-input', events: [...approved, ...afterPermission],
+      requests: model.requests.filter((request) => request.marker === 'B_AFTER_PERMISSION') }));
     assert.equal((await b.respondToInteraction(pending.ref, { kind: 'permission', decision: 'allow' })).ok, false, 'late duplicate reply cannot grant again');
 
     const cpA = a.checkpoint(); const cpB = b.checkpoint();
@@ -233,6 +257,7 @@ test('official SDK process: isolated multi-turn/MCP, queued permission reply, in
     // Only isolated fixture data; no inherited credentials or user project content.
     failure = new Error(`${error instanceof Error ? error.message : 'SDK fixture failed'}; subprocess: ${owners.map((owner) => owner.diagnostics()).join('\n')}`, { cause: error });
   } finally {
+    finishPermissionTurn.resolve();
     const closures = await Promise.allSettled(sessions.map((session) => session.close()));
     const cleanups = await Promise.allSettled(owners.map((owner) => owner.forceCleanup()));
     const endpoint = await Promise.allSettled([model.close()]);
@@ -240,6 +265,8 @@ test('official SDK process: isolated multi-turn/MCP, queued permission reply, in
       if (result.status === 'rejected') { cleanupFailures.push(result.reason); }
     }
     if (!cleanupFailures.length) { await rm(root, { recursive: true, force: true }); }
+    t.diagnostic(JSON.stringify({ stage: 'cleanup', sessions: closures, custody: cleanups,
+      model: endpoint, fixtureRemoved: cleanupFailures.length === 0 }));
   }
   if (cleanupFailures.length) { throw new AggregateError([...(failure === undefined ? [] : [failure]), ...cleanupFailures], `fixture cleanup failed; retained ${root}`); }
   if (failure !== undefined) { throw failure; }

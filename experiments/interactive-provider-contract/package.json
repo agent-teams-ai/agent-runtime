@@ -24,7 +24,7 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
     "test": "node --test test/session.test.ts test/failures.test.ts test/fixture-host.test.ts test/live-preflight.test.ts",
-    "check": "pnpm build && pnpm typecheck && pnpm test",
+    "check": "pnpm --filter \"@agent-teams/interactive-provider-contract-experiment^...\" -r run build && pnpm build && pnpm typecheck && pnpm test",
     "test:sdk-process": "node --test test/sdk-process.e2e.test.ts",
     "test:packed": "pnpm build && node --test test/packed-consumer.test.ts",
     "harness": "node harness/live.ts"

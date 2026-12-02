@@ -11,7 +11,7 @@ import { commandInventory, routedScripts } from './script-routing.ts';
 import type { Scripts } from './script-routing.ts';
 import { readScripts } from './inventory.ts';
 import { assertCmsComposite, captureCmsComposite, cmsBinding, cmsContract, cmsFile, inputPaths, assertPhaseTestExecution, createTestResultCollector, mandatoryRunnerSummary, tapResult, toolchainKeys } from './measure.ts';
-import { object as workflowObject, schedulingForEvent, validateBenchmark, validateWorkflow } from './conformance.ts';
+import { assertIdentityCallerSuccessor, object as workflowObject, schedulingForEvent, validateBenchmark, validateWorkflow } from './conformance.ts';
 import type { SchedulingEvent } from './conformance.ts';
 import { compare } from './compare.ts';
 import type { Receipt } from './compare.ts';
@@ -153,6 +153,8 @@ test('interactive TEST proof is additive, mandatory once, and executes the real 
   const packageFaults: Array<(value: Record<string, unknown>) => void> = [
     value => { value.name = '@agent-teams/agent-execution'; },
     value => { value.private = false; },
+    value => { workflowObject(value.scripts).check = 'pnpm build && pnpm typecheck && pnpm test'; },
+    value => { workflowObject(value.scripts).check = 'pnpm build && pnpm typecheck && pnpm test && pnpm --filter "@agent-teams/interactive-provider-contract-experiment^..." -r run build'; },
     value => { workflowObject(value.scripts).check = 'pnpm typecheck && pnpm test'; },
     value => { workflowObject(value.scripts).check = 'pnpm build && pnpm test && pnpm typecheck'; },
     value => { workflowObject(value.scripts).check = 'pnpm build && pnpm typecheck && pnpm test && pnpm test'; },
@@ -237,7 +239,7 @@ test('Docs successor rejects semantic bypasses, qualification drift and lost Run
 
 test('provider enrollment changes only its reviewed platform trust digests', async () => {
   const predecessor: Record<string, string> = JSON.parse(execFileSync('git',
-    ['show', '90824d10995561ae9057b05612d7071d12e17cd9:scripts/ci/platform-contract.json'], { encoding: 'utf8' }));
+    ['show', 'be8a55df3f5cf177a08fe7e2c5492c957872cbaf:scripts/ci/platform-contract.json'], { encoding: 'utf8' }));
   const current: Record<string, string> = JSON.parse(await readFile(new URL('./platform-contract.json', import.meta.url), 'utf8'));
   const changed = ['.github/workflows/ci-darwin-packages.yml', 'scripts/ci/node-runtime-compatibility.test.mjs'];
   assert.deepEqual(Object.keys(current).toSorted(), Object.keys(predecessor).toSorted());
@@ -581,4 +583,25 @@ test('strict retained C0 retrieval restores an unreachable object before source 
   assert.equal(git('cat-file', '-e', `${object}^1^{commit}`).status, 0, 'retained parent history');
   assert.equal(git('fsck', '--connectivity-only', '--no-reflogs', object).status, 0, 'retained tree/blob connectivity');
   assert.equal(run().status, 0, 'present object needs no fetch');
+});
+
+// A permission/trigger change or any unreviewed revision must not ride the alias upgrade.
+test('identity successor accepts only the reviewed immutable pin with authenticated predecessor', async () => {
+  const path = '.github/workflows/commit-author-identity.yml';
+  const predecessor = execFileSync('git', ['show', `73c771f254858db430d01d13c3cb433ef18b757d:${path}`], { encoding: 'utf8' });
+  const oldPlatform: Record<string, string> = JSON.parse(execFileSync('git', ['show', '73c771f254858db430d01d13c3cb433ef18b757d:scripts/ci/platform-contract.json'], { encoding: 'utf8' }));
+  const platform: Record<string, string> = JSON.parse(await readFile(new URL('./platform-contract.json', import.meta.url), 'utf8'));
+  const current = await readFile(path, 'utf8');
+  const validate = (before: string, after: string) =>
+    assertIdentityCallerSuccessor(before, after, oldPlatform[path]!, platform[path]!);
+  validate(predecessor, current);
+  for (const changed of [predecessor, current.replace('77a0f46cbfc7688cbabbe12ee819e50ba6f64234', 'main'),
+    current.replace('77a0f46cbfc7688cbabbe12ee819e50ba6f64234', 'a'.repeat(40)),
+    current.replace('pull_request_target:', 'pull_request:'), current.replace('statuses: write', 'statuses: read'),
+    `${current}    if: false\n`]) {
+    assert.throws(() => validate(predecessor, changed));
+  }
+  assert.throws(() => validate(`${predecessor}\n`, current));
+  assert.throws(() => assertIdentityCallerSuccessor(predecessor, current, 'a'.repeat(64), platform[path]!));
+  assert.throws(() => assertIdentityCallerSuccessor(predecessor, current, oldPlatform[path]!, 'a'.repeat(64)));
 });

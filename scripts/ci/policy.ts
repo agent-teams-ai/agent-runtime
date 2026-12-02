@@ -63,7 +63,7 @@ export function assertInteractiveProviderPackage(manifest: unknown): void {
   assert.equal(Reflect.get(manifest, 'private'), true, 'interactive proof is a private TEST candidate');
   const scripts: unknown = Reflect.get(manifest, 'scripts');
   assert.ok(scripts !== null && typeof scripts === 'object' && !Array.isArray(scripts));
-  assert.equal(Reflect.get(scripts, 'check'), 'pnpm build && pnpm typecheck && pnpm test', 'interactive proof phase order');
+  assert.equal(Reflect.get(scripts, 'check'), 'pnpm --filter "@agent-teams/interactive-provider-contract-experiment^..." -r run build && pnpm build && pnpm typecheck && pnpm test', 'interactive proof builds its workspace dependencies before package checks');
   const commands = {
     build: 'tsc -p tsconfig.build.json',
     typecheck: 'tsc -p tsconfig.json',

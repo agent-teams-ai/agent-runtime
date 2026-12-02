@@ -1,9 +1,15 @@
 # Agent Navigation
 
+For greenfield v3 planning, read the [organization Foundation-first vision](https://github.com/agent-teams-ai/.github/blob/main/docs/architecture/ecosystem-vision.md).
+The current implementation is historical evidence and a behavioral oracle, not
+the v3 implementation baseline. Follow existing scoped adoption and owner gates.
+
 This repository owns provider-neutral technical runtime execution. It does not
 own teams, tasks, business workflows, or other orchestrator domain semantics.
 
 Start here:
+
+- [Proposed shared research integration](docs/spikes/shared-research-integration-plan.md)
 
 - Repository overview: [README.md](README.md)
 - Canonical architecture reading order: [docs/README.md](docs/README.md)
@@ -20,6 +26,14 @@ Use [.agents/skills/docs-authoring/SKILL.md](.agents/skills/docs-authoring/SKILL
 
 - Planned passive Assembly adoption and outstanding gates:
   [Get Modular adoption](docs/architecture/get-modular-adoption.md)
+
+For the new runtime rewrite, read the owner-selected
+[native-team coordination contract](docs/architecture/agent-runtime-architecture-program-plan.md#native-team-coordination-contract-native-integration).
+The separate native lane owns keeper/init, protocols, generic TS client and
+native artifacts; this repository owns the TS runtime and consumer adapter.
+Do not duplicate production Docker/process custody, native journals or client
+transport here, or revive PROCESS-DUPLEX as a runtime prerequisite. Fixture
+integration is not real native qualification; frozen contained stays frozen.
 
 Guardrails:
 
@@ -91,6 +105,8 @@ Verification workflow:
 ## Consumer Module Standard maintenance
 
 Mandatory for every change to module boundaries, capability contracts, composition, lifecycle ownership, adoption profiles or their gates: read the canonical Get Modular Consumer Module Standard (`docs/architecture/common-assembly.md#consumer-module-standard` in agent-teams-ai/get-modular). Update its current guidance/examples when shared behavior changes, and update affected consumer profiles, documentation and rejecting tests in the same delivery. Do not duplicate the standard or silently replace accepted ADR bytes.
+
+Apply this maintenance rule within the explicitly assigned change. Updates in other repositories or consumers must be included in that assignment; otherwise record the exact owner dependency and keep the affected adoption pending.
 
 Before implementation, compare the consumer's pinned revision with the current upstream standard; review the delta and migrate the pin with its retained evidence and checks. Never silently follow a moving main revision. If migration is not yet complete, record the exact outstanding work and keep adoption pending. A task is not done with stale guidance, an unreviewed pin, or a no-op/missing enforcement command. New meaningful composition boundaries must be adopted or explicitly classified; feature-local helpers are not separate graph nodes.
 

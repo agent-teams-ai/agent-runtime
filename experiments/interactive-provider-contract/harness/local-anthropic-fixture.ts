@@ -43,7 +43,7 @@ function sendStream(response: ServerResponse, id: string, block: RecordValue, st
   response.end();
 }
 
-export async function startLocalModelFixture(): Promise<{ url: string; requests: ModelRequest[]; close: () => Promise<void> }> {
+export async function startLocalModelFixture(beforeFinalResponse?: (request: ModelRequest) => Promise<void>): Promise<{ url: string; requests: ModelRequest[]; close: () => Promise<void> }> {
   const requests: ModelRequest[] = [];
   let sequence = 0;
   async function handle(request: IncomingMessage, response: ServerResponse): Promise<void> {
@@ -68,7 +68,10 @@ export async function startLocalModelFixture(): Promise<{ url: string; requests:
       const ping = tools.find((tool) => typeof tool.name === 'string' && tool.name.endsWith('__ping'));
       if (!ping) { response.writeHead(400); response.end('{"error":{"type":"invalid_request_error","message":"fixture ping tool missing"}}'); return; }
       sendStream(response, id, { type: 'tool_use', id: `tool_fixture_${sequence}`, name: ping.name, input: { marker: summary.marker } }, 'tool_use');
-    } else {sendStream(response, id, { type: 'text', text: `FIXTURE_DONE_${summary.marker}` }, 'end_turn');}
+    } else {
+      await beforeFinalResponse?.(summary);
+      sendStream(response, id, { type: 'text', text: `FIXTURE_DONE_${summary.marker}` }, 'end_turn');
+    }
   }
   const server = createServer((request, response) => { void handle(request, response).catch(() => { if (!response.headersSent) {response.writeHead(500);} response.end(); }); });
   await new Promise<void>((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });

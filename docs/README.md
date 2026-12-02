@@ -8,6 +8,28 @@ summary: Canonical reading order for Agent Runtime architecture and evidence.
 
 # Agent Runtime architecture
 
+- [Shared Research Integration Plan](spikes/shared-research-integration-plan.md)
+
+## Choose a task
+
+Use these routes to locate the owning authority or the exact evidence first.
+The canonical reading order and status vocabulary below still govern the
+affected architecture; the task map does not waive required reading or gates.
+
+| Task | Start here |
+| --- | --- |
+| Establish runtime scope and authority | [Runtime profile and activation](decisions/0001-runtime-profile-and-activation-boundaries.md), then the canonical reading order |
+| Change contained-turn execution or private access | [Contained Agent Turn V1](decisions/0010-contained-agent-turn-v1-operation-authority.md), [private access and shutdown](decisions/0009-contained-turn-private-access-and-host-shutdown-boundary.md), [executable oracle](../experiments/runtime-profile-behavior/spec/runtime-operation-oracle/README.md) |
+| Plan greenfield interactive sessions | [Ordinary user-session Codex](decisions/0090-ordinary-user-session-codex-execution-profile.md), [interactive session slice](decisions/0091-interactive-agent-session-synthetic-vertical-slice.md), [first-slice qualification](spikes/interactive-session-c-first-slice-qualification.md) |
+| Check whether a target is qualified | [Readiness](architecture/readiness.md), [exact target registry](architecture/qualification-registry.json), [traceability](architecture/evidence-traceability.md) |
+| Change feature boundaries or composition | [Feature Module Standard](architecture/feature-module-standard-v1-candidate.md#new-production-features), [Get Modular adoption](architecture/get-modular-adoption.md), [Foundation adoption](architecture/foundation-adoption.md) |
+| Review provider, platform, storage or recovery evidence | Use the relevant campaign in the [canonical reading order](#canonical-reading-order); reconcile historical evidence with current readiness |
+| Research a future architecture | [Shared research integration plan](spikes/shared-research-integration-plan.md), [greenfield foundation research](#greenfield-foundation-research); proposals and experiments are not production authority |
+| Plan long-lived caller contracts and change cost | [S5 configuration/recovery explanations](architecture/agent-runtime-architecture-program-s3-s5-features-host.md#s5-caller-explanation-acceptance), [measured change locality](architecture/agent-runtime-greenfield-foundation-plan.md#32-рост-большой-кодовой-базы), [product archive boundary](architecture/agent-runtime-greenfield-foundation-plan.md#product-archive-boundary); existing S1–S5/C0–C3 owners and qualification limits remain |
+| Change documentation | [Deterministic documentation governance](decisions/0007-deterministic-documentation-governance.md) |
+
+## Canonical reading order
+
 Read documents in this order:
 
 1. `decisions/0001-runtime-profile-and-activation-boundaries.md` - canonical
@@ -224,9 +246,23 @@ groundwork, not delivered adoption or provider qualification.
 
 - [ADR-0090: Ordinary user-session Codex execution profile](decisions/0090-ordinary-user-session-codex-execution-profile.md) accepts the ordinary contract; implementation and qualification remain pending.
 
-Accepted interactive successor, separate from the frozen contained-turn path;
-implementation, Host adoption and qualification remain pending:
+Accepted interactive successor, separate from the frozen contained-turn path.
+The core and embedded Host are implemented; the
+[current composition profile](architecture/get-modular-adoption.md) records the
+Host feature's scoped adoption. External provider and execution-target
+qualification remain separate:
 
 - [ADR-0091: Interactive Agent Session synthetic vertical slice](decisions/0091-interactive-agent-session-synthetic-vertical-slice.md)
 - [ADR-0092: Provider implementation workspace library](decisions/0092-provider-implementation-workspace-library.md)
 - [Interactive session C first slice qualification](spikes/interactive-session-c-first-slice-qualification.md)
+
+## Greenfield foundation research
+
+- [Agent Runtime Industry Architecture Research](spikes/agent-runtime-industry-architecture-research.md)
+
+- [Agent Runtime Framework Research](spikes/agent-runtime-framework-research.md)
+- [Agent Runtime Durability Research](spikes/agent-runtime-durability-research.md)
+- [Agent Runtime Library Research](spikes/agent-runtime-library-research.md)
+- [Agent Runtime Antipattern Register](spikes/agent-runtime-antipattern-register.md)
+- [Agent Runtime Modular Research Review](spikes/agent-runtime-modular-research-review.md)
+- [Agent Runtime Modular Architecture Spikes](spikes/agent-runtime-modular-architecture-spikes.md)
