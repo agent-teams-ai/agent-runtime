@@ -190,10 +190,33 @@ for (const scenario of scenarios) {
   save(scenario.name + "-expected-delta.json", differences(expectedClosure, afterClosure));
   const completedInstall = add.error === undefined && add.signal === null && add.status === 0;
   const publicCheck = completedInstall ? check(root, scenario.name + "-public-check", false) : null;
+  const installedPackages: Row[] = [];
+  if (completedInstall) {
+    const installedRequire = createRequire(join(root, "package.json"));
+    for (const coordinate of scenario.packages) {
+      const split = coordinate.lastIndexOf("@");
+      const name = coordinate.slice(0, split), version = coordinate.slice(split + 1);
+      const manifestPath = installedRequire.resolve(name + "/package.json");
+      const installed = readJson(manifestPath);
+      assert.equal(installed["name"], name);
+      assert.equal(installed["version"], version);
+      const packageRequire = createRequire(manifestPath);
+      const peerFoundationPath = name === "@agent-teams/feature-module-standard"
+        ? packageRequire.resolve("@agent-teams/engineering-foundation/package.json") : null;
+      installedPackages.push({
+        name, version, manifestPath, manifestDigest: digest(readFileSync(manifestPath)),
+        peerDependencies: installed["peerDependencies"] ?? null,
+        resolvedFoundation: peerFoundationPath === null ? null : {
+          path: peerFoundationPath, version: readJson(peerFoundationPath)["version"],
+          manifestDigest: digest(readFileSync(peerFoundationPath)),
+        },
+      });
+    }
+  }
   const observation = {
     scenario: scenario.name, selectedPackages: scenario.packages,
     installation: { status: add.status, signal: add.signal, error: add.error?.message ?? null },
-    changedPaths, managedChanges: delta.length, publicCheck,
+    changedPaths, managedChanges: delta.length, publicCheck, installedPackages,
     managedDelta: delta, acceptanceClaim: false,
   };
   observations.push(observation);
@@ -201,7 +224,7 @@ for (const scenario of scenarios) {
   console.log("RUNTIME_M2_CLOSURE_OBSERVATION_V1 " + JSON.stringify({
     scenario: scenario.name, selectedPackages: scenario.packages, installation: observation.installation,
     changedPaths, managedChanges: delta.map(item => ({ section: item["section"], key: item["key"] })),
-    publicCheck, acceptanceClaim: false,
+    publicCheck, installedPackages, acceptanceClaim: false,
   }));
 }
 assert.equal(git("baseline-final-clean", source, ["status", "--porcelain"]), "");
