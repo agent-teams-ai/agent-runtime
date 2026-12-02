@@ -2,6 +2,16 @@
 
 Provider-neutral managed runtime for launching and controlling coding agents
 
+The [Orchestrator](https://github.com/agent-teams-ai/agent-teams-orchestrator)
+owns collaboration and operation admission; [Management](https://github.com/agent-teams-ai/agent-teams-management)
+is the candidate reusable product-authority owner, and [Identity](https://github.com/agent-teams-ai/identity)
+owns account/authentication. Runtime retains technical execution, custody,
+permission enforcement and containment evidence under its existing contracts.
+[Agent Teams Frontend](https://github.com/agent-teams-ai/agent-teams-frontend)
+and neutral [UI Foundation](https://github.com/agent-teams-ai/ui-foundation)
+own presentation and do not become Runtime dependencies. These navigation links
+introduce no new authority contract or production integration.
+
 ## Contributing during the v3 rewrite
 
 Follow the [v3 program plan](docs/architecture/agent-runtime-architecture-program-plan.md#1-goal-scope-and-completion)
