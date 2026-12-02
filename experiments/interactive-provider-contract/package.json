@@ -34,6 +34,7 @@
     "@agent-teams/agent-execution": "workspace:*"
   },
   "devDependencies": {
+    "@agent-teams/embedded-runtime": "workspace:*",
     "@types/node": "catalog:",
     "typescript": "catalog:",
     "@anthropic-ai/claude-agent-sdk": "catalog:provider-implementations",

@@ -3289,6 +3289,8 @@ boundaries:
     - experiments.interactive-draft-contracts
     - experiments.interactive-claude-driver
     packages:
+    - '@agent-teams/embedded-runtime'
+    - '@agent-teams/provider-implementations'
     - '@anthropic-ai/claude-agent-sdk'
     - zod
     builtins:
