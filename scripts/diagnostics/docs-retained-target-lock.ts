@@ -1,3 +1,4 @@
+// Source21936fed preparation reuses the reviewed finite constructor; old c8 refusals and73d3 receipts remain historical.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
@@ -37,8 +38,8 @@ const names = ["@agent-teams/docs-protocol", "@agent-teams/docs-protocol-agent-t
 const sections = ["dependencies", "devDependencies", "optionalDependencies"];
 const sourceImages: Readonly<Record<string, { revision: string; digest: string }>> = {
   "agent-teams-ai/agent-runtime": {
-    revision: "baf453c750995e876254a77651574e3b8f5c91cb",
-    digest: "sha256:d55cc209300d6760aa663129d2db9642c54538f24039d30b75ba3814b29edd49",
+    revision: "21936fed0d3425ff8cb7b8ef209701a6e46d4ae7",
+    digest: "sha256:86693a9d9bf525a3895255cd1f0df61f06785a9cf1ecdbae02722369234dadd8",
   },
   "agent-teams-ai/agent-teams-token": {
     revision: "8ca6627167bfbc2ffa6be93be1e58b48be94536f",

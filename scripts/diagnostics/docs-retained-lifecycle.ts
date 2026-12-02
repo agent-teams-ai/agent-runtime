@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { lstat, mkdir, readFile, readlink, realpath, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, join, resolve, sep } from "node:path";
 import { createRequire } from "node:module";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { buildSelectedTargetLock, type SelectedTargetLock } from "./docs-retained-target-lock.ts";
 
 type Row = Record<string, unknown>;
@@ -32,8 +32,8 @@ type Context = {
 
 const sources: Readonly<Record<string, Source>> = {
   "agent-teams-ai/agent-runtime": {
-    id: "1314129620", revision: "baf453c750995e876254a77651574e3b8f5c91cb",
-    tree: "ef1e9df4d2c7c12cd967fa5ad2c4a10d5a9dcc88", pnpm: "11.18.0",
+    id: "1314129620", revision: "21936fed0d3425ff8cb7b8ef209701a6e46d4ae7",
+    tree: "06ac9f87dba227c4d25c0f8cc78ed9f524843f32", pnpm: "11.18.0",
   },
   "agent-teams-ai/agent-teams-token": {
     id: "1348461381", revision: "8ca6627167bfbc2ffa6be93be1e58b48be94536f",
@@ -41,11 +41,11 @@ const sources: Readonly<Record<string, Source>> = {
   },
 };
 const hostBaseline = {
-  revision: "be8a55df3f5cf177a08fe7e2c5492c957872cbaf",
-  tree: "aa357eee0fbb68a0c32cf796a7cebed6a0728d54",
-  lockDigest: "sha256:ae6ce482856d1e084d3375e0814fb418140cec975d8740259a266620c64b5a69",
+  revision: "c8aa8e135c630f5f21cdfbf2269a6777e60745eb",
+  tree: "978bb00c6a6b3b51f419b8c0b83380004bcac08a",
+  lockDigest: "sha256:4f8fc7c61a003d739dc40641f93ec660ba012593700626d9495cbc3b9036528f",
 } as const;
-const hostSourceLockDigest = "sha256:d55cc209300d6760aa663129d2db9642c54538f24039d30b75ba3814b29edd49";
+const hostSourceLockDigest = "sha256:86693a9d9bf525a3895255cd1f0df61f06785a9cf1ecdbae02722369234dadd8";
 const sourceCohort = "docs-2026-10-03-stable31";
 const profilePath = "architecture/foundation/docs-consumer-integration.json";
 const managedPaths = new Set([
@@ -53,12 +53,12 @@ const managedPaths = new Set([
   ".agents/skills/docs-authoring/SKILL.md", ".github/workflows/docs-protocol.yml",
   "architecture/foundation/docs-protocol-managed-state.json",
 ]);
-const newFiles = [
+const driverBaseline = "73d3fda10bfdbbcf7bf49d5069b12ef42e5628ed";
+const changedDriverFiles = [
   ".github/workflows/docs-retained-lifecycle.yml",
   "scripts/diagnostics/docs-retained-lifecycle.binding.json",
   "scripts/diagnostics/docs-retained-lifecycle.ts",
   "scripts/diagnostics/docs-retained-target-lock.ts",
-  "tsconfig.docs-retained-lifecycle.json",
 ].toSorted();
 const sha256 = (bytes: Uint8Array | string): string =>
   "sha256:" + createHash("sha256").update(bytes).digest("hex");
@@ -91,6 +91,7 @@ function integrity(value: unknown): string {
 }
 function selectedBinding(value: Row): Binding {
   assert.equal(value["schemaVersion"], 1);
+  assert.equal(value["driverBaseline"], driverBaseline);
   const repository = text(value["repository"]);
   assert.equal(repository, "agent-teams-ai/agent-runtime");
   assert.deepEqual(value["hostBaseline"], hostBaseline);
@@ -357,11 +358,28 @@ async function prepareSelectedTargetLock(context: Context, original: Snapshot): 
     assert.deepEqual(await snapshot(context, "after-target-lock-construction"), original);
   }
 }
+async function inspectBarrierMode(): Promise<void> {
+  assert.equal(process.versions.node, "24.22.3");
+  assert.equal(process.argv.length, 4);
+  const consumerRoot = await realpath(text(process.argv[3]));
+  const controllerRoot = await realpath(process.cwd());
+  const manifestPath = createRequire(join(controllerRoot, "package.json"))
+    .resolve("@agent-teams/repository-mutation/package.json");
+  const manifest = await readJson(manifestPath);
+  assert.equal(manifest["name"], "@agent-teams/repository-mutation");
+  assert.equal(manifest["version"], "0.5.2");
+  const publicEntry = text(object(object(manifest["exports"])["."])["import"]);
+  assert.equal(publicEntry, "./dist/index.js");
+  const api: unknown = await import(pathToFileURL(join(dirname(manifestPath), publicEntry)).href);
+  const inspect = object(api)["inspectKnownFileTransactionBarrier"];
+  assert.equal(typeof inspect, "function");
+  assert.ok(typeof inspect === "function");
+  const observed: unknown = await inspect({consumerRoot});
+  console.log(JSON.stringify(observed));
+}
 async function barrier(context: Context, label: string): Promise<void> {
-  const script = "import {inspectKnownFileTransactionBarrier} from '@agent-teams/repository-mutation';"
-    + "console.log(JSON.stringify(await inspectKnownFileTransactionBarrier({consumerRoot:process.argv[1]})));";
   const result = await context.run(label + "-barrier", context.node24,
-    ["--input-type=module", "--eval", script, context.consumer], join(context.root, "controller-copy"));
+    [fileURLToPath(import.meta.url), "--inspect-barrier", context.consumer], join(context.root, "controller-copy"));
   assert.equal(json(result.stdout)["state"], "idle");
 }
 function image(value: unknown): Image {
@@ -602,51 +620,7 @@ async function hostSourceImages(context: Context, original: Snapshot): Promise<B
   await writeFile(join(context.evidence, "inputs", "host-original-pnpm-lock.yaml"), before, { flag: "wx" });
   return before;
 }
-async function hostInverseAndReapply(context: Context, original: Snapshot, originalLock: Buffer): Promise<Row> {
-  assert.equal(context.binding.repository, "agent-teams-ai/agent-runtime");
-  assert.equal(sha256(originalLock), hostBaseline.lockDigest);
-  const location = join(context.consumer, "pnpm-lock.yaml");
-  const refreshedLock = await readFile(location);
-  assert.equal(sha256(refreshedLock), hostSourceLockDigest);
-  const originalFact = original.files.find((file) => file.path === "pnpm-lock.yaml");
-  assert.ok(originalFact);
-  assert.deepEqual(originalFact, {
-    path: "pnpm-lock.yaml", kind: "file", mode: 0o644, digest: hostSourceLockDigest,
-  });
-  await git(context, "host-inverse-working-tree", ["restore", "--source", hostBaseline.revision,
-    "--worktree", "--", "pnpm-lock.yaml"]);
-  assert.deepEqual(await readFile(location), originalLock);
-  const inverse: Snapshot = {
-    ...original, status: " M pnpm-lock.yaml\0",
-    files: original.files.map((file) => file.path === "pnpm-lock.yaml"
-      ? { ...file, digest: hostBaseline.lockDigest } : file),
-  };
-  assert.deepEqual(await snapshot(context, "host-original-working-tree"), inverse);
-  await context.run("host-original-frozen-strict-install", "/usr/bin/env",
-    ["PATH=" + dirname(context.node24) + ":" + text(process.env["PATH"]), context.node24, context.corepack,
-      "pnpm@" + context.binding.source.pnpm, "install", "--frozen-lockfile", "--engine-strict",
-      "--strict-peer-dependencies", "--ignore-scripts", "--ignore-pnpmfile", "--package-import-method=copy",
-      "--verify-store-integrity", "--registry=https://registry.npmjs.org/"], context.consumer);
-  assert.deepEqual(await readFile(location), originalLock);
-  assert.deepEqual(await snapshot(context, "host-original-after-strict-install"), inverse);
-  await git(context, "host-reapply-working-tree", ["restore", "--source", context.binding.source.revision,
-    "--worktree", "--", "pnpm-lock.yaml"]);
-  assert.deepEqual(await readFile(location), refreshedLock);
-  assert.deepEqual(await snapshot(context, "host-refreshed-reapplied"), original);
-  const report = {
-    baseline: hostBaseline, refreshedSource: context.binding.source,
-    refreshedLockDigest: hostSourceLockDigest, sourceInstallNode: "24.22.3",
-    sourceInstallPnpm: context.binding.source.pnpm, sourceFrozenStrictInstall: "passed",
-    originalWorkingTreeBytesAndModes: "exact", heldHeadTreeAndIndex: "refreshed-source-H",
-    cleanBaselineGitIdentityClaimed: false, refreshedSourceReapply: "exact-clean-tracked-state",
-    physicalRootIdentity: "unchanged", ignoredNodeModulesByteRestorationClaimed: false,
-    oldSourceCompilerExecuted: false, oldSourceManagedCliExecuted: false,
-  };
-  await saveJson(join(context.evidence, "host-source-round-trip.json"), report);
-  console.log("HOST_SOURCE_ROUND_TRIP_V1 " + JSON.stringify(report));
-  return report;
-}
-async function lifecycle(context: Context, original: Snapshot, manifest: Row, originalLock: Buffer): Promise<void> {
+async function lifecycle(context: Context, original: Snapshot, manifest: Row): Promise<void> {
   const first = await prepare(context, "first-prepare");
   assert.deepEqual(await snapshot(context, "after-prepare"), original);
   const wrong = "sha256:" + (first.digest[7] === "0" ? "1" : "0") + first.digest.slice(8);
@@ -689,7 +663,6 @@ async function lifecycle(context: Context, original: Snapshot, manifest: Row, or
   assert.deepEqual(await readFile(first.path), first.bytes);
   assert.deepEqual(await readFile(first.proof), completion);
   await barrier(context, "after-completed-refusal");
-  const hostSourceRoundTrip = await hostInverseAndReapply(context, original, originalLock);
   assert.deepEqual(await readFile(first.path), first.bytes);
   assert.deepEqual(await readFile(first.proof), completion);
   assert.deepEqual(await readFile(first.proof + ".receipt"), companion);
@@ -712,16 +685,18 @@ async function lifecycle(context: Context, original: Snapshot, manifest: Row, or
     controller: first.value["controller"], kernel: first.value["kernel"],
     prePublicationWrongDigestRefusal: true, freshProcessReplay: "already-satisfied",
     originalRestoration: "exact-H-tracked-source-images-and-index", completedSelectionReuse: "refused",
-    hostSourceRoundTrip,
+    sourcePreparation: { predecessor: hostBaseline, source: context.binding.source,
+      selectedSourceLockDigest: hostSourceLockDigest, inverseToPredecessorExecuted: false },
     freshReapply: "exact-tracked-target-images-and-index", portablePostimageManifestDigest,
     selectedTargetLockDigest: context.selectedTargetLock!.digest,
     inventoryScope: "tracked and non-ignored untracked paths, Git HEAD/tree/index, unchanged physical root",
     ignoredInstallationState: "owner verified installation; not compared byte for byte to the initial checkout",
     interruptedJournalCompensation: "not-executed", finalNativeProductGates: "separate-required",
     artifactResumeAuthority: false,
+    acceptedSourceQualification: false, laterHostStackFmsChangesQualified: false,
   });
 }
-async function prerequisites(context: Context): Promise<{ original: Snapshot; manifest: Row; originalLock: Buffer }> {
+async function prerequisites(context: Context): Promise<{ original: Snapshot; manifest: Row }> {
   assert.equal(process.platform, "linux"); assert.equal(process.arch, "x64");
   assert.equal(process.versions.node, "24.22.3");
   assert.equal(process.env["GITHUB_ACTIONS"], "true");
@@ -730,11 +705,12 @@ async function prerequisites(context: Context): Promise<{ original: Snapshot; ma
   assert.equal(process.env["GITHUB_EVENT_NAME"], "push");
   assert.equal(process.env["GITHUB_REF"], "refs/heads/diagnostic/docs-retained-lifecycle-runtime-host-20261129");
   assert.equal(await git(context, "driver-head", ["rev-parse", "HEAD"], context.driver), process.env["GITHUB_SHA"]);
-  const changes = (await git(context, "driver-only-added-files",
-    ["diff", "--name-status", "--no-renames", context.binding.source.revision, "HEAD", "--"], context.driver))
+  assert.equal(await git(context, "driver-selected-parent", ["rev-parse", "HEAD^"], context.driver), driverBaseline);
+  const changes = (await git(context, "driver-only-reviewed-files",
+    ["diff", "--name-status", "--no-renames", driverBaseline, "HEAD", "--"], context.driver))
     .split("\n").filter(Boolean).map((line) => line.split("\t"));
   assert.deepEqual(changes.map(([status, path]) => [status, path]).sort((a, b) => text(a[1]).localeCompare(text(b[1]))),
-    newFiles.map((path) => ["A", path]).sort((a, b) => text(a[1]).localeCompare(text(b[1]))));
+    changedDriverFiles.map((path) => ["M", path]).sort((a, b) => text(a[1]).localeCompare(text(b[1]))));
   const original = await snapshot(context, "original-source");
   assert.equal(original.revision, context.binding.source.revision);
   assert.equal(original.tree, context.binding.source.tree); assert.equal(original.status, "");
@@ -758,8 +734,8 @@ async function prerequisites(context: Context): Promise<{ original: Snapshot; ma
     assert.equal((await context.run("store-pnpm-" + version.replaceAll(".", "-"), context.node24,
       [context.corepack, "pnpm@" + version, "config", "get", "store-dir"], context.root)).stdout.trim(), store);
   }
-  const originalLock = await hostSourceImages(context, original);
-  return { original, manifest, originalLock };
+  await hostSourceImages(context, original);
+  return { original, manifest };
 }
 async function main(): Promise<void> {
   const driver = await realpath(fileURLToPath(new URL("../..", import.meta.url)));
@@ -787,12 +763,12 @@ async function main(): Promise<void> {
       node24: context.node24, node26: context.node26, corepack: context.corepack,
       controllerCache: process.env["COREPACK_HOME"], pnpmStore: process.env["pnpm_config_store_dir"],
     });
-    const { original, manifest, originalLock } = await prerequisites(context);
+    const { original, manifest } = await prerequisites(context);
     await prepareController(context);
     await copyRetainedController(context, original);
     await prepareSelectedTargetLock(context, original);
     await barrier(context, "original-source");
-    await lifecycle(context, original, manifest, originalLock);
+    await lifecycle(context, original, manifest);
   } catch (error) {
     await saveJson(join(evidence, "failure.json"), {
       outcome: "failed", message: error instanceof Error ? error.message : String(error),
@@ -802,4 +778,5 @@ async function main(): Promise<void> {
     throw error;
   }
 }
-await main();
+if (process.argv[2] === "--inspect-barrier") await inspectBarrierMode();
+else { assert.equal(process.argv.length, 2); await main(); }

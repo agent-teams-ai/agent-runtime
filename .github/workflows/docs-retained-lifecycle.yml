@@ -1,4 +1,4 @@
-name: Runtime Host and Docs retained lifecycle diagnostic
+name: Runtime current source and Docs retained lifecycle diagnostic
 
 on:
   push:
@@ -36,7 +36,7 @@ jobs:
       - name: Checkout exact reviewed Host source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          ref: baf453c750995e876254a77651574e3b8f5c91cb
+          ref: 21936fed0d3425ff8cb7b8ef209701a6e46d4ae7
           path: consumer
           fetch-depth: 0
           persist-credentials: false
@@ -48,7 +48,8 @@ jobs:
           test "$GITHUB_EVENT_NAME" = push
           test "$GITHUB_REF" = refs/heads/diagnostic/docs-retained-lifecycle-runtime-host-20261129
           test "$(git -C driver rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git -C consumer rev-parse HEAD)" = "baf453c750995e876254a77651574e3b8f5c91cb"
+          test "$(git -C driver rev-parse HEAD^)" = "73d3fda10bfdbbcf7bf49d5069b12ef42e5628ed"
+          test "$(git -C consumer rev-parse HEAD)" = "21936fed0d3425ff8cb7b8ef209701a6e46d4ae7"
           test -z "$(git -C consumer status --porcelain)"
           node --input-type=module -e '
             import assert from "node:assert/strict";
