@@ -1,0 +1,109 @@
+name: Runtime M2 tooling closure diagnostic
+
+on:
+  push:
+    branches: [diagnostic/runtime-m2-tooling-closure-20261202]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runtime-m2-tooling-closure-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      NPM_CONFIG_AUDIT: 'false'
+      NPM_CONFIG_FUND: 'false'
+      COREPACK_ARCHIVE_INTEGRITY: sha512-SiiJsBhZqdBiPHTEl6OT3sASrRrKIcYTQMsVGXx6EE/gM8WFMwYjeIX8Tt8RiU4Iv2J6LbT8KpGfCOsBpRWB/w==
+    steps:
+      - name: Checkout reviewed diagnostic
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          path: driver
+          persist-credentials: false
+      - name: Checkout exact retained M1 source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: efd0c03e5eb5f9631c6de954e3553552ec897b3c
+          path: consumer
+          persist-credentials: false
+      - name: Setup retained bootstrap Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24.22.3
+          check-latest: false
+          package-manager-cache: false
+      - name: Verify and retain Corepack without global installation
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = agent-teams-ai/agent-runtime
+          test "$GITHUB_REPOSITORY_ID" = 1314129620
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/diagnostic/runtime-m2-tooling-closure-20261202
+          test "$(git -C driver rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C consumer rev-parse HEAD)" = efd0c03e5eb5f9631c6de954e3553552ec897b3c
+          test "$(node --version)" = v24.22.3
+          diagnosticRoot="$RUNNER_TEMP/runtime-m2-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir "$diagnosticRoot"
+          mkdir "$diagnosticRoot/evidence" "$diagnosticRoot/corepack-package" "$diagnosticRoot/corepack" "$diagnosticRoot/pnpm-store"
+          printf 'DIAGNOSTIC_ROOT=%s\n' "$diagnosticRoot" >> "$GITHUB_ENV"
+          curl --fail --silent --show-error --proto '=https' --tlsv1.2 --max-time 60 --max-filesize 16777216 \
+            --output "$diagnosticRoot/evidence/corepack-0.36.0.tgz" https://registry.npmjs.org/corepack/-/corepack-0.36.0.tgz
+          node --input-type=module -e '
+            import assert from "node:assert/strict";
+            import { readFileSync } from "node:fs";
+            import { createHash } from "node:crypto";
+            assert.equal("sha512-" + createHash("sha512").update(readFileSync(process.argv[1])).digest("base64"),
+              process.env.COREPACK_ARCHIVE_INTEGRITY);
+          ' "$diagnosticRoot/evidence/corepack-0.36.0.tgz"
+          tar --extract --gzip --file "$diagnosticRoot/evidence/corepack-0.36.0.tgz" \
+            --directory "$diagnosticRoot/corepack-package" --no-same-owner
+          corepackJs="$diagnosticRoot/corepack-package/package/dist/corepack.js"
+          test "$(node "$corepackJs" --version)" = 0.36.0
+          printf 'COREPACK_ENTRYPOINT=%s\n' "$corepackJs" >> "$GITHUB_ENV"
+          printf 'COREPACK_HOME=%s\n' "$diagnosticRoot/corepack" >> "$GITHUB_ENV"
+          printf 'pnpm_config_store_dir=%s\n' "$diagnosticRoot/pnpm-store" >> "$GITHUB_ENV"
+      - name: Setup selected managed Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 26.12.1
+          check-latest: false
+          package-manager-cache: false
+      - name: Frozen dependency graph for the retained M1 source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(node --version)" = v26.12.1
+          node "$COREPACK_ENTRYPOINT" pnpm@11.20.0 --dir "$GITHUB_WORKSPACE/consumer" install \
+            --frozen-lockfile --ignore-scripts --ignore-pnpmfile --engine-strict --strict-peer-dependencies \
+            2>&1 | tee "$DIAGNOSTIC_ROOT/evidence/baseline-install.log"
+      - name: Strictly typecheck the diagnostic with selected TypeScript
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(node -p 'JSON.parse(require("fs").readFileSync("consumer/node_modules/typescript/package.json","utf8")).version')" = 7.0.2
+          node consumer/node_modules/typescript/bin/tsc \
+            --project driver/scripts/diagnostics/tsconfig.runtime-tooling-closure-diagnostic.json \
+            --typeRoots "$GITHUB_WORKSPACE/consumer/node_modules/@types" --pretty false \
+            2>&1 | tee "$DIAGNOSTIC_ROOT/evidence/typecheck.log"
+      - name: Inspect two independent disposable tooling graphs
+        shell: bash
+        run: |
+          set -euo pipefail
+          node driver/scripts/diagnostics/runtime-tooling-closure-diagnostic.ts \
+            "$GITHUB_WORKSPACE/consumer" "$DIAGNOSTIC_ROOT/evidence" "$COREPACK_ENTRYPOINT" \
+            2>&1 | tee "$DIAGNOSTIC_ROOT/evidence/diagnostic.log"
+      - name: Retain original observations including failures
+        if: ${{ always() && env.DIAGNOSTIC_ROOT != '' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: runtime-m2-tooling-closure-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.DIAGNOSTIC_ROOT }}/evidence/
+          if-no-files-found: error
+          retention-days: 14
