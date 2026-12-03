@@ -57,6 +57,7 @@ from a closed set, in addition to the existing technical failure:
 | `configuration_invalid` | the bound execution configuration cannot work as written | edit configuration |
 | `model_unavailable` | the configured model is not offered to this binding | choose a model |
 | `model_refusal` | the provider refused the request on content grounds | review the request |
+| `input_rejected` | the provider rejected this exact input in a way that repeats unchanged, such as a request or context over its size limit | change or shrink the input |
 | `transient_dependency` | a dependency failed in a way expected to clear by itself | none |
 | `unclassified` | none of the above is established | inspect diagnostics |
 
@@ -69,6 +70,29 @@ The classification is provider-neutral and secret-free. Accounts, account
 identifiers, tokens and provider error bodies stay private to the runtime.
 Adapters map provider signals to a class; when the mapping is not certain, the
 class is `unclassified`.
+
+`input_rejected` differs from `configuration_invalid`: the binding works, but
+dispatching the same input again fails the same way. The runtime reports it and
+never trims, compacts or resends the input itself; preparing different input
+belongs to the Orchestrator.
+
+### Published enforcement strength
+
+Each provider profile publishes, per binding, how its tool approvals and
+permission mode are enforced:
+
+- `provider`: the provider process refuses an unapproved action itself;
+- `client_boundary`: the provider asks the runtime, but nothing outside the
+  provider's cooperation prevents an action taken without asking.
+
+The value is a qualified property of the exact profile, defaulting to
+`client_boundary` when not qualified. It is information, like the
+classification: the runtime never upgrades a binding or changes behaviour
+because of it. The Orchestrator may use it in Agent eligibility and source-trust
+containment. A comparable client, T3 Code, declares the same distinction per
+provider but has no reader of it, so a weaker binding silently passes an
+approval-required ceiling
+([source audit](https://github.com/agent-teams-ai/engineering-research/blob/b815a14/docs/competitors/t3code-capability-audit-2026-12-03.md#defects-and-risks)).
 
 ### No retry, no fallback
 
@@ -96,8 +120,9 @@ cannot clear a hold on a newer one; hold ownership remains with the Orchestrator
   instead of many unexplained failures.
 - Provider adapters must declare their class mapping; unmapped signals are
   `unclassified`, never guessed.
-- The Runtime Published Language gains the classification and `notBefore`;
-  the existing technical failure kinds are unchanged.
+- The Runtime Published Language gains the classification, `notBefore` and
+  the per-binding enforcement strength; the existing technical failure kinds
+  are unchanged.
 - Contained-turn is unchanged.
 
 ### Acceptance scenarios
@@ -115,3 +140,7 @@ cannot clear a hold on a newer one; hold ownership remains with the Orchestrator
    turn.
 6. No published field contains an account identifier, token or provider error
    body.
+7. A request over the provider's size limit: `input_rejected`; the runtime
+   does not trim or resend, and verification of the binding still succeeds.
+8. A profile with no qualified enforcement evidence publishes
+   `client_boundary`, never `provider`.
