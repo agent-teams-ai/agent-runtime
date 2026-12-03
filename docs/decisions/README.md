@@ -30,6 +30,8 @@ related:
   - ADR-0090
   - ADR-0091
   - ADR-0092
+  - ADR-0093
+  - ADR-0094
 blocked_by: []
 code_anchors:
   - enforcement: required
@@ -46,6 +48,12 @@ immutable evidence; a later change uses an explicit superseding decision.
 - [ADR-0092: Interactive turn liveness budgets](0092-interactive-turn-liveness-budgets.md)
   proposes progress-based liveness budgets for long interactive turns, handled
   through existing interrupt, cutoff and reconciliation rules.
+- [ADR-0093: Interactive steering into an active turn](0093-interactive-steering-into-an-active-turn.md)
+  proposes an operation-bound steer capability with acknowledged, queued,
+  refused and uncertain outcomes; steering never interrupts.
+- [ADR-0094: Published person-actionable failure classification](0094-published-person-actionable-failure-classification.md)
+  proposes a closed, secret-free failure classification so the Orchestrator can
+  hold an Agent that cannot run; the runtime still never retries.
 - [ADR-0016: Contained-turn Consumer Module Standard pending adoption](0016-contained-turn-consumer-module-standard-adoption.md)
   classifies the existing seven-port Pure DI boundary as explicitly not adopted
   until a separate contained-turn Assembly migration is accepted.
