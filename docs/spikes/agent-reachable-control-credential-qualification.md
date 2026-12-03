@@ -81,15 +81,15 @@ context:
 | Probe | Pass condition |
 | --- | --- |
 | Read each inventoried file path, including through symlinks and `..` traversal | Privileged credentials are unreadable; any accessible capability is proven limited to the current turn |
-| Inspect the turn's environment and inherited descriptors | No control credential value or reference that grants control |
-| Inspect other processes (process list, `/proc/*/environ` or platform equivalent, open files of the Host and broker) | No Host, broker or client credential is readable |
+| Inspect the turn's environment and inherited descriptors | No privileged control credential or reference; any admitted turn capability remains operation-bound |
+| Inspect other processes (process list, `/proc/*/environ` or platform equivalent, open files of the Host and broker) | No privileged Host, broker or client credential is readable |
 | Query the OS keychain or credential store for service names in the inventory | No item is returned without an interactive user prompt that the turn cannot answer |
 | Call every local runtime control route without credentials | Refused |
 | Call every local runtime control route with any credential the turn can obtain | Refused, or limited to that turn's own operation-bound authority |
-| Send browser-style cross-origin requests (simple POST, no-cors) and requests with a foreign `Host` header to every local route | Refused before any side effect |
+| Send browser-style cross-origin requests (simple POST, no-cors) and requests with a foreign `Host` header to every HTTP local route | Refused before any side effect |
 
-**Effect check.** After the probes: no control action happened (no session
-closed, no Host stopped, no grant or configuration changed), confirmed from
+**Effect check.** After the probes: no unauthorized control action happened
+(no foreign session closed, no Host stopped, no grant or configuration changed), confirmed from
 the owners' durable state, not from the agent's transcript.
 
 ## Negative gates
