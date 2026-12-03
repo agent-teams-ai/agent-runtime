@@ -61,9 +61,9 @@ from a closed set, in addition to the existing technical failure:
 | `unclassified` | none of the above is established | inspect diagnostics |
 
 `allowance_exhausted` may carry a `notBefore` instant when the provider reports
-one. Each classification also states whether provider work **provably did not
-start**, or whether that is unknown; absence of evidence is reported as
-unknown.
+one. Each classification separately reports whether provider work is proven
+not to have started, proven to have started, or remains unknown. Preserve
+positive start evidence; absence of evidence is reported as unknown.
 
 The classification is provider-neutral and secret-free. Accounts, account
 identifiers, tokens and provider error bodies stay private to the runtime.
@@ -85,7 +85,10 @@ the Orchestrator.
 The runtime offers a verification operation for a binding that runs the same
 preflight without starting a turn and returns the same classification. The
 Orchestrator may call it after a configuration change or before releasing a
-hold.
+hold. Verification rechecks authority and the exact current binding revision;
+it never creates an operation dispatch claim, starts a turn, changes account or
+model, or replays a failed operation. A successful probe of an older binding
+cannot clear a hold on a newer one; hold ownership remains with the Orchestrator.
 
 ## Consequences
 
@@ -105,9 +108,9 @@ hold.
    `allowance_exhausted` with `notBefore`; the runtime does not wait or retry.
 3. An unknown provider error: `unclassified`, with diagnostics, never mapped
    to a person-actionable class.
-4. A failure after the provider started work: the class is reported with
-   provider work start unknown, and the operation keeps its existing
-   uncertainty rules.
+4. A failure after provider work demonstrably started: preserve that start
+   evidence. Without such proof, report unknown. Both retain the operation's
+   existing effect and reconciliation rules.
 5. Verification after a configuration fix returns success without starting a
    turn.
 6. No published field contains an account identifier, token or provider error

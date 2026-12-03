@@ -70,6 +70,15 @@ A steer settles as exactly one of:
 - **uncertain**: the handoff started and no acknowledgement or refusal arrived
   within the profile's bound.
 
+Before provider handoff, the same session authority durably claims the steer
+with its command identity, fingerprint, operation and generation. Unknown claim
+commit authorizes no handoff. Recovery of a claimed steer without conclusive
+handoff evidence retains uncertainty and cannot resend or queue it. Only a
+proven not-handed-off steer may take the `queued` transition, serialized with
+terminal/close and queue admission under that authority; queue limits still
+apply. Provider acknowledgement is distinct from SDK consumption and does not
+prove that the model acted on the input.
+
 Acknowledgement and removal from the pending steer record commit together under
 the session authority, so one steer is never both delivered into the turn and
 queued. An uncertain steer is never resent, never converted into a queued input
@@ -80,8 +89,10 @@ provider evidence resolves it, consistent with
 ### Steering never interrupts
 
 A steer never cancels the active operation. If the provider cannot accept the
-input, the fallback is the queue, not an interrupt. Interrupt remains an
-explicit, separate request under ADR-0091.
+input, the caller may explicitly submit ordinary queued input. A refusal for
+stale identity, principal mismatch or closed admission never queues implicitly.
+Only the proven not-handed-off race above yields `queued` under the original
+command ID. Interrupt remains an explicit, separate request under ADR-0091.
 
 ### Principal
 
@@ -115,3 +126,7 @@ enforces only the binding.
 5. The provider profile has no steering: `unsupported capability`; the active
    turn continues.
 6. A steer from a principal other than the operation's owner: refused.
+7. The process restarts after provider handoff but before acknowledgement is
+   committed: the original steer remains uncertain; no resend or queue entry.
+8. Close or a full queue wins before a proven not-handed-off steer is queued:
+   no new operation is admitted and no provider handoff occurs.
