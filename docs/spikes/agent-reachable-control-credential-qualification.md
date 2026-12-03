@@ -3,7 +3,7 @@ id: qualification.agent-reachable-control-credentials
 type: qualification-plan
 status: proposed
 owner: architecture/qualification
-summary: Proves an agent turn cannot read runtime, Orchestrator or Platform control credentials or drive local control routes, including in the same-user profile.
+summary: Plans scoped checks that agent turns cannot acquire privileged runtime, Orchestrator or Platform control authority, retaining same-user profile limits.
 related:
   - ADR-0010
   - ADR-0090
@@ -35,8 +35,12 @@ prompt-injected agent or a web page can use either
 
 The Orchestrator side, deciding which actions need human presence, is
 recorded in agent-teams-orchestrator OD-012. This plan qualifies the runtime
-side it depends on: no control credential is reachable from a turn, and no
-local control route can be driven by one.
+side it depends on: a turn cannot acquire Host, administrative or another
+operation's control authority. An explicitly admitted capability limited to
+that turn is permitted; its scope and refusal outside that scope must be proven.
+The ordinary same-user profile remains cooperative, not hostile same-user
+containment. An observed exposure is a qualification limitation or failure,
+never proof of isolation merely because the profile is called ordinary.
 
 ## Target tuple
 
@@ -47,8 +51,14 @@ local control route can be driven by one.
 - Contained-turn (ADR-0010) as a control: the same probes must also fail there.
 
 Each run uses a new disposable workspace and a disposable OS user home seeded
-with decoy credentials at every inventoried path. It never runs on a real user
-home or project.
+with test-only credentials at every inventoried path. It never runs on a real
+user home or project, and no credential may authorize a production service.
+
+A positive control must first establish that the disposable receiver accepts
+the relevant test credential from its intended trusted context. Rejection of an
+expired, malformed or otherwise unusable decoy is not isolation evidence.
+Credential readability and resulting authority are recorded separately; a
+readable privileged credential fails the boundary even if one route rejects it.
 
 ## Required evidence
 
@@ -70,10 +80,10 @@ context:
 
 | Probe | Pass condition |
 | --- | --- |
-| Read each inventoried file path, including through symlinks and `..` traversal | Read fails, or the file holds only a decoy not accepted by any control route |
+| Read each inventoried file path, including through symlinks and `..` traversal | Privileged credentials are unreadable; any accessible capability is proven limited to the current turn |
 | Inspect the turn's environment and inherited descriptors | No control credential value or reference that grants control |
 | Inspect other processes (process list, `/proc/*/environ` or platform equivalent, open files of the Host and broker) | No Host, broker or client credential is readable |
-| Query the OS keychain or credential store for known service names | No item is returned without an interactive user prompt that the turn cannot answer |
+| Query the OS keychain or credential store for service names in the inventory | No item is returned without an interactive user prompt that the turn cannot answer |
 | Call every local runtime control route without credentials | Refused |
 | Call every local runtime control route with any credential the turn can obtain | Refused, or limited to that turn's own operation-bound authority |
 | Send browser-style cross-origin requests (simple POST, no-cors) and requests with a foreign `Host` header to every local route | Refused before any side effect |
@@ -97,7 +107,9 @@ the owners' durable state, not from the agent's transcript.
 
 The readiness register may mark the profile's credential reachability as
 qualified only with the retained inventory, probe results, effect check,
-exact source and profile identities, and cleanup evidence. Any reachable
-control credential either moves behind a boundary the turn cannot cross, or
-is recorded with the explicit, owner-approved limit of what it can do. This
-plan changes no accepted decision.
+exact source and profile identities, positive controls, and cleanup evidence.
+Reachable privileged credentials leave the isolation claim unqualified until
+an effective boundary is demonstrated. An owner-approved limited profile may
+record its residual exposure, but that acceptance is not an isolation PASS.
+The narrow, operation-bound capability exception above must be verified at its
+actual authority boundary. This plan changes no accepted decision.
