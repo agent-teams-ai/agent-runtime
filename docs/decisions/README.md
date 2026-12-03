@@ -29,6 +29,7 @@ related:
   - ADR-0024
   - ADR-0090
   - ADR-0091
+  - ADR-0092
 blocked_by: []
 code_anchors:
   - enforcement: required
@@ -42,6 +43,9 @@ immutable evidence; a later change uses an explicit superseding decision.
 
 ## Proposed
 
+- [ADR-0092: Interactive turn liveness budgets](0092-interactive-turn-liveness-budgets.md)
+  proposes progress-based liveness budgets for long interactive turns, handled
+  through existing interrupt, cutoff and reconciliation rules.
 - [ADR-0016: Contained-turn Consumer Module Standard pending adoption](0016-contained-turn-consumer-module-standard-adoption.md)
   classifies the existing seven-port Pure DI boundary as explicitly not adopted
   until a separate contained-turn Assembly migration is accepted.
