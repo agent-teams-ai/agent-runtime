@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { chmod, mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { spawn, spawnSync } from 'node:child_process';
+import { createInterface } from 'node:readline';
+import { chmod, mkdtemp, mkdir, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { tmpdir } from 'node:os';
@@ -66,6 +67,63 @@ async function embeddedFixture() {
   return { root, base, cwd, plans, sourceFiles };
 }
 
+// Real processes only. Every image is alive before observation starts and until its
+// shared stdin closes, so the first complete procfs scan must see it; nothing sleeps.
+const imageScript = '$|=1; if ($ARGV[0] eq "0" && !$ENV{IMAGE_CHILD}) { my $k = $ENV{IMAGE_MODE};'
+  + ' if ($k ne "none" && $k ne "sibling" && !fork()) { if ($k eq "exec") { $ENV{IMAGE_CHILD}=1; exec $^X, "-e", $ENV{IMAGE_SCRIPT}, "0"; }'
+  + ' print "$$ image\n"; <STDIN>; exit 0; } } print "$$ ", ($ENV{IMAGE_CHILD} ? "image" : "original"), "\n"; <STDIN>;';
+const imageRunner = `const {spawn} = require('node:child_process'), fs = require('node:fs'), {perl, script, cwd, capture, mode} = JSON.parse(process.argv[1]);
+const start = (index, extra) => spawn(perl, ['-e', script, String(index)], {cwd, stdio: ['inherit', 'inherit', 'inherit'],
+  env: {...process.env, IMAGE_MODE: mode, IMAGE_SCRIPT: script, ...extra}});
+const records = [0, 1, 2].map(index => ({index, actualPid: start(index, {}).pid, runnerPid: process.pid, actualExecutable: perl, actualCwd: cwd, argv: ['-e', script, String(index)]}));
+if (mode === 'sibling') { start(0, {IMAGE_CHILD: '1'}); }
+fs.writeFileSync(capture + '/processes.json', JSON.stringify(records));`;
+async function observeImages(root: string, mode: 'none' | 'fork' | 'exec' | 'sibling') {
+  const capture = await realpath(await mkdtemp(join(root, 'capture-'))), perl = await realpath('/usr/bin/perl');
+  const plans = [0, 1, 2].map(index => ({ executable: perl, argv: ['-e', imageScript, String(index)], cwd: capture }));
+  const runner = spawn(process.execPath, ['-e', imageRunner, JSON.stringify({ perl, script: imageScript, cwd: capture, capture, mode })],
+    { stdio: ['pipe', 'pipe', 'inherit'] });
+  const closed = new Promise<void>(_resolve => { runner.once('close', () => { _resolve(); }); }), expected = mode === 'none' ? 3 : 4, images: string[] = []; let ready = 0;
+  try {
+    for await (const line of createInterface({ input: runner.stdout })) {
+      const [pid, kind] = line.split(' '); if (kind === 'image') { images.push(pid!); }
+      if (++ready === expected) { break; }
+    }
+    assert.equal(ready, expected); assert.equal(images.length, expected - 3);
+    const flags = await Promise.all(images.map(async pid => {
+      const stat = await readFile(`/proc/${pid}/stat`, 'utf8');
+      return Number(stat.slice(stat.lastIndexOf(')') + 2).split(' ')[6]) & 0x40;
+    }));
+    const cmdlines = await Promise.all(images.map(async pid => (await readFile(`/proc/${pid}/cmdline`, 'utf8')).split('\0').slice(1, -1)));
+    for (const argv of cmdlines) { assert.deepEqual(argv, plans[0]!.argv, 'the extra image presents the original argv'); }
+    const outcome = await observeEmbeddedProcesses(plans, capture, runner.pid!)().then(() => null, (failure: unknown) => String(failure));
+    const sidecars = outcome === null ? await Promise.all([0, 1, 2].map(async index =>
+      JSON.parse(await readFile(join(capture, `process-${index}.identity.json`), 'utf8')) as Record<string, unknown>)) : [];
+    const records = JSON.parse(await readFile(join(capture, 'processes.json'), 'utf8')) as Record<string, unknown>[];
+    return { outcome, flags, sidecars, records };
+  } finally { runner.stdin.end(); runner.stdout.resume(); await closed; }
+}
+
+function registerForkImageTests(): void {
+test('ER procfs observation ignores a live pre-exec fork image and still rejects an executed duplicate', { skip: process.platform !== 'linux' && 'procfs is Linux-only' }, async t => {
+  const root = await mkdtemp(join(tmpdir(), 'er-fork-image-TEST-')); t.after(() => rm(root, { recursive: true, force: true }));
+  for (const mode of ['none', 'fork'] as const) {
+    const observed = await observeImages(root, mode);
+    assert.deepEqual(observed.flags, mode === 'fork' ? [0x40] : [], 'a real child that has not executed');
+    assert.equal(observed.outcome, null);
+    for (const [index, identity] of observed.sidecars.entries()) {
+      assert.equal(identity.osObserved, true, 'the executed original is still corroborated');
+      assert.equal(identity.pid, observed.records[index]!.actualPid);
+    }
+  }
+  for (const mode of ['exec', 'sibling'] as const) {
+    const observed = await observeImages(root, mode);
+    assert.deepEqual(observed.flags, [0], 'a real process that executed the original argv');
+    assert.match(observed.outcome!, /duplicate original ER process/u);
+  }
+});
+}
+
 function registerEmbeddedCaptureTests(): void {
 test('ER inherited two destinations break a nested one-reporter Node test; bounded spawn capture and OS corroboration preserve original children and three streams', async t => {
   // Old regression: a real nested --test inherits two destinations and only
@@ -110,6 +168,7 @@ test('ER inherited two destinations break a nested one-reporter Node test; bound
     const nextCapture = join(f.root, `capture-${attempt}`); await mkdir(nextCapture);
     const next = await runCommand(process.execPath, ['scripts/run-package-tests.mjs'], f.cwd,
       embeddedObserverEnv(env, nextCapture, f.plans), join(f.root, `fresh-${attempt}`));
+    assert.equal(next.error, null);
     assert.equal(commandExit(next, 3, undefined, f.plans, f.sourceFiles), 0);
     assertObservedStreams(expected, {...next}, context);
     assert.equal(new Set(next.observation.streams.map(stream => stream.node.pid)).size, 3);
@@ -204,7 +263,7 @@ test('the Filesystem Custody stream plan keeps the force-exit flag in the origin
 
 }
 export function registerPackageExecutionTests(): void {
-  registerEmbeddedCaptureTests();
+  registerEmbeddedCaptureTests(); registerForkImageTests();
 
 test('admitted C specs extend the exact historical AE command and each reaches one current partition', async () => {
   const interactive = ['tests/features/interactive-agent-session/owner.test.ts',
