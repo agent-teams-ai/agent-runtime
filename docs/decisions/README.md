@@ -29,6 +29,7 @@ related:
   - ADR-0024
   - ADR-0090
   - ADR-0091
+  - ADR-0092
   - ADR-0093
   - ADR-0094
 blocked_by: []
@@ -44,6 +45,9 @@ immutable evidence; a later change uses an explicit superseding decision.
 
 ## Proposed
 
+- [ADR-0092: Interactive turn liveness budgets](0092-interactive-turn-liveness-budgets.md)
+  proposes progress-based liveness budgets for long interactive turns, handled
+  through existing interrupt, cutoff and reconciliation rules.
 - [ADR-0093: Interactive steering into an active turn](0093-interactive-steering-into-an-active-turn.md)
   proposes an operation-bound steer capability with acknowledged, queued,
   refused and uncertain outcomes; steering never interrupts.
