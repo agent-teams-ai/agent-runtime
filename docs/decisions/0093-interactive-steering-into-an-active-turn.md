@@ -25,8 +25,9 @@ review; it changes no accepted decision, code or qualification.
 interactive session a bounded queue with one active operation, plus a targeted
 interrupt bound to the exact active operation and generation. A person who sees
 a long coding turn going wrong has two choices today: wait until the turn ends,
-by which time the work may be wrong, or interrupt it and lose the turn's
-progress.
+by which time the work may be wrong, or request an interrupt to end the active
+turn. An interrupt does not undo effects or determine whether prior work is
+preserved.
 
 Several providers accept additional user input while a turn is running and fold
 it into that turn. The Orchestrator's harness research recommends exact
@@ -104,8 +105,9 @@ enforces only the binding.
 
 ## Consequences
 
-- A person can correct a long turn without losing its progress, on providers
-  that support it.
+- A person can supply corrections without deliberately ending the active turn
+  on providers that support steering. This guarantees neither model compliance
+  nor preservation of prior work.
 - Provider adapters must declare whether they support steering and must map the
   provider's acknowledgement to the outcomes above.
 - The session observation gains pending, acknowledged and uncertain steer
