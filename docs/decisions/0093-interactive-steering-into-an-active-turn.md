@@ -95,6 +95,19 @@ stale identity, principal mismatch or closed admission never queues implicitly.
 Only the proven not-handed-off race above yields `queued` under the original
 command ID. Interrupt remains an explicit, separate request under ADR-0091.
 
+### Steering side effects declared by the provider profile
+
+Some providers accept steering only by cancelling in-flight tool calls, or
+accept steering text but not attachments. The provider profile declares both
+properties next to the steering capability. When steering would cancel a pending
+or running tool call, the session refuses the steer as `unsupported capability`
+for that moment and the caller may submit ordinary queued input; the runtime
+never reports `acknowledged` for a steer that silently ended a tool call. A
+steer carrying attachments on a profile that does not accept them is refused the
+same way, never stripped of its attachments. A comparable client, T3 Code,
+declares both properties per provider and falls back to its queue
+([source audit](https://github.com/agent-teams-ai/engineering-research/blob/b815a14/docs/competitors/t3code-capability-audit-2026-12-03.md#agent-runtime)).
+
 ### Principal
 
 Steering into an operation is limited to the principal that owns that
@@ -132,3 +145,8 @@ enforces only the binding.
    committed: the original steer remains uncertain; no resend or queue entry.
 8. Close or a full queue wins before a proven not-handed-off steer is queued:
    no new operation is admitted and no provider handoff occurs.
+9. A steer arrives while a long tool call runs on a profile whose steering
+   cancels tool calls: refused as `unsupported capability`; the tool call
+   continues and nothing is acknowledged.
+10. A steer with an attachment on a profile without attachment steering:
+    refused; it is never delivered without the attachment.
