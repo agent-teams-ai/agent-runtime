@@ -37,12 +37,12 @@ refusing steering across principals
 No runtime decision admits it, so a provider adapter that steers today would do
 so without a contract.
 
-A comparable product, Paperclip, separates steer, queue and interrupt. A comment
-saved during an active provider turn is steered into it; the provider
-acknowledgement is recorded and the queued entry removed in one transaction, and
-a timeout counts as uncertain delivery. Without provider support the composer
-offers interrupt
-([source audit](https://github.com/agent-teams-ai/engineering-research/blob/1a42829/docs/competitors/paperclip-capability-audit-2026-12-03.md#implications-and-limits)).
+A comparable product, Paperclip, separates steer, queue and interrupt. Its
+inspected helper checks retained acknowledgement before sending and provides
+an acknowledgement-reconciliation callback; timeout remains uncertain delivery.
+Those lines alone do not establish atomicity between provider delivery and
+local queue removal. Without steering support the composer offers interrupt
+([source audit](https://github.com/agent-teams-ai/engineering-research/blob/760b5700b47ca38fb4088ee8f9180ffc5dfafb47/docs/competitors/paperclip-capability-audit-2026-12-03.md#implications-and-limits)).
 
 ## Decision
 
