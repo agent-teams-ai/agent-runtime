@@ -35,6 +35,8 @@ related:
   - ADR-0097
   - ADR-0098
   - ADR-0099
+  - ADR-0100
+  - ADR-0101
 blocked_by: []
 code_anchors:
   - enforcement: required
@@ -66,6 +68,12 @@ immutable evidence; a later change uses an explicit superseding decision.
 - [ADR-0099: Published provider allowance window observation](0099-published-provider-allowance-window-observation.md)
   proposes a read-only, secret-free allowance observation so the Orchestrator
   can defer before dispatch.
+- [ADR-0100: Published native compaction observation](0100-published-native-compaction-observation.md)
+  proposes that every provider-signalled compaction becomes an attributed,
+  graded observation without content.
+- [ADR-0101: Agent-usable credentials without agent-readable values](0101-agent-usable-credentials-without-agent-readable-values.md)
+  proposes Host substitution of tool credentials at egress, bound to exact
+  destinations and the current credential generation.
 - [ADR-0016: Contained-turn Consumer Module Standard pending adoption](0016-contained-turn-consumer-module-standard-adoption.md)
   classifies the existing seven-port Pure DI boundary as explicitly not adopted
   until a separate contained-turn Assembly migration is accepted.
