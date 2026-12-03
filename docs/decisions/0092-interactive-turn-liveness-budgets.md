@@ -95,6 +95,22 @@ adapter.
 Default values are not fixed by this decision. They are profile constants
 chosen by qualification with real long turns, and the profile records them.
 
+### Repetition is not progress
+
+A turn that repeats the same tool call can look busy forever: each start and
+result resets the silence budget, and the optional ceiling is off by default.
+The provider profile therefore defines a canonical tool-call identity (tool
+name and canonical arguments). After the profile's repetition limit of
+identical consecutive calls with no intervening input to the operation,
+further identical calls stop counting as progress; the silence budget then
+runs out through the stall handling below, and `stall_detected` names
+repetition as its reason. Tools that poll by design are declared exempt in the
+profile. The runtime never blocks, rewrites or retries the call itself.
+
+A comparable gateway, OpenClaw, adds a note on the third identical call and
+stops the turn on the twentieth, with polling tools exempt
+([source audit](https://github.com/agent-teams-ai/engineering-research/blob/e99c406/docs/competitors/openclaw-capability-audit-2026-12-03.md#agent-runtime)).
+
 ### Clock
 
 Silence, tool and first-progress budgets are measured on a monotonic clock
@@ -166,3 +182,8 @@ beyond what canonical events already expose.
 7. Replayed, heartbeat-only or unattributed events arrive while a turn is
    stalled: its budget is not reset. With concurrent tools, progress from one
    does not extend the other tool's budget.
+8. An Agent runs the same failing test command again and again: after the
+   repetition limit the calls stop counting as progress, the silence budget
+   runs out, and `stall_detected` names repetition; nothing is retried.
+9. A declared polling tool repeats the same call: it keeps counting as
+   progress.
