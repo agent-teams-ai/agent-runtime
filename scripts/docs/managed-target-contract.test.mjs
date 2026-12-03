@@ -13,9 +13,16 @@ const contract = JSON.parse(await read("scripts/docs/managed-target-contract.jso
 
 test("managed projection is exact registry dev-only tooling with immutable scenario 2", async () => {
   const manifest = JSON.parse(await read("package.json"));
-  assert.equal(manifest.packageManager, contract.packageManager);
+  const { cohort } = JSON.parse(await read("architecture/foundation/docs-consumer-integration.json"));
+  assert.ok([2, 3].includes(cohort.schemaVersion));
+  assert.equal(manifest.packageManager, cohort.schemaVersion === 3 ? `pnpm@${cohort.runtime.pnpm}` : contract.packageManager);
+  const directPackages = {
+    "@agent-teams/docs-protocol": cohort.packages.docsProtocol.version,
+    "@agent-teams/docs-protocol-agent-teams": cohort.packages.docsProtocolAgentTeams.version,
+    "@agent-teams/engineering-foundation": cohort.packages.engineeringFoundation.version,
+  };
   const policy = await read("architecture/foundation/dependency-declarations.yaml");
-  for (const [name, version] of Object.entries(contract.directDevelopmentPackages)) {
+  for (const [name, version] of Object.entries(directPackages)) {
     assert.equal(manifest.devDependencies[name], version);
     for (const section of ["dependencies", "optionalDependencies", "peerDependencies"]) {
       assert.equal(Object.hasOwn(manifest[section] ?? {}, name), false);

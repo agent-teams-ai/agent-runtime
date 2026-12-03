@@ -1,7 +1,9 @@
 {
   "extends": "./tsconfig.json",
   "include": [
-    "scripts/docs/**/*.mts"
+    "scripts/docs/**/*.mts",
+    "scripts/docs/legacy-managed-target-source.ts",
+    "scripts/docs/legacy-managed-target-source.test.ts"
   ],
   "exclude": []
 }

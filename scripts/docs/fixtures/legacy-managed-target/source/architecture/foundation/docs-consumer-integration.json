@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 3,
+  "repository": {
+    "provider": "github",
+    "id": "1314129620",
+    "nameWithOwner": "agent-teams-ai/agent-runtime"
+  },
+  "integrationRoot": ".",
+  "packageManager": "pnpm",
+  "profilePath": "architecture/foundation/docs-protocol.yaml",
+  "skillPath": ".agents/skills/docs-authoring/SKILL.md",
+  "callerWorkflowPath": ".github/workflows/docs-protocol.yml",
+  "managedStatePath": "architecture/foundation/docs-protocol-managed-state.json",
+  "qualification": {
+    "contractPath": "architecture/foundation/docs-protocol-qualification.json",
+    "gateCommand": "pnpm docs:protocol:check"
+  },
+  "governedDocsRoots": [
+    "docs"
+  ],
+  "cohort": {
+    "schemaVersion": 2,
+    "cohortId": "docs-2026-10-03-stable31",
+    "channel": "stable",
+    "recordDigest": "sha256:15ef4d89c312593f5ecee9e0c9890f4ffa487e4d869682dec688460f2f4fc0c8",
+    "qualificationEventDigest": "sha256:7273eab4e9b555bde22a2c89f4b98735c0d668afb6144b5983e030ee942c420f",
+    "eligibleAfter": "2026-10-03T01:37:42Z",
+    "upgradeFrom": [
+      "docs-2026-09-12-stable21",
+      "docs-2026-09-15-stable24",
+      "docs-2026-09-16-stable25",
+      "docs-2026-09-21-stable26",
+      "docs-2026-09-24-stable28"
+    ],
+    "rollbackTo": [
+      "docs-2026-09-21-stable26"
+    ],
+    "packages": {
+      "repositoryMutation": {
+        "version": "0.2.2",
+        "integrity": "sha512-4G6kkQKA7ua4z9mxxn1XNrBUgngWeQ+UufDnQ34YdYv26DZi1/pUYwGoKajFluhUNDXhvqf4fMJQu0nI6m6jdg=="
+      },
+      "documentAuthoring": {
+        "version": "0.3.2",
+        "integrity": "sha512-GzdetjP25KJfThxNk7UhtAZ28rOb6T/rTRrjYSrp2rYaEt0do5XF4pGjIVdeSzh+zXH0ULu58TZsuhOJi0Q0Mw=="
+      },
+      "docsProtocol": {
+        "version": "0.6.2",
+        "integrity": "sha512-kqE4pA9/V/MgbOm2nTyfRWU+CuwtAX6pB6WGQauKvvozwS4CzFfJwARTgd91R3yCf6bi5l/kU+mcAe6WVID7aA=="
+      },
+      "docsProtocolAgentTeams": {
+        "version": "0.3.2",
+        "integrity": "sha512-JgNRR4x+3ckfzCqadNEJrqIwdZ7Lz1p981sWcqDObviWoK5hmOwu13v8/PO03d1WWUdnunDp8T95PnRbuYfjiQ=="
+      },
+      "engineeringFoundation": {
+        "version": "1.7.2",
+        "integrity": "sha512-2wmq4g8rWgXQ2qBVY2Tb7HVP9LFsuBAUMcDhgCqixLA0RA9H3OrwXy7b7jK2gS6SggK9XCplNb03mVLR2EyzRg=="
+      }
+    },
+    "workflow": {
+      "repository": "agent-teams-ai/.github",
+      "path": ".github/workflows/docs-protocol-check.yml",
+      "revision": "b30455e32cf5d54ade6d8301637701347e4ce57c",
+      "blobSha": "f1492257de281f40a262042eb989291558147d5f"
+    },
+    "assets": {
+      "skillDigest": "sha256:a86d8c9b990124f11b50b1c6703e1aeb5e3b981d51f7e8f5c163c4f5b987d7c5",
+      "callerWorkflowDigest": "sha256:27d2ec2d28219b5d0a3aeaf2bf45480694ea317003799e9e43c04f8d3b73d8b7",
+      "assetCatalogDigest": "sha256:3ec380a1a6dd8534824ba82ff23affba993e19e9cb6b3c5e424ea9973ad686da",
+      "transitionCatalogDigest": "sha256:cefd8c24e93f452884dbff0e94939f694d2c217dedb6a5c8eec97a63e2fc219c"
+    },
+    "schemas": {
+      "consumerIntegration": 3,
+      "managedState": 2,
+      "docsProtocol": 1
+    },
+    "runtime": {
+      "node": ">=24.18.0 <25",
+      "pnpm": ">=11.17.0 <12",
+      "runtimeClosureDigest": "sha256:48dcadfa67bcf5f32e8aa7a510d83e9475335d7153b145ff84f00e9b5da993e2"
+    }
+  }
+}

@@ -13,15 +13,21 @@ test("canonical qualification v2 covers every Runtime authorable type exactly on
     readFile(join(repositoryRoot, "architecture/foundation/document-authoring.yaml"), "utf8"),
     readFile(join(repositoryRoot, "package.json"), "utf8").then(JSON.parse),
   ]);
-  assert.equal(integration.schemaVersion, 3);
-  assert.equal(integration.cohort.cohortId, "docs-2026-10-03-stable31");
+  assert.ok([2, 3].includes(integration.cohort.schemaVersion),
+    "Managed cohort generation must be explicit and supported.");
+  assert.equal(integration.schemaVersion, integration.cohort.schemaVersion === 3 ? 4 : 3);
   assert.deepEqual(integration.qualification, {
     contractPath: "architecture/foundation/docs-protocol-qualification.json",
     gateCommand: "pnpm docs:protocol:check"
   });
-  assert.equal(manifest.devDependencies["@agent-teams/docs-protocol"], "0.6.2");
-  assert.equal(manifest.devDependencies["@agent-teams/engineering-foundation"], "1.7.2");
-  assert.match(protocolProfileSource, /^schemaVersion: 3$/mu);
+  for (const [name, key] of [
+    ["@agent-teams/docs-protocol", "docsProtocol"],
+    ["@agent-teams/engineering-foundation", "engineeringFoundation"],
+    ["@agent-teams/docs-protocol-agent-teams", "docsProtocolAgentTeams"],
+  ]) {
+    assert.equal(manifest.devDependencies[name], integration.cohort.packages[key].version);
+  }
+  assert.match(protocolProfileSource, new RegExp(`^schemaVersion: ${integration.cohort.schemaVersion === 3 ? 4 : 3}$`, "mu"));
   assert.match(protocolProfileSource, /^  path: architecture\/foundation\/document-authoring\.yaml$/mu);
   assert.match(protocolProfileSource, /^  schemaVersion: 3$/mu);
   assert.match(authoringProfileSource, /^schemaVersion: 3$/mu);

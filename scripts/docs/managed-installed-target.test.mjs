@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { chmod, cp, mkdir, mkdtemp, readFile, realpath, rm, stat, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, realpath, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
@@ -10,11 +10,10 @@ import { applyConsumerIntegration, checkConsumerIntegration, describeCanonicalCo
   planNodeConsumerIntegration } from "@agent-teams/docs-protocol-agent-teams";
 import { observeDocsProtocolQualificationV3Lockfile, runDocsProtocolQualificationV3 }
   from "@agent-teams/docs-protocol-agent-teams/qualification";
+import { loadLegacyManagedTargetSource } from "./legacy-managed-target-source.ts";
 import { readRetainedTargetCapture } from "./managed-target-captures.mjs";
 
-const repository = new URL("../../", import.meta.url);
 const digest = bytes => `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
-const read = path => readFile(new URL(path, repository));
 const legacyChildEnvironment = process.env.DOCS_LEGACY_MANAGED_TARGET_CHILD === "run-on-node-24.21.0";
 
 // This fresh synthetic target exercises installed contracts only. It never grants
@@ -43,19 +42,20 @@ const runSyntheticLegacyTest = async () => {
     for (const key of Object.keys(hostIdentity)) {delete process.env[key];}
     for (const root of [consumerRoot, retainedRoot, cleanupRoot]) {await mkdir(root);}
     execFileSync("git", ["init", "--quiet", consumerRoot]);
-    const lockfileBytes = await read("pnpm-lock.yaml");
+    const historicalSource = await loadLegacyManagedTargetSource();
+    const lockfileBytes = historicalSource("pnpm-lock.yaml");
     const lock = parse(lockfileBytes.toString());
-    const contract = JSON.parse(await read("scripts/docs/managed-target-contract.json"));
-    const historical = JSON.parse(await read("architecture/foundation/docs-consumer-integration.json"));
+    const historical = JSON.parse(historicalSource("architecture/foundation/docs-consumer-integration.json"));
     const coordinates = {
       repositoryMutation: "repository-mutation", documentAuthoring: "document-authoring",
       docsProtocol: "docs-protocol", docsProtocolAgentTeams: "docs-protocol-agent-teams",
       engineeringFoundation: "engineering-foundation",
     };
-    const versions = { ...contract.directDevelopmentPackages, ...contract.transitiveCohortPackages };
     const packages = Object.fromEntries(Object.entries(coordinates).map(([key, suffix]) => {
-      const name = `@agent-teams/${suffix}`, version = versions[name];
-      return [key, { version, integrity: lock.packages[`${name}@${version}`].resolution.integrity }];
+      const name = `@agent-teams/${suffix}`, version = historical.cohort.packages[key].version;
+      const integrity = lock.packages[`${name}@${version}`].resolution.integrity;
+      assert.equal(integrity, historical.cohort.packages[key].integrity);
+      return [key, { version, integrity }];
     }));
     const cohort = { ...historical.cohort, schemaVersion: 2,
       cohortId: "test-runtime-installed-bootstrap", packages,
@@ -77,7 +77,7 @@ const runSyntheticLegacyTest = async () => {
     await retain("bootstrap-receipt.json", { authority: "TEST-only", receipt });
     for (const path of ["pnpm-lock.yaml", "package.json", "architecture/foundation/docs-protocol.yaml"]) {
       await mkdir(dirname(join(consumerRoot, path)), { recursive: true });
-      await cp(new URL(path, repository), join(consumerRoot, path));
+      await writeFile(join(consumerRoot, path), historicalSource(path));
     }
     await writeFile(join(consumerRoot, ".node-version"), "24.21.0\n");
     assert.equal((await readFile(join(consumerRoot, ".node-version"))).toString(), "24.21.0\n");

@@ -18,13 +18,19 @@ const yaml = async path => {
 };
 
 test("portable v3 preserves strict Authoring v3 authority and both semantic validators", async () => {
+  const { cohort } = await json("architecture/foundation/docs-consumer-integration.json");
+  assert.ok([2, 3].includes(cohort.schemaVersion));
   assert.deepEqual(await yaml("architecture/foundation/docs-protocol.yaml"), {
-    schemaVersion: 3,
+    schemaVersion: cohort.schemaVersion === 3 ? 4 : 3,
     protocol: { id: "agent-teams.docs-protocol", version: 1 },
     foundationProfile: { path: "architecture/foundation/document-authoring.yaml", schemaVersion: 3,
       metadataSidecarPolicy: "foundation-profile-v3-strict-merge" },
     agentWorkflow: { adoption: "portable-v1", skillPath: ".agents/skills/docs-authoring/SKILL.md" },
     semanticValidatorIds: ["runtime.documentation-governance", "runtime.qualification-evidence-integrity"],
+    ...(cohort.schemaVersion === 3 ? { relations: { blockers: {
+      types: ["open-decision"], statuses: ["deferred", "open"],
+      subjectIncompatibleStatuses: ["accepted", "active"],
+    } } } : {}),
   });
   const authoring = await yaml("architecture/foundation/document-authoring.yaml");
   assert.equal(authoring.schemaVersion, 3);
@@ -34,11 +40,15 @@ test("portable v3 preserves strict Authoring v3 authority and both semantic vali
 
 test("projected direct tooling pins and disabled release-age waiting preserve the package manager", async () => {
   const manifest = await json("package.json"), workspace = await yaml("pnpm-workspace.yaml");
-  assert.equal(manifest.packageManager, "pnpm@11.18.0");
-  assert.deepEqual(manifest.engines, { node: ">=24.21.0 <25 || >=26.10.0 <27", pnpm: "11.18.0" });
-  assert.equal(manifest.devDependencies["@agent-teams/engineering-foundation"], "1.7.2");
-  assert.equal(manifest.devDependencies["@agent-teams/docs-protocol"], "0.6.2");
-  assert.equal(manifest.devDependencies["@agent-teams/docs-protocol-agent-teams"], "0.3.2");
+  const { cohort } = await json("architecture/foundation/docs-consumer-integration.json");
+  assert.ok([2, 3].includes(cohort.schemaVersion));
+  const pnpm = cohort.schemaVersion === 3 ? cohort.runtime.pnpm : "11.18.0";
+  assert.equal(manifest.packageManager, `pnpm@${pnpm}`);
+  assert.deepEqual(manifest.engines, { node: ">=24.21.0 <25 || >=26.10.0 <27", pnpm });
+  for (const [name, key] of [["engineering-foundation", "engineeringFoundation"],
+    ["docs-protocol", "docsProtocol"], ["docs-protocol-agent-teams", "docsProtocolAgentTeams"]]) {
+    assert.equal(manifest.devDependencies[`@agent-teams/${name}`], cohort.packages[key].version);
+  }
   for (const section of ["dependencies", "optionalDependencies", "peerDependencies"]) {
     assert.equal(Object.hasOwn(manifest[section] ?? {}, "@agent-teams/docs-protocol-agent-teams"), false);
   }
@@ -50,11 +60,12 @@ test("projected direct tooling pins and disabled release-age waiting preserve th
   assert.equal(workspace.minimumReleaseAge, 0);
   assert.equal(Object.hasOwn(workspace, "minimumReleaseAgeStrict"), false);
   assert.deepEqual(workspace.minimumReleaseAgeExclude, [
-    "@agent-teams/repository-mutation@0.2.2",
-    "@agent-teams/document-authoring@0.3.2",
-    "@agent-teams/docs-protocol@0.6.2",
-    "@agent-teams/docs-protocol-agent-teams@0.3.2",
-    "@agent-teams/engineering-foundation@1.7.2",
+    "stack-toolchain@0.4.0",
+    `@agent-teams/repository-mutation@${cohort.packages.repositoryMutation.version}`,
+    `@agent-teams/document-authoring@${cohort.packages.documentAuthoring.version}`,
+    `@agent-teams/docs-protocol@${cohort.packages.docsProtocol.version}`,
+    `@agent-teams/docs-protocol-agent-teams@${cohort.packages.docsProtocolAgentTeams.version}`,
+    `@agent-teams/engineering-foundation@${cohort.packages.engineeringFoundation.version}`,
     "@get-modular/core@0.6.0",
     "@get-modular/assembly@0.6.0",
     "@get-modular/resources@0.2.0",
@@ -139,8 +150,20 @@ test("stable31 managed bytes stay exact and the current Foundation source policy
     "architecture/foundation/docs-protocol-qualification.json": "1f7e50ec5b0e6ecc991668b83790b2367062240043c4b885c58377855968969b",
     "architecture/foundation/document-authoring.yaml": "d6f5ba4b178e742e122f6711c9d989d52a77768eb68527b0ecdf3c9a9699c6d2",
   };
-  for (const [path, digest] of Object.entries(expected)) {
-    assert.equal(createHash("sha256").update(await read(path)).digest("hex"), digest, path);
+  const integration = await json("architecture/foundation/docs-consumer-integration.json");
+  assert.ok([2, 3].includes(integration.cohort.schemaVersion));
+  if (integration.cohort.schemaVersion === 2) {
+    for (const [path, digest] of Object.entries(expected)) {
+      assert.equal(createHash("sha256").update(await read(path)).digest("hex"), digest, path);
+    }
+  } else {
+    const state = await json(integration.managedStatePath);
+    assert.equal(state.schemaVersion, 3);
+    assert.equal(state.cohortId, integration.cohort.cohortId);
+    assert.deepEqual(state.packages, integration.cohort.packages);
+    assert.deepEqual(state.runtime, integration.cohort.runtime);
+    assert.equal(sha256(await read("architecture/foundation/docs-protocol-qualification.json")),
+      expected["architecture/foundation/docs-protocol-qualification.json"]);
   }
   // Stable28's source-policy receipt remains historical at the exact upgrade base.
   // Current consumer-owned test roots are checked freshly by installed Foundation;
@@ -317,7 +340,7 @@ test("stable31 managed bytes stay exact and the current Foundation source policy
   assertPortableCommand(manifest.scripts["docs:qualification:portable"]);
   assert.equal(manifest.scripts["docs:qualification"], "pnpm docs:qualification:typecheck && pnpm docs:qualification:serial && pnpm docs:qualification:portable");
   assert.equal(manifest.scripts["docs:qualification:typecheck"], "tsc --project tsconfig.docs-qualification.json --noEmit --pretty false");
-  assert.equal(manifest.scripts["docs:qualification:serial"], "node --test --test-concurrency=1 scripts/docs/docs-protocol-adoption.test.mjs scripts/docs/consumer-migration.test.mjs scripts/docs/managed-target-contract.test.mjs scripts/docs/managed-installed-target.test.mjs scripts/docs/portable-authoring-policy.test.mts");
+  assert.equal(manifest.scripts["docs:qualification:serial"], "node --test --test-concurrency=1 scripts/docs/docs-protocol-adoption.test.mjs scripts/docs/consumer-migration.test.mjs scripts/docs/managed-target-contract.test.mjs scripts/docs/legacy-managed-target-source.test.ts scripts/docs/managed-installed-target.test.mjs scripts/docs/portable-authoring-policy.test.mts");
   assert.equal(manifest.scripts["docs:qualification:legacy"], "node scripts/docs/run-legacy-managed-target-test.mts");
   for (const file of portableFiles) {
     const entry = await read(file);
