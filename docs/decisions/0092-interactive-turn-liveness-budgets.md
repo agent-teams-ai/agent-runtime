@@ -64,9 +64,12 @@ or too long to catch a wedge.
 For an interactive turn, the runtime tracks these liveness signals from the
 provider integration:
 
-- **progress**: any canonical runtime output or event attributed to the
-  session, including tool start and tool result;
-- **active tool**: a tool call that has started and has no result yet;
+- **progress**: fresh canonical output or a meaningful provider event proven
+  to belong to the exact active operation and generation, including tool start
+  and tool result. Replayed, stale, heartbeat-only or unattributed session events
+  do not reset the turn's budgets; preserve ADR-0091's unknown attribution;
+- **active tool**: a tool call attributed to that operation and generation that
+  has started and has no result yet;
 - **terminal observed**: the provider's terminal result for the operation.
 
 Trusted Host composition binds a liveness profile per provider profile. Callers
@@ -78,6 +81,11 @@ cannot override it. The profile has four budgets:
 | Silence | time since the last progress signal | while no tool is active |
 | Tool | time since the active tool started, without its result | while a tool is active |
 | Ceiling | total turn time | always; optional, off unless the profile sets it |
+
+Concurrent tools retain separate identities and start times. Starting a new
+tool or completing another must not reset an unfinished tool's budget. A
+provider profile without reliable tool attribution declares that limitation
+and qualifies its silence budget instead of inventing attribution.
 
 A provider adapter may add one provider-specific semantic budget when the
 provider exposes a reliable progress notion beyond output. It uses the same
@@ -106,8 +114,9 @@ When a budget is exhausted:
    last progress cursor and any active tool.
 2. It issues a targeted interrupt for the exact active operation and
    generation under ADR-0091.
-3. If the interrupt does not settle within the profile's interrupt bound,
-   the runtime requests cutoff (ADR-0003) through the native keeper.
+3. If the interrupt does not settle within the trusted profile's interrupt
+   settlement bound, distinct from its liveness budgets, the runtime requests
+   cutoff (ADR-0003) through the native keeper.
 4. The technical turn ends only with the usual terminal, drain and closure
    facts. Missing closure keeps cleanup debt and `reconcile_required`.
 
@@ -154,3 +163,6 @@ beyond what canonical events already expose.
    recorded.
 6. A caller tries to submit a longer budget: refused; the profile value
    applies.
+7. Replayed, heartbeat-only or unattributed events arrive while a turn is
+   stalled: its budget is not reset. With concurrent tools, progress from one
+   does not extend the other tool's budget.
