@@ -10,6 +10,20 @@ const object = (value: unknown): Record<string, unknown> => {
 };
 
 interface Plan { executable: string; argv: string[]; cwd: string }
+// PF_FORKNOEXEC: set by fork, cleared by a successful exec (include/linux/sched.h).
+const forkedWithoutExec = 0x40;
+// Between fork and exec a child still exposes its parent's cmdline, exe and cwd.
+// Such an image is not an execution of that argv. Returns null for it, otherwise
+// the start time, which distinguishes a reused PID from the process first read.
+async function executedSince(pid: string): Promise<string | null> {
+  const stat = await readFile(`/proc/${pid}/stat`, 'utf8');
+  // comm may contain spaces and parentheses; state (field 3) follows the last one.
+  const fields = stat.slice(stat.lastIndexOf(')') + 2).trim().split(' ');
+  const flags = Number(fields[6]), started = fields[19];
+  assert.ok(Number.isSafeInteger(flags) && started !== undefined && /^\d+$/u.test(started), 'malformed procfs stat');
+  return flags & forkedWithoutExec ? null : started;
+}
+
 // Fixed three-stream CI capture. Linux procfs corroborates live children when
 // observed; spawnSync return metadata retains short children on either platform.
 // Capture identity is not OS executable attestation or artifact authentication.
@@ -22,6 +36,10 @@ export function observeEmbeddedProcesses(plans: readonly Plan[], capture: string
     while (process.platform === 'linux' && !state.stopped) {
       for (const pid of (await readdir('/proc')).filter(name => /^\d+$/u.test(name))) {
         try {
+          // Read before cmdline: an exec after this point can only hide a fork image,
+          // never let one be read as an executed process.
+          const started = await executedSince(pid);
+          if (started === null) { continue; }
           const argv = (await readFile(`/proc/${pid}/cmdline`, 'utf8')).split('\0').filter(Boolean);
           const index = plans.findIndex(plan => JSON.stringify(argv.slice(1)) === JSON.stringify(plan.argv));
           if (index < 0) { continue; }
@@ -34,7 +52,7 @@ export function observeEmbeddedProcesses(plans: readonly Plan[], capture: string
             const status = await readFile(`/proc/${parent}/status`, 'utf8');
             parent = Number(/^PPid:\s+(\d+)$/mu.exec(status)?.[1]); ancestors.push(parent);
           }
-          if (parent !== commandPid) { continue; }
+          if (parent !== commandPid || await executedSince(pid) !== started) { continue; }
           const identity = JSON.stringify({ index, pid: Number(pid), executable, argv: argv.slice(1), cwd, commandPid, ancestors });
           assert.ok(!identities.has(index) || identities.get(index) === identity, 'duplicate original ER process');
           identities.set(index, identity);

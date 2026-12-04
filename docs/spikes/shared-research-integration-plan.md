@@ -129,8 +129,10 @@ with exact upstream source references. This maps only technical Runtime
 applicability to ordinary v3 S1-S5 and separate capacity C0-C3. The current
 donor implementation is historical evidence, not the rewrite baseline;
 retain the existing native-team custody split and owner admission gates.
-No upstream test execution, active-worker benchmark or new qualification
-is claimed.
+The initial linked audit is source-only; the later pinned refinements below
+retain the separately executed competitor experiments and their limits.
+This documentation change runs no new upstream experiment and qualifies
+no Runtime capability or active-worker fleet.
 
 | Finding and priority | Existing owner / delivery | Proposed rejecting evidence |
 | --- | --- | --- |

@@ -116,6 +116,11 @@
       "id": "ADR-0091",
       "path": "docs/decisions/0091-interactive-agent-session-synthetic-vertical-slice.md",
       "immutableDigest": "sha256:73d645ffcb2f8da5fe99a4e2810a46c767a1e8d36e59e8016267204725e25efd"
+    },
+    {
+      "id": "ADR-0104",
+      "path": "docs/decisions/0104-portable-continuation-context-application-design.md",
+      "immutableDigest": "sha256:2e2ee7af62a4d34e0dfe88c90fca154050b734aa25dc9db7630c30d26800deac"
     }
   ]
 }
