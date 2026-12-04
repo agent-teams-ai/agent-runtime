@@ -160,6 +160,24 @@ dedicated ADRs must define:
    remote outcome stays unknown and follows existing reconciliation; neither a
    local timeout nor a cancelled HTTP call proves stop
    ([M-9 source audit](https://github.com/agent-teams-ai/engineering-research/blob/3ce85845dc95505870d3150f328dcf170c06116e/docs/competitors/microsoft-agent-framework-capability-audit-2026-12-04.md#maf-m-9)).
+   Peer admission, A2A task semantics, recipient authorization, and payload
+   classification remain with the consumer-owned anti-corruption layer (for
+   Agent Teams, Orchestrator), not Agent Runtime. That layer supplies an
+   admitted connection descriptor containing the configured origin or an
+   explicit origin allowlist and its trust policy; a peer card cannot mint or
+   widen that descriptor. If the admission policy requires a signed card, the
+   consumer-owned layer verifies it against a key pinned independently at
+   admission before trusting its claims; the card cannot establish its own
+   trust anchor. Runtime enforces the admitted egress envelope: card URLs,
+   discovery results, transport-interface URLs and redirects cannot send
+   credentials or request bodies outside the admitted set. Every redirect is
+   revalidated before forwarding credentials or content; a new origin is
+   refused or requires re-admission. The caller selects and classifies the
+   exact delegation payload. Runtime sends only that bounded payload and does
+   not append conversation history or attachments unless the caller explicitly
+   includes them under its authority; Runtime does not decide business
+   disclosure or recipient authorization
+   ([CR-2 source audit](https://github.com/agent-teams-ai/engineering-research/blob/392a45bcf090b198688a569bfd18f8a69c0e0dff/docs/competitors/crewai-capability-audit-2026-12-04.md#crewai-cr-2)).
 10. Orchestrator inbox separation for direct messages, subscribed events, task
     notifications, and deferred delivery while an agent is busy.
 
