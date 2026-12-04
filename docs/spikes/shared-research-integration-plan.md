@@ -366,3 +366,9 @@ PostgreSQL 16.16 and a hash-verified v0.1.147 binary. Network
 partitions, independent tenants and native provider continuation
 remain separate qualifications. No production change, dependency,
 new architecture decision or release gate is introduced.
+
+## Paradev implementation reference (2026-12-02; advisory)
+
+[Central source-pinned research dossier](https://github.com/agent-teams-ai/engineering-research/blob/bac02d07ee3bce3a0b4b2efd318ce0510c9597e7/docs/competitors/competitor-watchlist.md#paradev-targeted-source-audit-2026-12-02) (PD-01–05/07/09/10/12–15/18). Temporal session workflow, host/PTY supervision, journal/replay, remote placement and sandbox wake/recovery, provider adapters and context continuity. Preserve ordinary S1–S5 versus C0–C3, runtime execution authority and containment; compare existing conformance evidence before any transfer. Upstream workflow retries and worktrees do not prove exactly-once effects, physical isolation or fleet capacity.
+
+Reference only: inspected source and documented claims, no executed competitor benchmark or adoption. First reconcile current owner evidence; preserve accepted decisions, existing gates, and smallest real consumer scope. Review counterexamples and independent evidence before changing any contract. No new implementation is authorized by this link.
