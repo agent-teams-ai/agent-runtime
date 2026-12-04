@@ -67,6 +67,13 @@ option is most restrictive, fabricate an option ID or claim that an uncertain
 provider operation stopped. ADR-0091's durable reply and no-blind-replay rules
 still apply.
 
+If the provider offers no known non-granting outcome either, the adapter sends
+no option for that request. It reports the control as unsupported/refused
+through the existing boundary and leaves the provider request unanswered. Any
+further handling, such as expiry, interruption or cancellation of the turn,
+goes through the existing controls and the request's own expiry, as for any
+other pending reply. An unanswered request never counts as an approval.
+
 ### Persistent grants
 
 An option that persists authority beyond the current request is selected only
@@ -104,8 +111,10 @@ permission guarantee; the selected Host/tool boundary may enforce independently.
 
 1. A provider lists "allow always" before "allow once", and the decision is a
    single approval: the adapter selects "allow once".
-2. A provider offers only unknown kinds: no option is guessed; the control is
-   refused/unsupported, without claiming that earlier effects stopped.
+2. A provider offers only unknown kinds and no known non-granting rejection:
+   no option is guessed or sent; the control is refused/unsupported, the
+   request stays unanswered under its own expiry, and nothing claims that
+   earlier effects stopped.
 3. A persistent grant is explicitly authorized: only the exact supported scope
    is selected, with duration and qualified revocation limitations recorded.
 4. No matching grant option exists but a known non-granting rejection does:
