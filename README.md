@@ -12,6 +12,29 @@ and neutral [UI Foundation](https://github.com/agent-teams-ai/ui-foundation)
 own presentation and do not become Runtime dependencies. These navigation links
 introduce no new authority contract or production integration.
 
+## Contributing during the v3 rewrite
+
+Follow the [v3 program plan](docs/architecture/agent-runtime-architecture-program-plan.md#1-goal-scope-and-completion)
+for changes to active ordinary execution. V3 is delivered by coherent slices in
+the target architecture. Existing code and meaningful tests provide behavioral
+reference; they are not a baseline to copy wholesale into the new implementation.
+Reuse the libraries and shared implementations explicitly retained by the plan.
+
+- Continue scoped bug fixes and reliability, CI and tooling maintenance for
+  active code. These support current development and the v3 delivery.
+- Put substantial new execution, storage and Host behavior in its owning v3
+  slice. Check the existing owner and mechanism before adding a new one; avoid
+  building a second implementation in the old architecture for later rewriting.
+- Preserve useful behavioral tests, durable state and recovery obligations.
+  Keep contained-turn frozen under its existing contracts; maintenance of
+  active/shared code does not unfreeze it.
+
+For durable operation ownership and PostgreSQL work, use the
+[S2 operations and storage sequence](docs/architecture/agent-runtime-architecture-program-s2-operations-storage.md#split-cards-integration-and-minimal-checks):
+operation contracts and engine first, durable adapters next, then the coordinated
+Host/execution integration. Keep the distinction between scoped test evidence
+and qualification of the actual production path.
+
 ## Architecture
 
 Start with `docs/README.md` for the canonical reading order and ADR status.
