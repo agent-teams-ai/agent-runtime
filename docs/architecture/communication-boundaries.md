@@ -160,6 +160,15 @@ dedicated ADRs must define:
    remote outcome stays unknown and follows existing reconciliation; neither a
    local timeout nor a cancelled HTTP call proves stop
    ([M-9 source audit](https://github.com/agent-teams-ai/engineering-research/blob/3ce85845dc95505870d3150f328dcf170c06116e/docs/competitors/microsoft-agent-framework-capability-audit-2026-12-04.md#maf-m-9)).
+   The destination of a delegated call belongs to the admitted connection: its
+   configured origin or an allowlist recorded at admission. A peer's own
+   metadata (agent card URLs, discovery documents, redirects) cannot send our
+   credential or content to another origin; a different origin is refused or
+   held for re-admission. A declared card signature is verified against the
+   admitted key before any card field is used. Each turn sends only the
+   explicit, classified payload of that delegation; attachments are not
+   included by default
+   ([CR-2 source audit](https://github.com/agent-teams-ai/engineering-research/blob/4a897c4311333a82a86e845601662b4f5843f932/docs/competitors/crewai-capability-audit-2026-12-04.md#crewai-cr-2)).
 10. Orchestrator inbox separation for direct messages, subscribed events, task
     notifications, and deferred delivery while an agent is busy.
 
