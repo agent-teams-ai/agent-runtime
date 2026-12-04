@@ -252,6 +252,14 @@ implementation, Host adoption and qualification remain pending:
 - [ADR-0091: Interactive Agent Session synthetic vertical slice](decisions/0091-interactive-agent-session-synthetic-vertical-slice.md)
 - [Interactive session C first slice qualification](spikes/interactive-session-c-first-slice-qualification.md)
 
+Accepted portable-continuation design, with the current API explicitly unsupported
+for separate no-turn context application:
+
+- [ADR-0104: Portable Continuation Context Application Design](decisions/0104-portable-continuation-context-application-design.md)
+  fixes future application identity, exact target/context evidence, current
+  authority and unknown-outcome readback semantics. It does not admit an API,
+  implementation, provider capability or broader Runtime v3 adoption.
+
 Proposed cross-profile security qualification for the ordinary and interactive
 profiles; it creates no registry tuple:
 
