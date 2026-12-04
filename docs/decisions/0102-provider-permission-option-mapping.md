@@ -100,6 +100,16 @@ evidence and must not claim more. Suppressing provider
 prompts does not by itself prove either absent enforcement or a stronger
 permission guarantee; the selected Host/tool boundary may enforce independently.
 
+### Input changed after the decision (2026-12-04)
+
+A recorded decision covers the exact input the requester saw. If a provider
+hook or permission callback returns updated input, or adapter normalization
+changes it, the changed request is not answered with the earlier decision. It
+becomes a new request bound to its own identity under ADR-0091, or is refused
+as unsupported. The pinned Microsoft Agent Framework Python function loop
+issues a replacement approval in this case
+([M-1 source audit](https://github.com/agent-teams-ai/engineering-research/blob/c6abd691f5eacd1b04ef5b95cea662c48cfda2e7/docs/competitors/microsoft-agent-framework-capability-audit-2026-12-04.md#maf-m-1)).
+
 ## Consequences
 
 - A one-time approval cannot silently select a broader provider grant.
@@ -125,3 +135,6 @@ permission guarantee; the selected Host/tool boundary may enforce independently.
    actual enforcing boundary; a required unqualified guarantee is refused.
 6. Applying a reply loses acknowledgement: preserve ADR-0091 uncertainty and
    do not select another option or replay the grant blindly.
+7. A provider callback returns changed input after a recorded approval: the
+   earlier decision is not applied to it; a new request is surfaced or the
+   control is refused.
