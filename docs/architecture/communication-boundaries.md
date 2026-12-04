@@ -177,7 +177,7 @@ dedicated ADRs must define:
    not append conversation history or attachments unless the caller explicitly
    includes them under its authority; Runtime does not decide business
    disclosure or recipient authorization
-   ([CR-2 source audit](https://github.com/agent-teams-ai/engineering-research/blob/2bf05031aa4b178443645e6e02098e5ddd8e0a7e/docs/competitors/crewai-capability-audit-2026-12-04.md#crewai-cr-2)).
+   ([CR-2 source audit](https://github.com/agent-teams-ai/engineering-research/blob/b335053c8a63ccff9693ae35d9ce814d4a775f3c/docs/competitors/crewai-capability-audit-2026-12-04.md#crewai-cr-2)).
 10. Orchestrator inbox separation for direct messages, subscribed events, task
     notifications, and deferred delivery while an agent is busy.
 
