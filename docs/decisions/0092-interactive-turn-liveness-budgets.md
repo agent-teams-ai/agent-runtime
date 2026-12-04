@@ -165,6 +165,12 @@ alone does not prove that every concurrent tool stopped progressing. Unknown
 attribution retains the profile's declared limits; no new waiting-state service
 or guessed attribution is required.
 
+Terms used here and in scenarios 10–13: the *native ceiling* is the optional
+total-turn-time Ceiling budget above, enforced by the native keeper; an
+*unrelated tool deadline* is the Tool budget of a different concurrent tool;
+*stale callbacks* and *uncertainty* (uncertain effects or control state) have
+their ADR-0091 meanings.
+
 Request expiry bounds reply eligibility. An accepted native ceiling remains
 in force under its original clock and may expire during the wait; unrelated
 active-tool budgets also continue. A reply alone is not meaningful progress
