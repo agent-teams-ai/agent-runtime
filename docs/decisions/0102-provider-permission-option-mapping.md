@@ -3,7 +3,7 @@ id: ADR-0102
 type: adr
 status: proposed
 owner: architecture
-summary: Proposes that any bridge answering a provider permission request maps options by declared kind, never by position, and refuses or holds persistent grants.
+summary: Proposes that permission replies preserve explicit scope through known provider option kinds, with qualified persistent-grant and enforcement limits.
 related:
   - ADR-0006
   - ADR-0091
@@ -26,63 +26,91 @@ them before applying them. It does not say how a decision is translated into
 the provider's own answer. Providers that speak ACP or a similar protocol offer
 a list of options, such as allow once, allow always, reject once and reject
 always, in an order of their choosing. Some options persist: "allow always"
-can make the provider write a standing grant into its own configuration, which
-then outlives the session and is invisible to the runtime and the Orchestrator.
+may make the provider write a standing grant into its own configuration. Its
+scope, persistence and revocation semantics depend on that provider; a one-time
+approval must not silently become broader authority.
 
 Scenario: a provider lists "allow always" first. An adapter that answers with
-the first option turns one approval into a permanent grant inside the
+the first option can turn a one-time decision into a standing grant inside the
 provider's configuration. With a different provider order, the same adapter
 silently rejects every action.
 
-A comparable product, OpenHands, answers every ACP permission request with the
-first option offered and starts most third-party agents in modes that turn
-prompts off
-([source audit](https://github.com/agent-teams-ai/engineering-research/blob/49aefff/docs/competitors/openhands-capability-audit-2026-12-03.md#defects-and-risks)).
+A pinned source read of OpenHands confirms positional selection in its ACP
+bridge; the resulting grant depends on the provider's option semantics. This is
+source evidence, not an executed persistent-grant defect
+([H-8 source audit](https://github.com/agent-teams-ai/engineering-research/blob/c9db68c774ed54763c0aea1d5933996ee4ffee65/docs/competitors/openhands-capability-audit-2026-12-03.md#openhands-h-8)).
+
+## Options
+
+1. **Extend the existing adapter qualification (preferred).** Keep permission
+   replies in ADR-0091's request-bound durable control path. Qualify the selected
+   provider's known option kinds, scope and unsupported outcomes there. A
+   provider that only needs one-time replies needs no additional public
+   capability, grant store or lifecycle owner.
+2. **Accept a narrowly scoped contract change when required.** If a selected
+   provider needs persistent authority that existing contracts cannot express,
+   specify that authority, its limits and the owning qualification before
+   activation. Do not introduce a general grant subsystem merely because a
+   different product exposes an "allow always" option.
 
 ## Decision
 
 ### Map by kind
 
-An adapter that answers a provider permission request selects the option whose
-declared kind matches the recorded decision. It never selects by position, and
-never by display text alone. When the provider declares no kinds, or none
-matches the decision, the adapter refuses the request with the most restrictive
-available option, or fails the request when no restrictive option exists. An
-option of unknown kind is treated as not matching.
+An adapter that answers a provider permission request maps the recorded,
+request-bound decision to an option whose known kind and scope match it. It never
+infers authority from position or display text. Unknown kinds do not match.
+If the requested decision cannot be represented, use a known non-granting
+rejection/cancellation supported by the provider protocol, or report the control
+as unsupported/refused through the existing boundary. Do not guess which unknown
+option is most restrictive, fabricate an option ID or claim that an uncertain
+provider operation stopped. ADR-0091's durable reply and no-blind-replay rules
+still apply.
 
 ### Persistent grants
 
-An option whose kind persists a grant beyond the current request is never
-selected by the runtime on its own. It is selected only when the recorded
-decision explicitly authorizes a persistent grant for that exact scope, and the
-runtime records the grant as a fact the Orchestrator can see and revoke. A
-profile whose provider persists grants without a declared kind is not
-qualified for interactive approval.
+An option that persists authority beyond the current request is selected only
+when the recorded decision explicitly authorizes that exact scope. Reuse
+existing authority, observation and capability owners to declare duration,
+inspection and revocation limitations. A visible fact is not proof that the
+provider grant can be revoked; qualify any required revocation guarantee before
+offering it. If the provider's persistence semantics are unknown, that option
+cannot satisfy a scoped approval requirement. An independently qualified Host
+or tool boundary may enforce the required guarantee without a new grant store.
+This proposal does not require a separate persistent-grant subsystem for a
+provider that only supports one-time replies.
 
 ### Prompt-suppressing modes
 
 A provider mode that suppresses permission prompts is a profile property,
 declared and qualified like any other; it is never selected implicitly to
-avoid answering requests. The effective enforcement strength published under
+avoid answering requests. If the proposed
 [ADR-0094](0094-published-person-actionable-failure-classification.md)
-reflects it.
+is adopted, its published enforcement strength must reflect the actually
+qualified boundary and limitations. Suppressing provider
+prompts does not by itself prove either absent enforcement or a stronger
+permission guarantee; the selected Host/tool boundary may enforce independently.
 
 ## Consequences
 
-- One approval cannot become a hidden standing grant.
+- A one-time approval cannot silently select a broader provider grant.
 - Adapters must declare their provider's option kinds and which of them
   persist.
-- Persistent grants, when authorized, become visible facts.
+- Authorized persistent grants retain visible scope and explicit limits;
+  observation does not imply revocation or production qualification.
 - Contained-turn is unchanged.
 
 ### Acceptance scenarios
 
 1. A provider lists "allow always" before "allow once", and the decision is a
    single approval: the adapter selects "allow once".
-2. A provider lists options without kinds: the adapter refuses with the most
-   restrictive option, or fails the request.
-3. A decision authorizes a persistent grant for an exact scope: the matching
-   option is selected and the grant is recorded as a fact.
-4. An option of unknown kind is never selected.
-5. A profile that would run with prompts suppressed declares it, and its
-   published enforcement strength reflects it.
+2. A provider offers only unknown kinds: no option is guessed; the control is
+   refused/unsupported, without claiming that earlier effects stopped.
+3. A persistent grant is explicitly authorized: only the exact supported scope
+   is selected, with duration and qualified revocation limitations recorded.
+4. No matching grant option exists but a known non-granting rejection does:
+   the adapter may use that protocol outcome, without broadening authority.
+5. A profile suppresses provider prompts: published evidence describes the
+   actual enforcing boundary; a required unqualified guarantee is refused.
+6. Applying a reply loses acknowledgement: preserve ADR-0091 uncertainty and
+   do not select another option or replay the grant blindly.

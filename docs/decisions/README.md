@@ -50,6 +50,11 @@ code_anchors:
 Architecture decisions use stable `ADR-NNNN` identities. Accepted decisions are
 immutable evidence; a later change uses an explicit superseding decision.
 
+Research links in individual decisions pin historical evidence. Use the
+[current shared research index](https://github.com/agent-teams-ai/engineering-research/blob/main/docs/competitors/README.md)
+to discover corrections; current owner decisions and qualification records
+control what is accepted or implemented. A proposal merge changes neither.
+
 ## Proposed
 
 - [ADR-0092: Interactive turn liveness budgets](0092-interactive-turn-liveness-budgets.md)
@@ -80,8 +85,8 @@ immutable evidence; a later change uses an explicit superseding decision.
   proposes that permission answers map provider options by declared kind,
   never by position, and never persist a grant without explicit authority.
 - [ADR-0103: Hosted sandbox claim authentication and mounted identity](0103-hosted-sandbox-claim-authentication-and-mounted-identity.md)
-  proposes tenant-bound authentication before a pre-warmed sandbox is claimed
-  and an inventory of platform identity mounted into hosted execution.
+  proposes scoped claim authority, reconciliation before uncertain pool reuse,
+  and qualified platform identity in hosted execution.
 - [ADR-0016: Contained-turn Consumer Module Standard pending adoption](0016-contained-turn-consumer-module-standard-adoption.md)
   classifies the existing seven-port Pure DI boundary as explicitly not adopted
   until a separate contained-turn Assembly migration is accepted.

@@ -3,7 +3,7 @@ id: ADR-0103
 type: adr
 status: proposed
 owner: architecture
-summary: Proposes that pre-warmed hosted sandboxes are claimable only after tenant-bound authentication, and that hosted profiles inventory platform identity mounted into execution.
+summary: Proposes scope-bound hosted sandbox claims, honest reconciliation of uncertain ownership and profile-qualified platform identity.
 related:
   - ADR-0001
   - ADR-0021
@@ -27,59 +27,85 @@ tenant network isolation and blocked cloud metadata under a deny-egress policy.
 It did not test who can reach a pre-warmed sandbox before it is claimed, or what
 identity the platform itself mounts into an execution pod.
 
-Two failure shapes follow. First, a pre-warmed sandbox waits for its first
-initialization call; if that call is unauthenticated, or authenticated with a
-key shared across tenants, whoever reaches it first decides whose credentials
-and workspace it receives. Second, a hosted pod can receive identity nobody
-granted to the Run: an automatically mounted service-account token, a workload
-identity binding, or node credentials reachable from the pod.
+Two qualification questions remain. Does the selected pool bind claim and
+initialization to an authenticated, authorized owner and one sandbox generation
+and tenant, including retries and unknown responses? Does the execution profile
+expose only the platform identity authorized for that Run? Shared control-plane
+credentials are not sufficient proof of missing tenant authorization, and
+platform-provided identity can be valid when explicitly bound and qualified.
 
-A comparable product, OpenHands, keeps pre-warmed servers dormant until a
-separate initialization call delivers credentials, but its Kubernetes template
-ships without a key and with an open initialization endpoint, and its Helm chart
-mounts the service-account token and can grant the agent pod namespace
-administration
-([source audit](https://github.com/agent-teams-ai/engineering-research/blob/49aefff/docs/competitors/openhands-capability-audit-2026-12-03.md#defects-and-risks)).
+The OpenHands source audit identifies pool initialization and platform-mounted
+identity as profile-sensitive boundaries. Templates alone do not establish
+effective deployment exposure, authenticated claim semantics or containment
+([H-9 source audit](https://github.com/agent-teams-ai/engineering-research/blob/c9db68c774ed54763c0aea1d5933996ee4ffee65/docs/competitors/openhands-capability-audit-2026-12-03.md#openhands-h-9)).
+
+## Options
+
+1. **Extend the existing hosting qualification (preferred).** Add the claim,
+   retry/reconciliation, reuse and effective identity cases to the selected
+   profile's existing hosting, custody and security owners. Reuse their cleanup
+   evidence; no separate pool manager or per-sandbox secret system is required.
+2. **Accept a narrowly scoped hosting contract change when required.** If a
+   selected profile introduces public or durable claim semantics that those
+   owners cannot express, define the smallest additional contract and its
+   ownership before activation. A research observation alone does not require
+   that change for every profile.
 
 ## Decision
 
 ### Claim authentication
 
-A pre-warmed hosted sandbox accepts its claim and initialization only from the
-runtime host, authenticated with a credential unique to that sandbox and bound
-to one tenant at claim time. An unclaimed sandbox exposes no execution or
-initialization surface to any other network peer. A claim for one tenant can
-never be completed by, or transferred to, another; a failed or uncertain claim
-retires the sandbox rather than returning it to the pool.
+The existing hosting/custody owner authenticates and authorizes claim and
+initialization for the exact sandbox, generation and tenant. The selected
+profile can use a scoped credential or an equivalently qualified platform
+identity/transport; this proposal does not require a new per-sandbox secret
+system. Reachability alone grants no claim or execution authority.
+
+An unclaimed sandbox admits no tenant execution before the claim is established.
+A stale or different-tenant request cannot replace an existing owner. A rejected
+foreign request leaves a valid claim intact rather than destroying another
+Run's sandbox. An uncertain claim remains unavailable for reassignment while the
+same owner reconciles its recorded identity, or retires it under the existing
+cleanup contract. Reuse requires affirmative evidence that old authority,
+credentials and workload state are absent; an error or timeout is not that proof.
+Retirement intent is separate from completed cleanup, and unresolved cleanup
+remains visible debt. There is no new global pool or lifecycle manager.
 
 ### Mounted identity inventory
 
-Each hosted profile records every identity the platform makes available inside
-an execution pod: service-account tokens, workload identity bindings, node or
-instance credentials, cloud metadata endpoints and mounted secrets. Each entry
-is either removed for the profile or declared with its reach, and qualification
-checks the inventory from inside the pod. Identity a Run needs reaches it only
-through the credential custody of
-[ADR-0001](0001-runtime-profile-and-activation-boundaries.md) and
-[ADR-0101](0101-agent-usable-credentials-without-agent-readable-values.md),
-never through platform defaults.
+Each selected hosted profile records platform identity available to execution:
+service-account tokens, workload identity, node/instance access, metadata and
+mounted secrets. Remove unnecessary exposure; required identity needs explicit
+scope and current authorization through the existing custody and security
+owners in [ADR-0001](0001-runtime-profile-and-activation-boundaries.md).
+Qualification checks effective in-pod behavior and the enforcing platform
+configuration. A single absence check does not prove every indirect identity
+path is unreachable.
+
+Platform identity can be an authorized implementation of that binding; an
+ambient default cannot silently add authority. Declare agent readability and
+other limitations. [ADR-0101](0101-agent-usable-credentials-without-agent-readable-values.md)
+is an optional mediation proposal, not a universal credential proxy or an
+accepted prerequisite for every hosted profile.
 
 ## Consequences
 
-- A warm pool cannot hand one tenant's credentials or workspace to another.
-- Hosted profiles gain a reviewed identity inventory checked from inside the
-  pod.
+- A qualified pool preserves tenant/generation ownership during claim,
+  reconciliation and reuse; documentation alone does not prove isolation.
+- Hosted profiles retain a bounded identity inventory and evidence at the
+  effective execution boundary.
 - Local and contained-turn profiles are unchanged.
 
 ### Acceptance scenarios
 
-1. A network peer other than the runtime host calls an unclaimed sandbox's
-   initialization endpoint: refused.
-2. A claim for tenant A is attempted with tenant B's credential: refused; the
-   sandbox is retired, not returned to the pool.
-3. A claim's outcome is uncertain: the sandbox is retired.
-4. From inside an execution pod, the service-account token path, workload
-   identity and node metadata are absent, or listed in the profile's inventory
-   with their reach.
-5. A Run needing a cloud credential receives it only through credential
-   custody, never through a platform default.
+1. A caller lacks claim authority for the exact sandbox/generation/tenant:
+   initialization is refused, even if its network route is reachable.
+2. A foreign or stale claim targets an already claimed sandbox: refused without
+   transferring ownership or retiring the valid owner's workload.
+3. Claim acceptance loses its response: no second tenant receives the sandbox;
+   reconciliation uses the same identity, or retirement retains cleanup debt.
+4. Reuse is requested after retirement intent but cleanup is unproven: refused.
+5. Effective pod identity matches the declared granted scope; an undeclared
+   platform identity or widened permission fails that profile's qualification.
+6. A selected workload identity provides the intended scoped credential: it can
+   qualify through existing owners without mandatory Host proxy substitution.
