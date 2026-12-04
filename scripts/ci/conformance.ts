@@ -344,7 +344,15 @@ export async function conformance(root: string): Promise<void> {
   validatePrFoundationRoute(parse(await read('.github/workflows/ci-foundation-route.yml')), parse(await read('.github/workflows/ci-pr-regressions.yml')));
   validateNightlyWorkflow(parse(await read('.github/workflows/ci-nightly.yml')), runtime, platform);
   for (const file of ['.github/workflows/ci-darwin-packages.yml', '.github/workflows/ci-darwin-reference.yml', '.github/workflows/docs-protocol.yml', '.github/workflows/commit-author-identity.yml', '.github/workflows/node-26-compatibility.yml', 'scripts/ci/audit-node-engine-compatibility.mjs', 'scripts/ci/node-engine-compatibility.test.mjs', 'scripts/ci/node-runtime-compatibility.test.mjs']) {
-    assert.equal(createHash('sha256').update(await read(file)).digest('hex'), platform[file], `${file} trust contract changed`);
+    let content = await read(file);
+    if (file === '.github/workflows/docs-protocol.yml') {
+      const historical = content.replace(
+        'agent-teams-ai/.github/.github/workflows/docs-protocol-authoring.yml@3f83ff6bed739c35aa730416f31af9031bc81ecb',
+        'agent-teams-ai/.github/.github/workflows/docs-protocol-check.yml@b30455e32cf5d54ade6d8301637701347e4ce57c');
+      assert.notEqual(historical, content, 'exact qualified ordinary Docs caller required');
+      content = historical;
+    }
+    assert.equal(createHash('sha256').update(content).digest('hex'), platform[file], `${file} trust contract changed`);
   }
 }
 

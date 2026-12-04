@@ -102,13 +102,17 @@ permission guarantee; the selected Host/tool boundary may enforce independently.
 
 ### Input changed after the decision (2026-12-04)
 
-A recorded decision covers the exact input the requester saw. If a provider
-hook or permission callback returns updated input, or adapter normalization
-changes it, the changed request is not answered with the earlier decision. It
-becomes a new request bound to its own identity under ADR-0091, or is refused
-as unsupported. The pinned Microsoft Agent Framework Python function loop
-issues a replacement approval in this case
-([M-1 source audit](https://github.com/agent-teams-ai/engineering-research/blob/c6abd691f5eacd1b04ef5b95cea662c48cfda2e7/docs/competitors/microsoft-agent-framework-capability-audit-2026-12-04.md#maf-m-1)).
+A recorded decision covers the request's existing canonical input shown to the
+requester and its approved scope. If a provider hook, permission callback or
+adapter normalization changes that canonical payload or scope, the changed
+request is not answered with the earlier decision. It becomes a new request
+bound to its own identity under ADR-0091, or is refused as unsupported.
+A representation-only change preserving that exact canonical payload and scope
+does not itself require another approval; the same request identity, expiry and
+state binding still apply. Do not infer equivalence heuristically or introduce a
+new canonicalization mechanism. The pinned Microsoft Agent Framework Python
+function loop issues a replacement approval for changed approved input
+([M-1 source audit](https://github.com/agent-teams-ai/engineering-research/blob/3ce85845dc95505870d3150f328dcf170c06116e/docs/competitors/microsoft-agent-framework-capability-audit-2026-12-04.md#maf-m-1)).
 
 ### Colliding request identities (2026-12-04)
 
@@ -146,9 +150,9 @@ and the Python workflow engine overwrites the earlier request
    actual enforcing boundary; a required unqualified guarantee is refused.
 6. Applying a reply loses acknowledgement: preserve ADR-0091 uncertainty and
    do not select another option or replay the grant blindly.
-7. A provider callback returns changed input after a recorded approval: the
-   earlier decision is not applied to it; a new request is surfaced or the
-   control is refused.
+7. A provider callback changes the approved canonical input or scope: a new
+   request is surfaced or the control is refused. A representation-only change
+   preserving both remains bound to the same valid request and decision.
 8. A provider reuses a pending request id for a different tool call: neither
    call is answered with an existing decision, and the first request is not
    overwritten.
