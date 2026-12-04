@@ -90,7 +90,7 @@ test("abort while waiting for the locked head never inserts, and abort is one-wa
 });
 
 test("deadline and disposal cut off late query results without owning the borrowed pool", async t => {
-  let now = performance.now();
+  let now = 1_000;
   t.mock.method(performance, "now", () => now);
   t.mock.timers.enable({apis: ["setTimeout"]});
   for (const cutoff of ["deadline", "dispose"] as const) {
@@ -117,7 +117,7 @@ test("cutoff during commit cannot publish a late successful current read", async
 
 for (const cutoff of ["abort", "deadline"] as const) {
   test(`base migration cannot dispatch DDL or commit after ${cutoff}`, async t => {
-    let now = performance.now();
+    let now = 1_000;
     t.mock.method(performance, "now", () => now);
     t.mock.timers.enable({apis: ["setTimeout"]});
     const controller = new AbortController();

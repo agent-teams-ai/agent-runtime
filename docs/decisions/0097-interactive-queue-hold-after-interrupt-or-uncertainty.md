@@ -3,7 +3,7 @@ id: ADR-0097
 type: adr
 status: proposed
 owner: architecture
-summary: Proposes that an interactive session queue holds after an interrupt, restart or unresolved handoff until an explicit resume, with principal-bound queue edits.
+summary: Proposes a scoped interactive queue hold policy and principal-bound edits while retaining required handoff-uncertainty blocks.
 related:
   - ADR-0006
   - ADR-0010
@@ -22,11 +22,13 @@ review; it changes no accepted decision, code or qualification.
 
 ## Context
 
-[ADR-0091](0091-interactive-agent-session-synthetic-vertical-slice.md) gives an
-interactive session a bounded queue with one active operation, a targeted
-interrupt, and close that rejects queued undispatched input. It does not say
-what happens to queued input when the active operation ends by interrupt, or
-when recovery leaves it `handoff_unknown`.
+[ADR-0091](0091-interactive-agent-session-synthetic-vertical-slice.md) specifies
+a scoped contract for a bounded queue with one active operation, a targeted
+interrupt, close that rejects queued undispatched input, and a required block
+on the next handoff while recovery remains uncertain. Accepting that contract
+does not establish implementation, production adoption or qualification. The
+remaining policy question concerns known-undispatched input after an interrupt
+or completed reconciliation, and commands that edit that input.
 
 Scenario: a person sees a turn going wrong and interrupts it while three inputs
 are queued; one of them came from a teammate through the Orchestrator. If the
@@ -45,25 +47,30 @@ cancelled or promoted to a steer
 
 ### Hold
 
-The session queue enters `held` when:
+Claim or handoff uncertainty blocks the session's next handoff under ADR-0091,
+independently of any product hold policy. Neither a restart nor `resume` turns
+uncertainty into dispatch authority.
 
-- the active operation ends after an interrupt request for it, whatever its
-  terminal outcome;
-- recovery after restart finds a claimed operation without conclusive handoff
-  evidence;
-- an operation ends with a failure classification other than
-  `transient_dependency` ([ADR-0094](0094-published-person-actionable-failure-classification.md)).
+For known-undispatched input, the product owner selects a scoped queue
+disposition within trusted session authority: continue already authorized work
+under the existing admission rules, or enter `held` after a targeted interrupt,
+a specified failure on the current binding, or completed recovery. A clean
+restart alone does not impose a new human-approval requirement. A failure in one
+binding does not silently hold unrelated sessions or bindings.
 
-A held queue admits new input in order but dispatches nothing. The hold is a
-durable fact under the same session authority as the dispatch claim, so a
-restart never turns a held queue into a dispatching one.
+A selected held queue admits new input within its existing bounds but
+dispatches nothing. Its cause and policy binding are durable under the same
+session authority as the dispatch claim; restart cannot silently clear it.
 
 ### Resume
 
-Only an explicit `resume` command releases the hold. It names the session and
-generation, carries its own scoped command ID, and is refused while any
-operation remains `reconcile_required`. Resume dispatches the first queued input
-under the existing claim rules; it never resends the interrupted or uncertain
+An explicit `resume` command releases a selected hold. It is authorized for the
+bound session principal, names the exact session, generation and current hold,
+and follows the existing scoped command identity and replay rules. It is
+serialized with hold changes and dispatch claims, and refused while the affected
+session remains `reconcile_required` or current admission authority is absent.
+A stale resume cannot clear a later hold. Resume permits the first queued input
+to claim under the existing rules; it never resends an interrupted or uncertain
 operation. Close still rejects queued undispatched input, held or not.
 
 ### Queue edits
@@ -71,21 +78,23 @@ operation. Close still rejects queued undispatched input, held or not.
 Queued, undispatched input may be cancelled, reordered or replaced. Each edit
 is a scoped command under the session authority, serialized with dispatch
 claims, so an input that a claim has taken can no longer be edited. Replacing
-input creates a new command identity; the old one ends as cancelled and is never
-dispatched. Only the principal that submitted an input, or a principal the
-trusted composition binds as the session's owner, may edit it. The Orchestrator
-decides which people and agents act as which principal.
+input atomically cancels the old undispatched command and admits a new command
+identity under the existing queue bounds. Only the principal that submitted an
+input, or a principal the trusted composition binds as the session's owner, may
+edit it. The Orchestrator decides which people and agents act as which principal.
 
 ### No product policy
 
-The runtime does not decide whether a hold should be released automatically in
-some product flows. An Orchestrator that wants that sends `resume` itself, and
-the decision is recorded as its command.
+The Orchestrator owns the selected disposition and the authority for a person
+or automation to issue `resume`. Already authorized automation may release a
+selected hold within that scope; it gains no reconciliation, retry or permission
+bypass. Runtime enforces the bound policy and records the command, rather than
+turning every interruption or failure into a new product approval.
 
 ## Consequences
 
-- An interrupt stops the work the person saw going wrong, not only the current
-  turn.
+- A selected hold prevents subsequent queued dispatch after an interrupt.
+  Interrupt, provider termination, cleanup and prior effects remain separate facts.
 - Reconciliation and resume become separate, visible steps.
 - The session observation gains the hold state, its cause and queue edit
   records; they carry no provider content.
@@ -93,8 +102,8 @@ the decision is recorded as its command.
 
 ### Acceptance scenarios
 
-1. Interrupt settles with two inputs queued: nothing dispatches until `resume`;
-   both inputs remain in order.
+1. With hold-after-interrupt selected, an interrupt settles with two inputs
+   queued: neither dispatches until an authorized `resume`; order is retained.
 2. The process restarts with a claimed operation and unknown handoff: the queue
    is held after recovery; `resume` is refused until reconciliation ends.
 3. `resume` after reconciliation: the first queued input dispatches once; the
@@ -104,5 +113,8 @@ the decision is recorded as its command.
 5. A principal other than the submitter or bound owner tries to reorder input:
    refused.
 6. Close on a held queue rejects every undispatched input.
-7. An operation fails with `reauth_required`: the queue holds; nothing
-   dispatches against the same binding until `resume`.
+7. A selected failure policy holds queued work for the current binding after
+   `reauth_required`; a stale failure cannot hold a replacement binding.
+8. A clean restart recovers known-undispatched input under an authorized
+   continue policy: normal admission and claim rules apply without a new human
+   resume. Unknown prior handoff still blocks it.

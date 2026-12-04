@@ -3,7 +3,7 @@ id: ADR-0098
 type: adr
 status: proposed
 owner: architecture
-summary: Proposes a host ceiling for agent provider processes below the control plane and an attributed resource-kill fact, without retry.
+summary: Proposes profile-qualified resource envelopes and operation-attributed resource-limit evidence under the existing custody owner, without retry.
 related:
   - ADR-0001
   - ADR-0006
@@ -23,10 +23,12 @@ review; it changes no accepted decision, code or qualification.
 
 ## Context
 
-A Team runs several Agents on one host. [ADR-0001](0001-runtime-profile-and-activation-boundaries.md)
-makes provider stop own the full cgroup or descendant set, but no decision
-bounds what those processes may consume while they run, or records why one
-died.
+A Team runs several Agents on one host. [ADR-0001](0001-runtime-profile-and-activation-boundaries.md#capacity-application-port)
+already assigns resource reservations and admission to the capacity port.
+The [current program](../architecture/agent-runtime-architecture-program-plan.md#native-team-coordination-contract-native-integration)
+assigns selected technical limit enforcement to the native custody owner.
+Those contracts alone do not qualify a particular deployment's control-plane
+headroom or operation-attributed resource-kill observation.
 
 Scenario: five Agents share a desktop and one runs a test suite that grows to
 20 GiB. The operating system's out-of-memory killer picks a victim by its own
@@ -42,29 +44,35 @@ task ceiling, and classifies a scope as `oom-killed`
 
 ## Decision
 
-### Requirement, not mechanism
+### Profile-qualified requirement, existing mechanism owner
 
-Provider processes started for operations run inside a host resource envelope
-that is separate from, and strictly below, the control plane: the runtime host,
-its store connections and the Orchestrator processes on the same host. The
-envelope bounds at least memory, process count and scheduling priority. One
-operation exceeding the envelope must not be able to terminate a control-plane
-process.
+A profile claiming an enforced resource envelope must qualify its declared
+memory and process limits, scheduling policy and control-plane headroom on the
+exact host/deployment scope. Scheduling weight is not a hard resource limit,
+and a workload envelope is not proof that unrelated host-wide exhaustion cannot
+kill the control plane. Publish the proven scope and limitations.
 
-This ADR states the requirement and the published fact. The mechanism (for
-example a Linux cgroup slice, a macOS equivalent, or a container limit) belongs
-to whoever owns process custody for that profile, including the separate
-native lane; this repository does not duplicate it. A profile whose host cannot
-provide the envelope declares that, and its qualification records it.
+The mechanism belongs to the existing process-custody owner, including the
+separate native lane; this repository adds no second supervisor, cgroup manager
+or custody owner. Reuse the current capacity and native integration contracts.
+Do not assume that every platform has an equivalent mechanism.
+
+A profile without qualified envelope evidence reports the guarantee as
+unsupported or unqualified. It can be selected only where the product's required
+capabilities permit that weaker profile; a required envelope cannot pass on a
+declaration alone. ADR-0090's cooperative same-user profile is not thereby
+promoted to physical containment.
 
 ### Attributed resource kill
 
 When the process owner observes that a provider process was killed for
 exceeding the envelope, the operation records a `resource_limit_exceeded` fact
-with the limit kind, attributed to the exact operation and generation. It maps
-to the [ADR-0094](0094-published-person-actionable-failure-classification.md)
-class `configuration_invalid` only when the limit is a configured binding
-property; otherwise the class is `unclassified` with the fact attached.
+with the limit kind and the custodied operation/attempt and generation identity.
+An exit code or missing process alone does not establish a resource kill.
+Mapping to [ADR-0094](0094-published-person-actionable-failure-classification.md)
+`configuration_invalid` additionally requires evidence that the binding
+configuration is invalid; exceeding a configured limit alone proves no such
+defect. Otherwise retain the technical fact with `unclassified`.
 
 The fact is evidence, not permission: the operation keeps its existing effect
 and reconciliation rules, and nothing is retried, resized or moved to another
@@ -73,22 +81,24 @@ host by the runtime ([ADR-0006](0006-orthogonal-runtime-operation-state-and-effe
 
 ## Consequences
 
-- A runaway Agent can no longer take the control plane down with it.
+- A qualified envelope bounds the declared workload scope and exposes its
+  remaining control-plane protection limits.
 - A person sees "this Agent hit the host memory limit" instead of an
   unexplained failure.
-- Profiles gain a declared envelope property; profiles without one remain
-  qualifiable but say so.
+- Envelope support and its exact qualification are explicit; an unsupported
+  profile cannot satisfy a policy that requires the guarantee.
 - Contained-turn is unchanged unless a later decision adopts the envelope there.
 
 ### Acceptance scenarios
 
-1. One operation's process exceeds the memory bound: only processes inside the
-   envelope can be killed; the runtime host and Orchestrator keep running.
+1. Within a qualified deployment's declared scope, a workload exceeds its
+   memory bound: the observed enforcement preserves the declared control-plane
+   headroom. No guarantee is inferred for unrelated host exhaustion.
 2. The process owner observes the kill: the operation records
    `resource_limit_exceeded` with the memory limit kind; no retry.
 3. A process dies without kill evidence: no resource fact is invented; the
    failure stays `unclassified`.
-4. A profile on a host without an envelope mechanism declares it, and
-   qualification records the absence.
-5. Process count reaches its bound: further forks fail inside the envelope;
-   control-plane processes are unaffected.
+4. A profile has no qualified envelope: it reports that limitation and is
+   refused where the selected policy requires an enforced envelope.
+5. A qualified process-count bound denies further forks in its custodied scope;
+   this does not claim protection against other host processes.
