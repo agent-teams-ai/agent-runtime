@@ -186,7 +186,7 @@ per-invocation limits can leave cumulative work unbounded across short resumes.
 That conditional source inference motivates qualification of the selected
 profile; it does not show that every LangGraph budget resets or prescribe a new
 runtime-wide budget store
-([L-8 source audit](https://github.com/agent-teams-ai/engineering-research/blob/775c0065fbdf6c7d18c2703abea33616f6d3a7d5/docs/competitors/langgraph-capability-audit-2026-12-04.md#langgraph-l-8)).
+([L-8 source audit](https://github.com/agent-teams-ai/engineering-research/blob/28f927f6936f8112c2ac36039fa140b84f6045c7/docs/competitors/langgraph-capability-audit-2026-12-04.md#langgraph-l-8)).
 
 ### Observability
 
