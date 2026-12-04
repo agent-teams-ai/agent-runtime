@@ -32,7 +32,7 @@ capability below has an AR-owned configuration and executes in `pnpm check`.
 | `quality.executable-specifications` | enabled for synthetic architecture evidence | The ADR-0006 JSON oracle, ADR-0010 disposition, independent evaluator, property/mutation checks, and XState path evidence support accepted ADR-0009 and ADR-0010 authority; they do not bind or implement a production runtime or establish implementation/deployment qualification |
 | `documentation.local-references` | enabled | Local links and GitHub anchors under `docs`; the root README only points into that governed tree |
 | `governance.architecture-decisions` | enabled | Stable ADR frontmatter, lifecycle index, and immutable accepted baseline |
-| unified documentation protocol | portable activation retained; official stable31 migration applied | Portable profile v3, strict frozen-document sidecar, executable portable Skill and byte-preservation gate; Foundation 1.7.2 / Docs 0.6.2 / managed adapter 0.3.2 are exact development pins. The public adapter applied stable31 against Central `9625c6e6a73555d747cc4b0ba99a29549a75f107`; its after-check returned current. Retained stable28 receipts remain historical. Final installed/full qualification is pending. |
+| unified documentation protocol | ordinary portable authoring; stable31 evidence archived | Inputless caller to the qualified Central authoring workflow, portable profile v3, strict frozen-document sidecar, executable portable Skill and byte-preservation gate. Foundation 1.7.2 / Docs 0.6.2 / legacy managed adapter 0.3.2 remain exact development pins. The prior stable31 migration and its after-check remain historical evidence under `scripts/docs/fixtures/managed-stable31/`; current authoring qualification comes from the current native and trusted Docs checks. |
 | `quality.suppression-governance` | enabled | Inline suppressions require exact, expiring AR-owned waivers; security and access-control suppressions are non-waivable |
 | `quality.source-coverage` and canonical type-aware lint | enabled | The public Foundation route checks exact production selection, compiler coverage, protected rules, suppression governance and native gate reachability without a baseline or weakened production override |
 | execution-backed mandatory Node tests | configured for the critical CMS pin gate; 1.7.2 qualification pending | `test:consumer-modules` retains the public `agent-teams-node-test` CLI and `architecture/foundation/mandatory-node-tests.json`; `quality:adoption` binds the exact selected CMS file. Earlier public-CLI evidence does not qualify the new release. |
@@ -230,6 +230,21 @@ and source-immutability checks. Central SDK qualification of the profile and
 trusted lock graph does not replace these consumer scenarios. The frozen CI
 contract retains its historical nesting; routing conformance compares expanded
 leaf commands and their multiplicity to preserve its complete inventory.
+
+The ordinary caller in `.github/workflows/docs-protocol.yml` delegates to the
+qualified Central `docs-protocol-authoring.yml` workflow without consumer inputs.
+It retains the existing published Docs 0.6.2 package, pnpm 11.18.0 lockfile and
+portable profile. Current authoring runs the actual Docs command and the existing
+consumer gate; all five native portable scenarios remain required.
+
+The exact stable31 integration and managed-state bytes are retained in
+`scripts/docs/fixtures/managed-stable31/`. Their original embedded paths,
+identities and digests describe the earlier managed migration. The existing
+legacy controller test reads that archive to construct its disposable TEST-only
+repository and still checks real plan, apply, stale-plan refusal, idempotence and
+unknown-asset refusal. The live authoring qualification contract stays at
+`architecture/foundation/docs-protocol-qualification.json`; no active managed
+integration or state is declared by the ordinary caller.
 
 ## Foundation 1.7.2 source upgrade
 

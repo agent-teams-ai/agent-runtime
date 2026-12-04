@@ -1,24 +1,38 @@
 import assert from "node:assert/strict";
-import { readFile, writeFile } from "node:fs/promises";
+import { lstat, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import test from "node:test";
 import { repositoryRoot, disposableRepository, docs } from "./portable-authoring-test-support.mts";
 import { routedScripts } from "../ci/script-routing.ts";
 
 test("canonical qualification v2 covers every Runtime authorable type exactly once", async () => {
-  const [integration, qualification, protocolProfileSource, authoringProfileSource, manifest] = await Promise.all([
-    readFile(join(repositoryRoot, "architecture/foundation/docs-consumer-integration.json"), "utf8").then(JSON.parse),
+  const [historicalIntegration, qualification, protocolProfileSource, authoringProfileSource, manifest] = await Promise.all([
+    readFile(join(repositoryRoot, "scripts/docs/fixtures/managed-stable31/docs-consumer-integration.json"), "utf8").then(JSON.parse),
     readFile(join(repositoryRoot, "architecture/foundation/docs-protocol-qualification.json"), "utf8").then(JSON.parse),
     readFile(join(repositoryRoot, "architecture/foundation/docs-protocol.yaml"), "utf8"),
     readFile(join(repositoryRoot, "architecture/foundation/document-authoring.yaml"), "utf8"),
     readFile(join(repositoryRoot, "package.json"), "utf8").then(JSON.parse),
   ]);
-  assert.equal(integration.schemaVersion, 3);
-  assert.equal(integration.cohort.cohortId, "docs-2026-10-03-stable31");
-  assert.deepEqual(integration.qualification, {
+  // Retained managed evidence describes the original migration only.
+  assert.equal(historicalIntegration.schemaVersion, 3);
+  assert.equal(historicalIntegration.cohort.cohortId, "docs-2026-10-03-stable31");
+  assert.deepEqual(historicalIntegration.qualification, {
     contractPath: "architecture/foundation/docs-protocol-qualification.json",
     gateCommand: "pnpm docs:protocol:check"
   });
+  for (const path of [
+    "architecture/foundation/docs-consumer-integration.json",
+    "architecture/foundation/docs-protocol-managed-state.json",
+  ]) {
+    await assert.rejects(lstat(join(repositoryRoot, path)), { code: "ENOENT" });
+  }
+  const caller = await readFile(join(repositoryRoot, ".github/workflows/docs-protocol.yml"), "utf8");
+  const revision = caller.match(/docs-protocol-authoring\.yml@([a-f0-9]{40})\n$/u)?.[1];
+  assert.ok(revision && revision !== "0".repeat(40), "ordinary Docs caller pins an immutable source");
+  assert.equal(
+    caller,
+    `name: Documentation Protocol\n\non:\n  pull_request:\n  merge_group:\n  push:\n\npermissions:\n  contents: read\n  id-token: write\n\njobs:\n  docs-protocol:\n    uses: agent-teams-ai/.github/.github/workflows/docs-protocol-authoring.yml@${revision}\n`
+  );
   assert.equal(manifest.devDependencies["@agent-teams/docs-protocol"], "0.6.2");
   assert.equal(manifest.devDependencies["@agent-teams/engineering-foundation"], "1.7.2");
   assert.match(protocolProfileSource, /^schemaVersion: 3$/mu);
