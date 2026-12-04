@@ -37,6 +37,8 @@ related:
   - ADR-0099
   - ADR-0100
   - ADR-0101
+  - ADR-0102
+  - ADR-0103
 blocked_by: []
 code_anchors:
   - enforcement: required
@@ -47,6 +49,11 @@ code_anchors:
 
 Architecture decisions use stable `ADR-NNNN` identities. Accepted decisions are
 immutable evidence; a later change uses an explicit superseding decision.
+
+Research links in individual decisions pin historical evidence. Use the
+[current shared research index](https://github.com/agent-teams-ai/engineering-research/blob/main/docs/competitors/README.md)
+to discover corrections; current owner decisions and qualification records
+control what is accepted or implemented. A proposal merge changes neither.
 
 ## Proposed
 
@@ -74,6 +81,12 @@ immutable evidence; a later change uses an explicit superseding decision.
 - [ADR-0101: Agent-usable credentials without agent-readable values](0101-agent-usable-credentials-without-agent-readable-values.md)
   proposes qualified Host substitution of tool credentials at egress under
   existing owners and exact operation, destination and generation grants.
+- [ADR-0102: Provider permission option mapping](0102-provider-permission-option-mapping.md)
+  proposes that permission answers map provider options by declared kind,
+  never by position, and never persist a grant without explicit authority.
+- [ADR-0103: Hosted sandbox claim authentication and mounted identity](0103-hosted-sandbox-claim-authentication-and-mounted-identity.md)
+  proposes scoped claim authority, reconciliation before uncertain pool reuse,
+  and qualified platform identity in hosted execution.
 - [ADR-0016: Contained-turn Consumer Module Standard pending adoption](0016-contained-turn-consumer-module-standard-adoption.md)
   classifies the existing seven-port Pure DI boundary as explicitly not adopted
   until a separate contained-turn Assembly migration is accepted.

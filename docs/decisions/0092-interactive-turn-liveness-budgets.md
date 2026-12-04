@@ -155,6 +155,45 @@ Orchestrator decision made from the recorded observations.
 After `terminal observed`, no liveness budget can reclassify the turn as
 stalled. Only drain and closure bounds apply.
 
+### Pending replies and resume (2026-12-04)
+
+Use ADR-0091's existing pending-request observation, bound to the exact
+operation and generation where attribution is proven. A selected provider
+profile may suspend attributable silence and first-progress accounting while
+it can prove that execution is waiting on a valid reply. A pending request
+alone does not prove that every concurrent tool stopped progressing. Unknown
+attribution retains the profile's declared limits; no new waiting-state service
+or guessed attribution is required.
+
+Terms used here and in scenarios 10–13: the *native ceiling* is the optional
+total-turn-time Ceiling budget above, enforced by the native keeper; an
+*unrelated tool deadline* is the Tool budget of a different concurrent tool;
+*stale callbacks* and *uncertainty* (uncertain effects or control state) have
+their ADR-0091 meanings.
+
+Request expiry bounds reply eligibility. An accepted native ceiling remains
+in force under its original clock and may expire during the wait; unrelated
+active-tool budgets also continue. A reply alone is not meaningful progress
+and does not erase consumed budget. The profile qualifies how its optional
+semantic budget treats that wait, preserving its promised total or inactivity
+bound without turning every human delay into a stall.
+
+Reattachment to the same active operation preserves its accepted deadline and
+known consumed budgets. Restart or restore still follows ADR-0091: old callbacks
+are stale, restore creates a new generation, and uncertain handoff/control state
+requires reconciliation. It does not authorize replay, recreate a pending grant,
+or prove that an old operation resumed. A profile unable to recover its budget
+evidence must declare that limitation rather than claim a fresh full allowance
+for the same continuing operation.
+
+The pinned LangGraph loop allocates steps per invocation; LangChain's untracked
+run counters are distinct from persistent thread counters. Relying only on
+per-invocation limits can leave cumulative work unbounded across short resumes.
+That conditional source inference motivates qualification of the selected
+profile; it does not show that every LangGraph budget resets or prescribe a new
+runtime-wide budget store
+([L-8 source audit](https://github.com/agent-teams-ai/engineering-research/blob/28f927f6936f8112c2ac36039fa140b84f6045c7/docs/competitors/langgraph-capability-audit-2026-12-04.md#langgraph-l-8)).
+
 ### Observability
 
 Liveness state is part of the session observation: last progress cursor and
@@ -200,3 +239,16 @@ beyond what canonical events already expose.
 9. Identical calls return new meaningful results, including qualified polling:
    call identity alone does not declare a stall. Stale results or heartbeats
    still do not reset a budget.
+10. A profile proves that a turn waits 20 minutes for a valid permission
+    decision, with no earlier native ceiling or unrelated tool deadline:
+    attributable silence accounting is suspended and resumes from its prior
+    value. The request's expiry still governs whether the reply is accepted.
+11. The accepted native ceiling expires during a valid reply wait: that
+    deadline is enforced through the existing control/closure path. A reply or
+    reattachment cannot extend it.
+12. A turn requests approval repeatedly: replies do not erase consumed
+    budget. The selected semantic policy and any native ceiling retain their
+    qualified bounds; unrelated active tools keep their own deadlines.
+13. Restart loses a pending callback or budget evidence: ADR-0091 keeps stale
+    requests and uncertain effects explicit. No fresh grant, replay or claimed
+    continuing-operation budget is fabricated from a restored conversation.

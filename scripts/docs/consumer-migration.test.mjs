@@ -72,10 +72,10 @@ test("projected direct tooling pins and disabled release-age waiting preserve th
   assert.match(await read("scripts/architecture/feature-module-config.mjs"), /const FOUNDATION_VERSION = "1\.7\.2";/u);
 });
 
-test("managed Skill remains byte-exact with the selected installed Cohort and semantic gate", async () => {
-  const integration = await json("architecture/foundation/docs-consumer-integration.json");
-  const skillDigest = `sha256:${createHash("sha256").update(await read(integration.skillPath)).digest("hex")}`;
-  assert.equal(skillDigest, integration.cohort.assets.skillDigest);
+test("portable Skill keeps its reviewed current bytes and the semantic gate", async () => {
+  const profile = await yaml("architecture/foundation/docs-protocol.yaml");
+  const skillDigest = `sha256:${createHash("sha256").update(await read(profile.agentWorkflow.skillPath)).digest("hex")}`;
+  assert.equal(skillDigest, "sha256:a86d8c9b990124f11b50b1c6703e1aeb5e3b981d51f7e8f5c163c4f5b987d7c5");
   const manifest = await json("package.json");
   assert.equal(manifest.scripts["docs:protocol:check"], "pnpm docs:check && pnpm docs:governance");
   assert.equal(manifest.scripts["check:ci:docs"], "pnpm docs:protocol:check && pnpm docs:qualification");
@@ -133,9 +133,10 @@ test("Source Dependencies uses schema v3 with root package and every workspace p
 });
 
 test("stable31 managed bytes stay exact and the current Foundation source policy retains reviewed scope", async () => {
+  // Archive bytes retain their original paths and digests; they are not current managed state.
   const expected = {
-    "architecture/foundation/docs-consumer-integration.json": "d6f71aa0f662c7cca716799258430732493229e7deb1d71c8d6d61bcc40f8dd8",
-    "architecture/foundation/docs-protocol-managed-state.json": "e359a5dc89e5cc49d4bee0830e686b8f314fd39b564c9dd88d71144e07bed0c6",
+    "scripts/docs/fixtures/managed-stable31/docs-consumer-integration.json": "d6f71aa0f662c7cca716799258430732493229e7deb1d71c8d6d61bcc40f8dd8",
+    "scripts/docs/fixtures/managed-stable31/docs-protocol-managed-state.json": "e359a5dc89e5cc49d4bee0830e686b8f314fd39b564c9dd88d71144e07bed0c6",
     "architecture/foundation/docs-protocol-qualification.json": "1f7e50ec5b0e6ecc991668b83790b2367062240043c4b885c58377855968969b",
     "architecture/foundation/document-authoring.yaml": "d6f5ba4b178e742e122f6711c9d989d52a77768eb68527b0ecdf3c9a9699c6d2",
   };
