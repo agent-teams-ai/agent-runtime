@@ -68,6 +68,13 @@ Run's sandbox. An uncertain claim remains unavailable for reassignment while the
 same owner reconciles its recorded identity, or retires it under the existing
 cleanup contract. Reuse requires affirmative evidence that old authority,
 credentials and workload state are absent; an error or timeout is not that proof.
+Affirmative evidence is a positive observation that the custody owner records
+for the exact sandbox and generation: for example, the platform confirms that
+the old generation's credentials were revoked or expired and its workload and
+writable state were destroyed, or the sandbox was replaced by a fresh
+generation from a clean source. Each hosted profile declares which observations
+it accepts and qualifies them. A profile without a qualified observation does
+not reuse sandboxes; it provisions a fresh one.
 Retirement intent is separate from completed cleanup, and unresolved cleanup
 remains visible debt. There is no new global pool or lifecycle manager.
 
@@ -105,6 +112,8 @@ accepted prerequisite for every hosted profile.
 3. Claim acceptance loses its response: no second tenant receives the sandbox;
    reconciliation uses the same identity, or retirement retains cleanup debt.
 4. Reuse is requested after retirement intent but cleanup is unproven: refused.
+   A profile that declares no qualified cleanup observation provisions a fresh
+   sandbox instead of reusing one.
 5. Effective pod identity matches the declared granted scope; an undeclared
    platform identity or widened permission fails that profile's qualification.
 6. A selected workload identity provides the intended scoped credential: it can
