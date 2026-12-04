@@ -89,15 +89,20 @@ test("abort while waiting for the locked head never inserts, and abort is one-wa
   assert.equal(await owner.readCurrent(), undefined); owner.dispose();
 });
 
-test("deadline and disposal cut off late query results without owning the borrowed pool", async () => {
+test("deadline and disposal cut off late query results without owning the borrowed pool", async t => {
+  let now = 1_000;
+  t.mock.method(performance, "now", () => now);
+  t.mock.timers.enable({apis: ["setTimeout"]});
   for (const cutoff of ["deadline", "dispose"] as const) {
     const h = await harness({...selection(), deadline: performance.now() + (cutoff === "deadline" ? 40 : 60_000)});
     const owner = h.owner(h.input, {statementMs: 100, transactionMs: 200});
     const entered = deferred<void>(); const release = deferred<void>();
     h.setHook(async sql => {if (sql.includes("FOR UPDATE")) {entered.resolve(); await release.promise;}});
-    const pending = owner.control.endorse(1); await entered.promise;
-    if (cutoff === "dispose") {owner.dispose(); release.resolve();}
-    await assert.rejects(pending); release.resolve(); await turn(); await turn();
+    const pending = owner.control.endorse(1); const rejected = assert.rejects(pending);
+    await entered.promise;
+    if (cutoff === "deadline") {now += 40; t.mock.timers.tick(40);}
+    else {owner.dispose(); release.resolve();}
+    await rejected; release.resolve(); await turn(); await turn();
     assert.equal(h.calls.some(({sql}) => sql.startsWith("INSERT INTO provider_access.route_selection(")), false);
     const before = h.connects(); assert.equal(await owner.readCurrent(), undefined); assert.equal(h.connects(), before);
     const client = await h.pool.connect(); client.release(); owner.dispose();
@@ -111,7 +116,10 @@ test("cutoff during commit cannot publish a late successful current read", async
 });
 
 for (const cutoff of ["abort", "deadline"] as const) {
-  test(`base migration cannot dispatch DDL or commit after ${cutoff}`, async () => {
+  test(`base migration cannot dispatch DDL or commit after ${cutoff}`, async t => {
+    let now = 1_000;
+    t.mock.method(performance, "now", () => now);
+    t.mock.timers.enable({apis: ["setTimeout"]});
     const controller = new AbortController();
     const h = await harness({...selection(), operationAbortSignal: controller.signal,
       deadline: performance.now() + (cutoff === "deadline" ? 80 : 60_000)});
@@ -119,9 +127,11 @@ for (const cutoff of ["abort", "deadline"] as const) {
     h.setHook(async sql => {
       if (sql.includes("pg_advisory_xact_lock")) {entered.resolve(); await release.promise;}
     });
-    const pending = owner.control.migrate(); await entered.promise;
+    const pending = owner.control.migrate(); const rejected = assert.rejects(pending);
+    await entered.promise;
     if (cutoff === "abort") {controller.abort();}
-    await assert.rejects(pending);
+    else {now += 80; t.mock.timers.tick(80);}
+    await rejected;
     const cutoffIndex = h.calls.length; release.resolve(); await turn(); await turn();
     assert.deepEqual(h.calls.slice(cutoffIndex).filter(({sql}) => /^(?:CREATE|INSERT|COMMIT)/u.test(sql.trim())), []);
     const connects = h.connects(); await assert.rejects(owner.control.migrate());

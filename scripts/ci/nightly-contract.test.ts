@@ -73,7 +73,7 @@ export function registerNightlyContractTests(): void {
         runtime: { uses: './.github/workflows/ci.yml' },
         'docs-protocol': {
           permissions: { contents: 'read', 'id-token': 'write' },
-          uses: 'agent-teams-ai/.github/.github/workflows/docs-protocol-check.yml@b30455e32cf5d54ade6d8301637701347e4ce57c',
+          uses: 'agent-teams-ai/.github/.github/workflows/docs-protocol-authoring.yml@3f83ff6bed739c35aa730416f31af9031bc81ecb',
         },
       },
     });
@@ -129,7 +129,7 @@ export function registerNightlyContractTests(): void {
   test('central Docs drift and mutable or redirected runtime revisions are rejected', async () => {
     for (const ref of ['main', 'v1', '${{ inputs.ref }}', 'a'.repeat(40)]) {
       const value = await fixture();
-      job(value.nightly, 'docs-protocol').uses = `agent-teams-ai/.github/.github/workflows/docs-protocol-check.yml@${ref}`;
+      job(value.nightly, 'docs-protocol').uses = `agent-teams-ai/.github/.github/workflows/docs-protocol-authoring.yml@${ref}`;
       assert.throws(() => validate(value));
     }
     for (const uses of ['./.github/workflows/ci-lane.yml', './.github/workflows/ci.yml@main', '${{ inputs.workflow }}']) {

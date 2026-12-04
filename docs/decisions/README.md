@@ -29,7 +29,17 @@ related:
   - ADR-0024
   - ADR-0090
   - ADR-0091
+  - ADR-0092
+  - ADR-0093
   - ADR-0094
+  - ADR-0097
+  - ADR-0098
+  - ADR-0099
+  - ADR-0100
+  - ADR-0101
+  - ADR-0102
+  - ADR-0103
+  - ADR-0104
 blocked_by: []
 code_anchors:
   - enforcement: required
@@ -41,8 +51,43 @@ code_anchors:
 Architecture decisions use stable `ADR-NNNN` identities. Accepted decisions are
 immutable evidence; a later change uses an explicit superseding decision.
 
+Research links in individual decisions pin historical evidence. Use the
+[current shared research index](https://github.com/agent-teams-ai/engineering-research/blob/main/docs/competitors/README.md)
+to discover corrections; current owner decisions and qualification records
+control what is accepted or implemented. A proposal merge changes neither.
+
 ## Proposed
 
+- [ADR-0092: Interactive turn liveness budgets](0092-interactive-turn-liveness-budgets.md)
+  proposes progress-based liveness budgets for long interactive turns, handled
+  through existing interrupt, cutoff and reconciliation rules.
+- [ADR-0093: Interactive steering into an active turn](0093-interactive-steering-into-an-active-turn.md)
+  proposes an operation-bound steer capability with acknowledged, queued,
+  refused and uncertain outcomes; steering never interrupts.
+- [ADR-0094: Published person-actionable failure classification](0094-published-person-actionable-failure-classification.md)
+  proposes a closed, secret-free failure classification so the Orchestrator can
+  hold an Agent that cannot run; the runtime still never retries.
+- [ADR-0097: Interactive queue hold after interrupt or uncertainty](0097-interactive-queue-hold-after-interrupt-or-uncertainty.md)
+  proposes scoped queue holds and principal-bound edits, preserving authorized
+  autonomy and the required block on unresolved handoff.
+- [ADR-0098: Host resource containment for concurrent agent processes](0098-host-resource-containment-for-concurrent-agent-processes.md)
+  proposes profile-qualified resource envelopes under the existing custody
+  owner and attributed resource-kill evidence, without retry.
+- [ADR-0099: Published provider allowance window observation](0099-published-provider-allowance-window-observation.md)
+  proposes optional, secret-free allowance observations with explicit freshness
+  limits and no quota reservation or automatic resume.
+- [ADR-0100: Published native compaction observation](0100-published-native-compaction-observation.md)
+  proposes bounded observations of available compaction signals, with reported
+  grades, honest attribution and qualification limits.
+- [ADR-0101: Agent-usable credentials without agent-readable values](0101-agent-usable-credentials-without-agent-readable-values.md)
+  proposes qualified Host substitution of tool credentials at egress under
+  existing owners and exact operation, destination and generation grants.
+- [ADR-0102: Provider permission option mapping](0102-provider-permission-option-mapping.md)
+  proposes that permission answers map provider options by declared kind,
+  never by position, and never persist a grant without explicit authority.
+- [ADR-0103: Hosted sandbox claim authentication and mounted identity](0103-hosted-sandbox-claim-authentication-and-mounted-identity.md)
+  proposes scoped claim authority, reconciliation before uncertain pool reuse,
+  and qualified platform identity in hosted execution.
 - [ADR-0016: Contained-turn Consumer Module Standard pending adoption](0016-contained-turn-consumer-module-standard-adoption.md)
   classifies the existing seven-port Pure DI boundary as explicitly not adopted
   until a separate contained-turn Assembly migration is accepted.
@@ -120,7 +165,7 @@ immutable evidence; a later change uses an explicit superseding decision.
   accepts the scoped persistent Claude successor, durable input/control owner
   and synthetic-first C checkpoint; implementation/adoption remain pending and
   contained-turn authority is unchanged.
-- [ADR-0094: Portable Continuation Context Application Design](0094-portable-continuation-context-application-design.md)
+- [ADR-0104: Portable Continuation Context Application Design](0104-portable-continuation-context-application-design.md)
   accepts the bounded technical semantics for future no-turn application to a
   fresh continuation target. The current API is unsupported for that capability;
   implementation, scoped adoption and actual receiver qualification remain pending.

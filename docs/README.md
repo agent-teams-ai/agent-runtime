@@ -255,10 +255,15 @@ implementation, Host adoption and qualification remain pending:
 Accepted portable-continuation design, with the current API explicitly unsupported
 for separate no-turn context application:
 
-- [ADR-0094: Portable Continuation Context Application Design](decisions/0094-portable-continuation-context-application-design.md)
+- [ADR-0104: Portable Continuation Context Application Design](decisions/0104-portable-continuation-context-application-design.md)
   fixes future application identity, exact target/context evidence, current
   authority and unknown-outcome readback semantics. It does not admit an API,
   implementation, provider capability or broader Runtime v3 adoption.
+
+Proposed cross-profile security qualification for the ordinary and interactive
+profiles; it creates no registry tuple:
+
+- [Agent-reachable control credential qualification](spikes/agent-reachable-control-credential-qualification.md)
 
 ## Greenfield foundation research
 
