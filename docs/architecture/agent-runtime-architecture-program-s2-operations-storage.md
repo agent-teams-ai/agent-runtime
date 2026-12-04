@@ -613,8 +613,10 @@ belongs to this sequence: S2-A/B owns the operation contract, S2-C/D owns its
 durable adapters, and S2-E with S4 proves the Host/execution integration.
 Production work for that follow-through is deferred to these owning slices.
 Retain [#260](https://github.com/agent-teams-ai/agent-runtime/pull/260)'s no-replay
-requirements and the [test-only existing-claim investigation in #273](https://github.com/agent-teams-ai/agent-runtime/pull/273)
-at `7a35f047` as evidence inputs. Map existing admitted claim/proof mechanisms to the target
+requirements and the [immutable test-only existing-claim checkpoint](https://github.com/agent-teams-ai/agent-runtime/commit/7a35f04707f843c57d49b5029affde3b58db4c7f)
+as evidence inputs. [PR #273](https://github.com/agent-teams-ai/agent-runtime/pull/273)
+remains Draft/HOLD; that historical checkpoint is not a merge or implementation
+route. Map existing admitted claim/proof mechanisms to the target
 contracts before proposing another admission store or owner. Qualification must
 bind the same operation and scope through the pre-effect ownership, dispatch and
 retained receipt, and exercise the actual composition path. A green test of an

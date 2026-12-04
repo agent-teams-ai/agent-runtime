@@ -120,3 +120,255 @@ process own promotion. This proposal qualifies no profile and accepts no new
 contract. Central research cannot change those owners by publication. Resolve a
 real semantic conflict through the owning successor process; retain independent
 ordinary-runtime delivery while the separate fleet envelope is qualified.
+
+## AgentField follow-through (2026-11-30)
+
+The [pinned AgentField audit](https://github.com/agent-teams-ai/engineering-research/blob/253e4308d916064d91f8651b07cfda46c43653c6/docs/competitors/competitor-watchlist.md#agentfield-targeted-source-audit-2026-11-30)
+retains twelve positive patterns, twelve antipatterns and ten counterexamples
+with exact upstream source references. This maps only technical Runtime
+applicability to ordinary v3 S1-S5 and separate capacity C0-C3. The current
+donor implementation is historical evidence, not the rewrite baseline;
+retain the existing native-team custody split and owner admission gates.
+The initial linked audit is source-only; the later pinned refinements below
+retain the separately executed competitor experiments and their limits.
+This documentation change runs no new upstream experiment and qualifies
+no Runtime capability or active-worker fleet.
+
+| Finding and priority | Existing owner / delivery | Proposed rejecting evidence |
+| --- | --- | --- |
+| P0, AF-A03/A04/E01 | Ordinary operation, dispatch, persistence and [execution generation](../architecture/execution-generation-model.md) | AgentField's inspected TS harness retries the entire prompt on error text; restart from first line reuses equal input/context outputs, not stack state. Kill after provider acceptance or external effect but before receipt; reconcile original identity without resend. Distinguish partial output, terminal result, cancellation, cleanup and unknown acceptance. |
+| P0, AF-A01/A02/A05/E02 | C0-C3 and native custody | Upstream in-memory admission/Hub state and recommended single replica per node ID/version are counterexamples. Two workers under one profile/version, worker partition, reboot, re-registration, lost lease and late output must not duplicate dispatch or release capacity before physical fencing. No new supervisor or copied process manager. |
+| P0, AF-P04/E03 | [Capacity admission](../architecture/capacity-admission-delivery-plan.md), C1/C2 | Separate pending/active count and bytes, technical lease and global budget authority. Test same-tenant load, blocked prefix, nested parent waiting for child, independent control reserve and cross-pool quota conservation. Product descendant/depth/cost policy is Orchestrator-owned input, not AR business policy. |
+| P0, AF-P06/A08/E04 | Existing ordinary session/permission and observation contracts | Python pending pause futures are in memory alongside server-persisted metadata. Durable approval does not prove durable continuation. Test crash while parked, duplicate/late answer, cutoff, wrong scope and release of scarce permits. Provider-native reply acceptance remains technical; product questions/continuation remain with Orchestrator. |
+| P0, AF-A06/A07/A10/E05 | Runtime Security, Provider Access, native custody | Explicit no-match denial, grant generations, secret references and containment stay authoritative. Upstream provider auto flags and process-local signature cache do not replace these. Reject bypass, cross-tenant, stale/expired grant and replay after reboot; no real credentials. |
+| P1, AF-P07/A09/E08 | Ordinary provider capability/adapter, public SDK | Investigate concise harness DX, doctor/availability, native structured output and common error result. Inspected upstream schema helper returns raw parsed data for schemas lacking a parse method; validate against versioned schema explicitly. Bound artifacts, isolate paths, reject stale/symlink output, unknown option and partial exit. Do not copy native process lifecycle, auto-install/hidden fallback or blindly use provider flags. |
+| P1, AF-P05/E02/E07 | [Communication boundaries](../architecture/communication-boundaries.md) and existing connectivity owner | Outbound node connector is a reference, not transport selection. Prove authenticated enrollment, protocol negotiation, durable feed cursor/replay, boot/generation fence and safe reconnect. Separate output/telemetry from authoritative observations; graph belongs to consumer. |
+| P2, AF-P08/P10/E09/E10 | Runtime configuration/operation evidence owners | Preserve pinned activation/provider binding across ordinary execution; changed profile requires explicit authorized transition. Optional signed receipts must bind the correct technical facts without changing authority or duplicating native custody receipts. |
+
+Keep the [accepted foundation](../architecture/architecture-foundation.md),
+the [readiness register](../architecture/readiness.md) and the separate
+capacity program. Reconcile existing tests before adding one new fixture.
+Benchmark claims on registration or synthetic function overhead cannot
+qualify simultaneous real agent sessions, custody, or fleet recovery.
+Investigate additional SDK/adapter paths before generalizing observed
+limitations across languages or providers. The central record contains
+conditional comparative scores, production/test LOC ranges and research
+stop criteria; estimate only uncovered owner-local work and keep the
+ordinary and capacity estimates separate. No AgentField dependency,
+parallel allocator, new provider ABI or release gate is admitted here.
+Zero production lines in this documentation change.
+
+### Deeper verification and owner follow-through
+
+The [second pinned source review](https://github.com/agent-teams-ai/engineering-research/blob/3b8f8648a78e68292bf5cff64ace0373f69083f4/docs/competitors/competitor-watchlist.md#agentfield-deeper-verification-2026-11-30)
+contains AF-R01-R08, thirty immutable source references, eight executed
+isolated algorithm probes, counterevidence, alternatives and remaining
+real-system E2E experiments. The extracted Go probe is not an upstream
+server run or product qualification.
+
+AF-R01 confirms the isolated canonicalizer collapses distinct large integers and duplicate keys; reject
+lossy digest inputs before the owner receipt, distinguish equal payload from effect identity and
+reconcile unknown acceptance. AF-R03 confirms two independent limiter instances can each grant the same
+node and independent signature caches do not share state. Keep durable capacity conservation, technical
+generations and scoped receiver enforcement. AF-R04 inspected all three SDK waiters: persistence of
+answer and polling while a waiter survives do not prove process-death recovery. AF-R02/R06 require pinned
+activation, explicit disabled eligibility, boot-specific enrollment and durable outstanding-intent
+reconstruction. AF-R05/R07/R08 reinforce trusted key identity, strict result schema and bounds, scoped
+verified principal, no permissive fallback. Map only uncovered scenarios to S1-S5 or separate C0-C3; no
+AgentField dependency, native custody replacement or new release gate.
+
+Reconcile against current owner tests before any implementation. The
+central record explicitly keeps unverified deployment behavior open.
+Zero production changes; no adopted ADR, dependency or qualification.
+
+### Retained evidence and owner gap reconciliation
+
+The [third pinned review](https://github.com/agent-teams-ai/engineering-research/blob/d55ef151e3d0f12840764ee6e07041f24e43c7a2/docs/competitors/competitor-watchlist.md#agentfield-evidence-reconciliation-and-owner-gap-review-2026-11-30)
+retains the previous eight and eight further executed isolated cases,
+exact source/log Git blobs and the current owner evidence inventory.
+All 16 cases passed their observation or control assertions, not an
+upstream server or product E2E. No existing qualification is promoted.
+
+The new source-extract approval probes reproduce stale explicit round
+fallback and request/execution mismatch; the callback transport must not
+reinterpret a conflicting request identity as a current native permission.
+Preserve exact provider operation and generation, the original receipt,
+and current cutoff; do not create a product-question owner in AR. The
+inspected TS harness can report successful parsed output despite a raw
+provider error, and accepts plain JSON without schema validation; the Go
+runner has additional schema enforcement. Keep output validity, provider
+terminal status, effects and artifact custody independent. Existing
+PostgreSQL fresh-process recovery, egress adversarial tests and Stage K
+scoped capacity evidence cover important owner-local cases. The residual
+work is actual cross-host allocation, re-registration/activation fencing
+and provider-native continuation qualification inside S1-S5/C0-C3, not
+a new scheduler, custody owner or runtime implementation.
+
+Use the existing owner slices and negative tests for remaining real-system
+qualification. No new dependency, production change or accepted decision.
+
+### Structured-output evidence refinement
+
+The [cross-SDK source verification](https://github.com/agent-teams-ai/engineering-research/blob/7995274a249ec21abddf05b9b088e3641cd5a1e9/docs/competitors/competitor-watchlist.md#agentfield-cross-sdk-structured-output-contract-verification-2026-11-30)
+retains 14 additional isolated cases and exact source/log identities.
+Plain JSON Schema objects bypass validation in the inspected TypeScript
+and Python paths, and malformed JSON repair can change quoted string
+content. The TypeScript runner can report parsed success despite a raw
+provider failure. The inspected Go path has additional schema enforcement
+when a destination is provided. Preserve provider terminal outcome,
+artifact bytes/provenance and schema validation, and effect reconciliation
+as separate facts. A repaired artifact is a derivation, not the original
+receipt. Optional model-based formatting requires its own current egress
+and usage authority; no implicit full execution replay or promotion of
+partial output to successful completion. Reuse existing Runtime, Provider
+Access and artifact owners. These are source-extract observations, not
+product E2E or adoption of the research toolchain. No new production
+subsystem or release gate is introduced.
+
+### Delivery and observation evidence refinement
+
+The [relay and delivery verification](https://github.com/agent-teams-ai/engineering-research/blob/62f578ed254c5211659e8fc9f12a3b0a1e9aad57/docs/competitors/competitor-watchlist.md#agentfield-durable-relay-and-webhook-delivery-verification-2026-11-30)
+contains seven additional isolated SQL assertions and a retained
+child-process claim-exit experiment. The complete shared dossier has
+53 isolated cases; it is not a full upstream server or product E2E.
+
+The upstream remote transport also has a separate SQL transcript relay
+and durable first-owner record; the command Hub and producer pending
+buffer are not equivalent to that relay. Keep this positive distinction.
+The SQLite fixture confirms retained ordered data and exact resend
+deduplication, but conflicting sequence payloads are ignored and a
+deleted acknowledged entry can be inserted again after loss of the
+in-memory watermark. Preserve the existing observation feed with
+explicit stream identity, exact payload, cursor and gap semantics.
+A transcript retention policy and transport acknowledgement cannot
+erase or establish authoritative operation, effect or custody receipts.
+No parallel observation engine is proposed.
+
+Use the existing owner qualification for the remaining real-system
+experiments. No production change or new release gate is introduced.
+
+### Released-server evidence refinement
+
+The [released-server verification](https://github.com/agent-teams-ai/engineering-research/blob/ea134a9cf6916080edecde8a0f388d740c058edf/docs/competitors/competitor-watchlist.md#agentfield-released-server-verification-2026-11-30)
+retains the hash-verified AgentField v0.1.147 binary identity, three
+successful local HTTP experiment scripts and five real-server scenario
+groups, separately from the 53 isolated cases. The earlier inability
+to acquire the binary is resolved. The control plane and SQLite were
+real; worker and receiver were synthetic loopback fixtures.
+
+The actual released-server test confirms relay retention across a
+controller process kill and restart, first-write behavior for conflicting
+sequence data, a 403 for a different named owner, and acceptance of
+an already acknowledged sequence after the in-memory watermark is
+lost. This is the documented subscriber-deduplication tradeoff, not
+proof of physical custody or shared-tenant authorization. The actual
+delivery test also distinguishes a received HTTP callback from its
+persisted delivery receipt. Preserve existing technical operation,
+observation, effect and provider continuation owners. No new feed,
+scheduler or native custody replacement is proposed.
+
+The initial released-server profile did not cover multi-controller
+PostgreSQL, real provider continuation or shared-tenant qualification.
+Later sections refine the PostgreSQL evidence. This document
+promotes only the competitor evidence class for the tested scenarios;
+no qualification of our product, new decision or release gate follows.
+
+### Released replay and Memory evidence refinement
+
+The [nested replay experiment](https://github.com/agent-teams-ai/engineering-research/blob/0db211120c59078fdcca68de82ec971925084192/docs/competitors/competitor-watchlist.md#af-l06--actual-nested-replay-and-occurrence-identity)
+confirms distinct equal-input child occurrences can reuse the first
+original result in the released controller. Preserve distinct
+technical operation/effect identity and existing reconciliation.
+Do not treat equal inputs as proof that an external effect is a retry.
+
+The [Memory authority experiment](https://github.com/agent-teams-ai/engineering-research/blob/0db211120c59078fdcca68de82ec971925084192/docs/competitors/competitor-watchlist.md#af-l07--actual-memory-scope-and-caller-identity-boundaries)
+adds 32 HTTP assertions on two local authorization profiles.
+Actor-scope ownership and wildcard history checks are useful
+controls, but explicit session/workflow reads and history retain
+shared selector semantics. Unsigned API-key clients may assert
+identity even with DID request authentication enabled. Preserve
+verified scoped grants and tenant/session/Run bindings at existing
+Runtime observation and Agent Context boundaries; a locator, event
+cursor or historical participation does not confer current authority.
+No independently authenticated tenant, provider continuation or
+multi-host qualification is implied. No new dependency or gate.
+
+### Released signed DID evidence refinement
+
+The [signed DID experiment](https://github.com/agent-teams-ai/engineering-research/blob/8311cc73702c94458e8a2483956d78dae7b03c2d/docs/competitors/competitor-watchlist.md#af-l08--actual-signed-did-request-and-memory-scope-boundaries)
+adds 14 passing HTTP assertions on the verified release. Verified
+DID precedence, body tampering rejection, timestamp checks and
+same-process signature replay rejection are positive controls.
+Two separately signed synthetic agent identities using one shared
+API key still share session-scoped access. This is not an
+independently credentialed tenant test or a signature bypass.
+
+At existing Runtime and Agent Context boundaries, bind verified
+principal and current scoped authority to the intended operation;
+a session selector or historic proof is not a grant.
+Cross-process replay, resource-selector binding and DID revocation
+are open qualification questions. No new dependency, adopted
+architecture decision, product qualification or gate follows.
+
+### Released worker replacement and crash evidence refinement
+
+The [worker replacement experiment](https://github.com/agent-teams-ai/engineering-research/blob/35c858927d075a4a3c3db371a13f98d2e5d36c59/docs/competitors/competitor-watchlist.md#af-l09--live-worker-replacement-and-terminal-state-divergence)
+reproduced a stale worker's late completion changing an orphaned
+execution from failed to succeeded. The workflow state machine
+rejected that transition and both persisted rows diverged.
+The [timer](https://github.com/agent-teams-ai/engineering-research/blob/35c858927d075a4a3c3db371a13f98d2e5d36c59/docs/competitors/competitor-watchlist.md#af-l10--controller-crash-during-deferred-orphan-reap)
+and [queue](https://github.com/agent-teams-ai/engineering-research/blob/35c858927d075a4a3c3db371a13f98d2e5d36c59/docs/competitors/competitor-watchlist.md#af-l11--accepted-queue-after-hard-controller-crash)
+experiments show additional lost dispatch or recovery progress
+in the tested single-controller SQLite profile.
+
+Preserve the existing custody, execution-generation and
+effect-receipt invariants: replacement registration does not
+prove old-process death. Require current fencing at terminal
+receipt commit, never overwrite authoritative terminal state
+with stale results, and distinguish a late observation from
+an accepted result. Verify the persisted receipt and derived
+projection as well as the API status. Test crash windows before
+and after dispatch and the exact unknown-effect reconciliation.
+No new custody owner, dependency or product qualification.
+
+### Released automatic recovery and shared capacity evidence
+
+The [automatic handoff experiment](https://github.com/agent-teams-ai/engineering-research/blob/c7e3bdb8b8abb480a8dd419688abac789b166a3c/docs/competitors/competitor-watchlist.md#af-l12--automatic-handoff-before-old-worker-completion)
+observed a new Run succeeding before the old worker settled.
+The old execution then reported success while its workflow stayed
+failed. Early completion before the grace deadline correctly
+prevented automatic restart.
+
+The [shared PostgreSQL admission experiment](https://github.com/agent-teams-ai/engineering-research/blob/c7e3bdb8b8abb480a8dd419688abac789b166a3c/docs/competitors/competitor-watchlist.md#af-l13--shared-postgresql-and-per-controller-admission)
+confirmed two real controllers each accepting one held invocation
+of the same agent, despite each local limit being one. Both
+rejected further local admissions and restored capacity after
+completion. The knob is process-local, not a fleet-wide budget.
+
+The [concurrent automatic handoff experiment](https://github.com/agent-teams-ai/engineering-research/blob/c7e3bdb8b8abb480a8dd419688abac789b166a3c/docs/competitors/competitor-watchlist.md#af-l14--concurrent-automatic-handoff-on-shared-postgresql)
+used an intentional SQL timing barrier in a disposable database.
+Both controllers dispatched successors before the source forward
+pointer was committed. Both successors succeeded with distinct
+Run IDs and the same source and attempt number; only one source
+pointer remained visible. This reproduces the documented upstream
+limitation, not an uninstrumented race frequency or actual duplicate
+external provider effect.
+
+Preserve the existing execution-generation, custody and effect
+receipt contracts. Require a unique durable recovery claim before
+dispatch, fence late completion, and reconcile uncertain effect
+acceptance instead of repeating the operation. Test concurrent
+recovery with shared PostgreSQL, delayed pointer persistence,
+both lineage directions and real worker invocation counts.
+Separate process-local throttles from shared reservation at its owner.
+The two-controller tests ran on one hosted Linux runner with real
+PostgreSQL 16.16 and a hash-verified v0.1.147 binary. Network
+partitions, independent tenants and native provider continuation
+remain separate qualifications. No production change, dependency,
+new architecture decision or release gate is introduced.
+
+## Paradev implementation reference (2026-12-02; advisory)
+
+[Central source-pinned research dossier](https://github.com/agent-teams-ai/engineering-research/blob/bac02d07ee3bce3a0b4b2efd318ce0510c9597e7/docs/competitors/competitor-watchlist.md#paradev-targeted-source-audit-2026-12-02) (PD-01–05/07/09/10/12–15/18). Temporal session workflow, host/PTY supervision, journal/replay, remote placement and sandbox wake/recovery, provider adapters and context continuity. Preserve ordinary S1–S5 versus C0–C3, runtime execution authority and containment; compare existing conformance evidence before any transfer. Upstream workflow retries and worktrees do not prove exactly-once effects, physical isolation or fleet capacity.
+
+Reference only: inspected source and documented claims, no executed competitor benchmark or adoption. First reconcile current owner evidence; preserve accepted decisions, existing gates, and smallest real consumer scope. Review counterexamples and independent evidence before changing any contract. No new implementation is authorized by this link.

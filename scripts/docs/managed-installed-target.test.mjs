@@ -46,7 +46,7 @@ const runSyntheticLegacyTest = async () => {
     const lockfileBytes = await read("pnpm-lock.yaml");
     const lock = parse(lockfileBytes.toString());
     const contract = JSON.parse(await read("scripts/docs/managed-target-contract.json"));
-    const historical = JSON.parse(await read("architecture/foundation/docs-consumer-integration.json"));
+    const historical = JSON.parse(await read("scripts/docs/fixtures/managed-stable31/docs-consumer-integration.json"));
     const coordinates = {
       repositoryMutation: "repository-mutation", documentAuthoring: "document-authoring",
       docsProtocol: "docs-protocol", docsProtocolAgentTeams: "docs-protocol-agent-teams",
