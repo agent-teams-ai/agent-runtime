@@ -124,6 +124,18 @@ refused, not merged. The Orchestrator decides product policy about who may
 steer (OD-026 and the proposed OD-052 in agent-teams-orchestrator); the runtime
 enforces only the binding.
 
+### Pending requests and new input (2026-12-04)
+
+A steer, queued input or new command arriving while a permission request or
+question is pending neither answers nor approves it. If the profile abandons
+the request, it records one explicit non-granting outcome, rejected or expired,
+with its own receipt under ADR-0091, and returns it to the caller. A request
+whose operation has advanced past it is no longer answerable. The pinned
+Microsoft Agent Framework .NET client auto-rejects unanswered approvals and
+returns the rejections, while its Python workflow engine only warns that a
+later answer may apply to state that has moved on
+([M-2 source audit](https://github.com/agent-teams-ai/engineering-research/blob/c6abd691f5eacd1b04ef5b95cea662c48cfda2e7/docs/competitors/microsoft-agent-framework-capability-audit-2026-12-04.md#maf-m-2)).
+
 ## Consequences
 
 - A person can supply corrections without deliberately ending the active turn
@@ -161,3 +173,6 @@ enforces only the binding.
 11. The caller explicitly selects a qualified tool-cancelling mode: observed
     tool cancellation is recorded separately from actual input acceptance.
     Missing acceptance remains uncertain, with no resend or queued fallback.
+12. A steer arrives while a permission request is pending: it is not taken as
+    an answer. If the profile abandons the request, the caller receives one
+    recorded rejected or expired outcome.
