@@ -154,7 +154,10 @@ dedicated ADRs must define:
    protocol-extension security.
 9. The future A2A boundary: which context owns A2A tasks, how identities and
    capabilities map, and how A2A delivery is translated into runtime commands
-   without exposing runtime internals.
+   without exposing runtime internals. Cancelling a parent must send an explicit
+   cancel to each admitted remote callee and keep the callee's outcome unknown
+   until it confirms; a local timeout is not proof of stop
+   ([M-9 source audit](https://github.com/agent-teams-ai/engineering-research/blob/c6abd691f5eacd1b04ef5b95cea662c48cfda2e7/docs/competitors/microsoft-agent-framework-capability-audit-2026-12-04.md#maf-m-9)).
 10. Orchestrator inbox separation for direct messages, subscribed events, task
     notifications, and deferred delivery while an agent is busy.
 
