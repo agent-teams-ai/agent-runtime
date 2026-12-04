@@ -57,6 +57,7 @@ from a closed set, in addition to the existing technical failure:
 | `configuration_invalid` | the bound execution configuration cannot work as written | edit configuration |
 | `model_unavailable` | the configured model is not offered to this binding | choose a model |
 | `model_refusal` | the provider refused the request on content grounds | review the request |
+| `input_rejected` | the provider establishes that the exact input violates an input constraint under the current binding, such as a request or context limit | revise the input or binding as appropriate |
 | `transient_dependency` | a dependency failed in a way expected to clear by itself | none |
 | `unclassified` | none of the above is established | inspect diagnostics |
 
@@ -69,6 +70,35 @@ The classification is provider-neutral and secret-free. Accounts, account
 identifiers, tokens and provider error bodies stay private to the runtime.
 Adapters map provider signals to a class; when the mapping is not certain, the
 class is `unclassified`.
+
+`input_rejected` describes an established input refusal. It proves
+neither that all other binding conditions are valid nor that provider work or
+effects did not start; the independent start-evidence field remains required.
+The runtime never trims, compacts or resends input because of the classification.
+Preparing different input or selecting a different binding belongs to the
+Orchestrator under its existing authority.
+
+### Published enforcement strength
+
+A binding may publish bounded enforcement facts from its existing exact
+capability manifest and qualification evidence: the admitted tool-approval or
+permission guarantee, its enforcing boundary and its limitations. Bind these
+facts to the current binding/profile and qualification revision; a provider-wide
+label is not enough.
+
+Descriptive labels such as `provider` or `client_boundary` identify a
+mechanism, not an ordering of isolation strength or proof of hostile containment.
+A qualified runtime, Host or tool boundary may enforce a required guarantee
+outside the provider. Missing evidence is explicitly `unqualified`, never
+silently represented as a qualified weaker capability.
+
+The Orchestrator compares the relevant qualified guarantees with its required
+trust policy. The publication itself grants no authority, widens no capability
+and never permits a weaker fallback. Reuse the existing capability and
+qualification owners; this proposal selects no new security service or separate
+guarantee registry. T3 Code's declared enforcement label illustrates why a
+declaration without a consuming policy is insufficient
+([source audit](https://github.com/agent-teams-ai/engineering-research/blob/b815a14/docs/competitors/t3code-capability-audit-2026-12-03.md#defects-and-risks)).
 
 ### No retry, no fallback
 
@@ -96,8 +126,9 @@ cannot clear a hold on a newer one; hold ownership remains with the Orchestrator
   instead of many unexplained failures.
 - Provider adapters must declare their class mapping; unmapped signals are
   `unclassified`, never guessed.
-- The Runtime Published Language gains the classification and `notBefore`;
-  the existing technical failure kinds are unchanged.
+- The Runtime Published Language gains the classification, `notBefore` and
+  qualification-bound enforcement facts; the existing technical failure kinds
+  are unchanged.
 - Contained-turn is unchanged.
 
 ### Acceptance scenarios
@@ -115,3 +146,10 @@ cannot clear a hold on a newer one; hold ownership remains with the Orchestrator
    turn.
 6. No published field contains an account identifier, token or provider error
    body.
+7. An established input-limit refusal: `input_rejected`; no trim or resend,
+   and no inferred absence of work or effects. Binding verification remains an
+   independent preflight, not validation of the rejected input.
+8. A profile with no qualified enforcement evidence publishes `unqualified`;
+   it cannot satisfy a required guarantee by choosing a mechanism label.
+9. Qualified Host or tool-boundary evidence may satisfy the corresponding
+   required capability; a provider-native label alone cannot.

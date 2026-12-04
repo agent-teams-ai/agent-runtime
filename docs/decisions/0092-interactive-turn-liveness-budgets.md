@@ -95,6 +95,33 @@ adapter.
 Default values are not fixed by this decision. They are profile constants
 chosen by qualification with real long turns, and the profile records them.
 
+### Qualified repetition handling
+
+Repetitive calls can keep a turn busy without useful progress. Valid tool
+events can reset the progress clock, but the silence budget applies only while
+no tool is active; the optional ceiling may also be absent.
+Call identity alone does not prove lack of progress: identical calls can return
+changing results or follow other work. Where that distinction is observable,
+the trusted profile may qualify its existing provider-specific semantic
+inactivity budget for repetition without fresh relevant results or other
+progress. It specifies the canonical call identity, repetition limit and
+intentional polling treatment. Comparison stays private; arguments and results
+are not added to liveness observations, and no shared call registry is needed.
+
+Once the qualified repetition condition holds, that semantic budget continues
+to measure missing progress even while repeated calls start or finish; it
+does not depend on the silence budget being active between tools. Exhaustion
+uses the existing stall path and records repetition as its reason. It never
+extends a different active tool's budget. A profile unable to establish the
+required attribution or result semantics declares that limitation and uses its
+other qualified budgets. Polling still requires meaningful progress under
+the profile; an exemption does not turn stale results or heartbeats into
+progress. The runtime never blocks, rewrites or retries a call on this basis.
+
+A comparable gateway, OpenClaw, documents a note on the third identical call
+and a stop on the twentieth, with polling tools exempt
+([source audit](https://github.com/agent-teams-ai/engineering-research/blob/e99c406/docs/competitors/openclaw-capability-audit-2026-12-03.md#agent-runtime)).
+
 ### Clock
 
 Silence, tool and first-progress budgets are measured on a monotonic clock
@@ -166,3 +193,10 @@ beyond what canonical events already expose.
 7. Replayed, heartbeat-only or unattributed events arrive while a turn is
    stalled: its budget is not reset. With concurrent tools, progress from one
    does not extend the other tool's budget.
+8. A qualified profile observes the same failing test call repeatedly with no
+   fresh relevant results or other progress: its semantic inactivity budget
+   expires even if tools keep starting, and `stall_detected` names repetition;
+   nothing is retried.
+9. Identical calls return new meaningful results, including qualified polling:
+   call identity alone does not declare a stall. Stale results or heartbeats
+   still do not reset a budget.

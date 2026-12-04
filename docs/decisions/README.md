@@ -32,6 +32,11 @@ related:
   - ADR-0092
   - ADR-0093
   - ADR-0094
+  - ADR-0097
+  - ADR-0098
+  - ADR-0099
+  - ADR-0100
+  - ADR-0101
 blocked_by: []
 code_anchors:
   - enforcement: required
@@ -54,6 +59,21 @@ immutable evidence; a later change uses an explicit superseding decision.
 - [ADR-0094: Published person-actionable failure classification](0094-published-person-actionable-failure-classification.md)
   proposes a closed, secret-free failure classification so the Orchestrator can
   hold an Agent that cannot run; the runtime still never retries.
+- [ADR-0097: Interactive queue hold after interrupt or uncertainty](0097-interactive-queue-hold-after-interrupt-or-uncertainty.md)
+  proposes scoped queue holds and principal-bound edits, preserving authorized
+  autonomy and the required block on unresolved handoff.
+- [ADR-0098: Host resource containment for concurrent agent processes](0098-host-resource-containment-for-concurrent-agent-processes.md)
+  proposes profile-qualified resource envelopes under the existing custody
+  owner and attributed resource-kill evidence, without retry.
+- [ADR-0099: Published provider allowance window observation](0099-published-provider-allowance-window-observation.md)
+  proposes optional, secret-free allowance observations with explicit freshness
+  limits and no quota reservation or automatic resume.
+- [ADR-0100: Published native compaction observation](0100-published-native-compaction-observation.md)
+  proposes bounded observations of available compaction signals, with reported
+  grades, honest attribution and qualification limits.
+- [ADR-0101: Agent-usable credentials without agent-readable values](0101-agent-usable-credentials-without-agent-readable-values.md)
+  proposes qualified Host substitution of tool credentials at egress under
+  existing owners and exact operation, destination and generation grants.
 - [ADR-0016: Contained-turn Consumer Module Standard pending adoption](0016-contained-turn-consumer-module-standard-adoption.md)
   classifies the existing seven-port Pure DI boundary as explicitly not adopted
   until a separate contained-turn Assembly migration is accepted.

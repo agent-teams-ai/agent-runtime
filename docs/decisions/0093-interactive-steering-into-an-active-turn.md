@@ -95,6 +95,27 @@ stale identity, principal mismatch or closed admission never queues implicitly.
 Only the proven not-handed-off race above yields `queued` under the original
 command ID. Interrupt remains an explicit, separate request under ADR-0091.
 
+### Steering side effects declared by the provider profile
+
+Some providers accept steering only by cancelling in-flight tool calls, or
+accept steering text but not attachments. The exact provider profile declares
+and qualifies both properties next to its steering capability. A request for
+non-cancelling steering is refused before handoff when the profile cannot
+provide it. A tool-cancelling mode is permitted only when it is separately
+qualified and explicitly selected by the caller within the bound authority;
+it still cannot cancel or replace the active operation.
+
+Tool cancellation and input acknowledgement remain separate facts.
+`acknowledged` requires the provider's actual acceptance of the input, never
+just a tool cancellation. Cancellation does not undo a tool's effects; missing
+acknowledgement retains `uncertain` and never queues or resends the input.
+After a proven pre-handoff refusal the caller may explicitly submit ordinary
+queued input under the existing admission rules. No refusal silently queues.
+A steer carrying attachments on a profile that does not accept them is refused
+before handoff, never stripped of its attachments. T3 Code declares both
+properties and uses non-cancelling steering for automatic team notices
+([source audit](https://github.com/agent-teams-ai/engineering-research/blob/b815a14/docs/competitors/t3code-capability-audit-2026-12-03.md#agent-runtime)).
+
 ### Principal
 
 Steering into an operation is limited to the principal that owns that
@@ -132,3 +153,11 @@ enforces only the binding.
    committed: the original steer remains uncertain; no resend or queue entry.
 8. Close or a full queue wins before a proven not-handed-off steer is queued:
    no new operation is admitted and no provider handoff occurs.
+9. A non-cancelling steer arrives while a long tool call runs on a profile
+   whose steering cancels tools: refused before handoff as `unsupported capability`;
+   no cancellation is requested and nothing is acknowledged.
+10. A steer with an attachment on a profile without attachment steering:
+    refused; it is never delivered without the attachment.
+11. The caller explicitly selects a qualified tool-cancelling mode: observed
+    tool cancellation is recorded separately from actual input acceptance.
+    Missing acceptance remains uncertain, with no resend or queued fallback.
