@@ -124,6 +124,12 @@ refused, not merged. The Orchestrator decides product policy about who may
 steer (OD-026 and the proposed OD-052 in agent-teams-orchestrator); the runtime
 enforces only the binding.
 
+Text produced inside the operation, by tool code, the agent itself or the
+provider, is never admitted as a steer or as user input; it stays tool output
+with its own provenance. The pinned Microsoft Agent Framework lets tool code
+queue messages that reach the next model call as user input
+([M-11 source audit](https://github.com/agent-teams-ai/engineering-research/blob/c6abd691f5eacd1b04ef5b95cea662c48cfda2e7/docs/competitors/microsoft-agent-framework-capability-audit-2026-12-04.md#maf-m-11)).
+
 ### Pending requests and new input (2026-12-04)
 
 A steer, queued input or new command arriving while a permission request or
@@ -176,3 +182,5 @@ later answer may apply to state that has moved on
 12. A steer arrives while a permission request is pending: it is not taken as
     an answer. If the profile abandons the request, the caller receives one
     recorded rejected or expired outcome.
+13. Tool code inside the operation submits text as a steer: refused; the text
+    remains tool output and is never presented as user input.
