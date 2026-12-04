@@ -155,6 +155,22 @@ Orchestrator decision made from the recorded observations.
 After `terminal observed`, no liveness budget can reclassify the turn as
 stalled. Only drain and closure bounds apply.
 
+### Pending replies and resume (2026-12-04)
+
+While an operation waits on a request-bound reply under ADR-0091, such as a
+permission decision or a question to a person, it is in a waiting state. The
+request's own expiry governs that wait; the silence and first-progress budgets
+do not run against it. A reply is not progress and resets no budget: the
+ceiling and any semantic budget keep what they have already consumed. Resume,
+reattach or restart continues consumed budgets and never opens a fresh window.
+A profile that cannot tell a waiting request from silence declares it and
+qualifies its silence budget accordingly.
+
+LangGraph recomputes its step limit on every resume and drops run-scoped call
+counters at each pause, so a loop that asks for approval every few calls never
+reaches its run limits
+([L-8 source audit](https://github.com/agent-teams-ai/engineering-research/blob/6aff0d7/docs/competitors/langgraph-capability-audit-2026-12-04.md#langgraph-l-8)).
+
 ### Observability
 
 Liveness state is part of the session observation: last progress cursor and
@@ -200,3 +216,8 @@ beyond what canonical events already expose.
 9. Identical calls return new meaningful results, including qualified polling:
    call identity alone does not declare a stall. Stale results or heartbeats
    still do not reset a budget.
+10. A turn waits 20 minutes for a permission decision within the request's
+    expiry: no stall is recorded, and the silence budget resumes from its
+    prior value once the reply is applied.
+11. A turn asks for approval every few calls: replies and resumes do not reset
+    the ceiling or semantic budgets, which expire as if no pause occurred.
