@@ -91,10 +91,12 @@ provider that only supports one-time replies.
 
 A provider mode that suppresses permission prompts is a profile property,
 declared and qualified like any other; it is never selected implicitly to
-avoid answering requests. If the proposed
+avoid answering requests. This rule does not depend on another proposal: the
+profile's qualification evidence names the boundary that actually enforces
+permissions in that mode, and its limitations. If the proposed
 [ADR-0094](0094-published-person-actionable-failure-classification.md)
-is adopted, its published enforcement strength must reflect the actually
-qualified boundary and limitations. Suppressing provider
+is adopted, its published enforcement strength is derived from that same
+evidence and must not claim more. Suppressing provider
 prompts does not by itself prove either absent enforcement or a stronger
 permission guarantee; the selected Host/tool boundary may enforce independently.
 
