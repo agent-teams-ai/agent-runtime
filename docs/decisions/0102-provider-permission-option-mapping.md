@@ -110,6 +110,17 @@ as unsupported. The pinned Microsoft Agent Framework Python function loop
 issues a replacement approval in this case
 ([M-1 source audit](https://github.com/agent-teams-ai/engineering-research/blob/c6abd691f5eacd1b04ef5b95cea662c48cfda2e7/docs/competitors/microsoft-agent-framework-capability-audit-2026-12-04.md#maf-m-1)).
 
+### Colliding request identities (2026-12-04)
+
+The runtime request identity never derives only from a provider call or request
+id. If a provider reuses an id while a request is pending, an identical
+re-surface is idempotent; a different action under that id does not overwrite
+the pending request, and no recorded decision applies to either until both are
+reconciled under ADR-0091. The pinned Microsoft Agent Framework shows all three
+shapes: .NET approvals refuse the shared id, the .NET workflow engine throws,
+and the Python workflow engine overwrites the earlier request
+([M-4 source audit](https://github.com/agent-teams-ai/engineering-research/blob/c6abd691f5eacd1b04ef5b95cea662c48cfda2e7/docs/competitors/microsoft-agent-framework-capability-audit-2026-12-04.md#maf-m-4)).
+
 ## Consequences
 
 - A one-time approval cannot silently select a broader provider grant.
@@ -138,3 +149,6 @@ issues a replacement approval in this case
 7. A provider callback returns changed input after a recorded approval: the
    earlier decision is not applied to it; a new request is surfaced or the
    control is refused.
+8. A provider reuses a pending request id for a different tool call: neither
+   call is answered with an existing decision, and the first request is not
+   overwritten.
