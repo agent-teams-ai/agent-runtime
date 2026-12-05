@@ -211,6 +211,9 @@ with the new input and documents no separate limit on these interruptions
 13. Tool code inside the operation submits text as a steer: refused; the text
     remains tool output and is never presented as user input.
 14. Five steers arrive during one reasoning phase on a profile whose steering
-    restarts the model request: each restart is recorded apart from
-    acknowledgement, no restart counts as progress, the selected bound is
-    reached, and no discarded partial output becomes the turn's output.
+    restarts the model request and declares a maximum of three restart-mode
+    steers per turn: each restart is recorded apart from acknowledgement, no
+    restart counts as progress, the fourth and fifth steers are refused before
+    handoff without a stall or interrupt, and no discarded partial output
+    becomes the turn's output. If the applicable liveness budget is exhausted
+    first, ADR-0092's stall path applies instead.
