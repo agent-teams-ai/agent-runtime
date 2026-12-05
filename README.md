@@ -35,6 +35,10 @@ operation contracts and engine first, durable adapters next, then the coordinate
 Host/execution integration. Keep the distinction between scoped test evidence
 and qualification of the actual production path.
 
+## SDK engineering boundary
+
+For an actual reusable client or embedded SDK surface, follow the [organization Universal SDK engineering standard](https://github.com/agent-teams-ai/.github/blob/main/docs/universal-sdk-standard.md). The existing Runtime SDK-growth authority, Published Language and receipts remain separately owned; this standard is a development route, not permission to change Runtime contracts or introduce a Foundation runtime dependency.
+
 ## Architecture
 
 Start with `docs/README.md` for the canonical reading order and ADR status.
