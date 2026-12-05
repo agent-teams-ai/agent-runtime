@@ -146,15 +146,26 @@ later answer may apply to state that has moved on
 
 Some providers accept steering by cancelling the in-flight model request,
 discarding its partial output and re-issuing the request with the new input.
-The provider profile declares this restart mode next to tool cancellation and
-attachments. A request for non-restarting steering is refused before handoff
-when the profile cannot provide it. Each restart is recorded separately from
+The provider profile explicitly declares whether steering uses this
+restart-mode behavior, alongside its tool-cancellation and attachment
+properties. When restart mode is selected, the provider cancels the current
+model request and starts a new request with the additional input; the profile
+must not describe this as non-restarting steering. A caller may require
+non-restarting steering, and that request is refused before handoff when the
+selected profile cannot provide it. Each restart is recorded separately from
 input acknowledgement, and discarded partial output is never presented as the
-turn's output. A restart is not progress for the ADR-0092 liveness budgets, so
-repeated steers that keep restarting the request reach a selected bound: a
-stall under ADR-0092 or a refusal of further restart-mode steers. The pinned
-Mastra cancels and retries the request with the new input and documents no
-separate limit on these interruptions
+turn's output.
+
+A restart is not progress for the ADR-0092 liveness budgets. Repeated restarts
+therefore consume the applicable budget: first-progress before any progress,
+otherwise silence or the provider-specific semantic budget when that budget
+applies. Budget exhaustion follows ADR-0092's existing stall path: a targeted
+interrupt for the exact operation and generation, then cutoff if the
+interrupt does not settle. Independently, the provider profile may declare a
+maximum count of restart-mode steers per turn; exceeding that count refuses
+further restart-mode steers before handoff. This steering-specific refusal is
+not a stall or an interrupt. The pinned Mastra cancels and retries the request
+with the new input and documents no separate limit on these interruptions
 ([MS-3 source audit](https://github.com/agent-teams-ai/engineering-research/blob/18fd76e9774dabb0f4adf90afb2316d10d8f5fe3/docs/competitors/mastra-capability-audit-2026-12-05.md#mastra-ms-3)).
 
 ## Consequences
