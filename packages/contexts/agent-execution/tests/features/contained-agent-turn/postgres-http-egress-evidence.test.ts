@@ -12,6 +12,9 @@ import {NodeHttpEgressBoundaryIds} from "../../../dist/features/contained-agent-
 import {NodeHttpEgressTrustedResolver} from "../../../dist/features/contained-agent-turn/adapters/outbound/host-custody/egress/node-http-egress-trusted-resolver.js";
 import {chunks, createEgressFixture} from "./http-egress-test-fixture.ts";
 import {proveDisposablePostgresAdmissionSpike} from "./host-http-admission-postgres-spike.ts";
+import type {DispatchClaimResearchClaim} from "./dispatch-claim-cross-boot-research-worker.ts";
+import {applyContainedTurnPostgresSchema} from "../../../dist/features/contained-agent-turn/adapters/outbound/postgres/contained-turn-postgres-schema.js";
+import {preparePostgresClaim} from "./support/postgres-committed-dispatch-fixture.ts";
 
 const canonical = (value: unknown) => JSON.stringify(Object.fromEntries(Object.entries(value as object).toSorted(
   ([left], [right]) => left < right ? -1 : left > right ? 1 : 0)));
@@ -616,4 +619,74 @@ test("exact HTTP readback rejects duplicate rows instead of selecting a winner",
         : client.query(sql, values)};
   }} as unknown as Pool;
   assert.deepEqual(await new PostgresHttpEgressEvidence(pool, scope).read(identity()), {kind: "unknown"});
+});
+
+// RESEARCH ONLY, not the S2.0/M08 oracle above. Host A claims a separate
+// operation through the existing ADR-0010 durable dispatch claim, and independent
+// Host B processes ask the same PostgreSQL store for it. This records that the
+// claim store and the proof's Host-boot binding refuse B. It does not exercise
+// the UNKNOWN egress operation, the real Host composition or any M08 requirement,
+// and a pass here never turns the M08 oracle green.
+type DispatchClaimResearchReport = Readonly<{ok: boolean; error?: string; pid?: number; claimKind?: string;
+  proofIssued?: boolean; stolenProofBinds?: boolean; ownerProofBinds?: boolean}>;
+
+const launchDispatchClaimResearch = async (databaseUrl: string, changedAttempt: boolean,
+  claim: DispatchClaimResearchClaim): Promise<DispatchClaimResearchReport> => {
+  const worker = fork(new URL("./dispatch-claim-cross-boot-research-worker.ts", import.meta.url), [],
+    {execArgv: [], stdio: ["ignore", "ignore", "ignore", "ipc"]});
+  return await new Promise<DispatchClaimResearchReport>((resolve, reject) => {
+    let message: DispatchClaimResearchReport | undefined;
+    const timeout = setTimeout(() => {worker.kill(); reject(new Error("dispatch-claim research worker timed out"));}, 20_000);
+    worker.once("message", (reply: DispatchClaimResearchReport) => {message = reply;});
+    worker.once("error", error => {clearTimeout(timeout); reject(error);});
+    worker.once("exit", (code, signal) => {
+      clearTimeout(timeout);
+      if (code !== 0 || message === undefined) {
+        reject(new Error("dispatch-claim research worker exited " + String(code ?? signal) + " without evidence"));
+      } else {resolve(message);}
+    });
+    worker.send({databaseUrl, changedAttempt, claim}, error => {
+      if (error) {clearTimeout(timeout); worker.kill(); reject(error);}
+    });
+  });
+};
+
+test("research: durable dispatch claim refuses a second Host boot (not M08)", {skip: !url}, async () => {
+  const {Pool: PgPool} = await import("pg");
+  const pool = new PgPool({connectionString: url!, connectionTimeoutMillis: 5_000, max: 4});
+  try {
+    await applyContainedTurnPostgresSchema(pool);
+    const fixture = await preparePostgresClaim(pool, "dispatch-claim-research");
+    const claimed = await fixture.store.claimPreparedDispatch(fixture.claim.claimInput);
+    assert.equal(claimed.kind, "claimed", "Host A must hold the committed dispatch claim");
+    assert.ok("committedDispatchProof" in claimed);
+    const {subject} = fixture.claim;
+    const claim: DispatchClaimResearchClaim = {operationId: fixture.bound.operationId, scope: fixture.bound.scope,
+      workspaceId: subject.workspaceId, reservation: {attemptId: subject.attemptId, custodyId: subject.custodyId,
+        executionGenerationId: subject.executionGenerationId}, proof: claimed.committedDispatchProof};
+    const readDurableClaim = async () => {
+      const durable = await fixture.store.read({operationId: fixture.bound.operationId, scope: fixture.bound.scope});
+      return durable?.dispatch.kind === "claimed"
+        ? {attemptId: durable.dispatch.attemptId, hostBootId: durable.hostBootId, revision: durable.revision}
+        : undefined;
+    };
+    const before = await readDurableClaim();
+    assert.deepEqual(before, {attemptId: claim.proof.attemptId, hostBootId: claim.proof.hostBootId,
+      revision: claim.proof.committedOperationRevision});
+    const variants = [{name: "same-attempt", changedAttempt: false}, {name: "changed-attempt", changedAttempt: true}];
+    const settled = await Promise.allSettled(variants.map(variant =>
+      launchDispatchClaimResearch(url!, variant.changedAttempt, claim)));
+    const failures = settled.flatMap((result, index) => result.status === "rejected"
+      ? [variants[index]!.name + ": " + String(result.reason)]
+      : result.value.ok ? [] : [variants[index]!.name + ": " + String(result.value.error)]);
+    assert.deepEqual(failures, [], "every Host B research process must report evidence");
+    assert.deepEqual(settled.map((result, index) => {
+      const report = result.status === "fulfilled" ? result.value : undefined;
+      return {variant: variants[index]!.name, claimKind: report?.claimKind, proofIssued: report?.proofIssued,
+        stolenProofBinds: report?.stolenProofBinds, ownerProofBinds: report?.ownerProofBinds};
+    }), variants.map(variant => ({variant: variant.name, claimKind: variant.changedAttempt ? "stale" : "observed_claim",
+      proofIssued: false, stolenProofBinds: false, ownerProofBinds: true})),
+    "Host B obtains no committed dispatch proof and cannot bind Host A's");
+    assert.deepEqual(await readDurableClaim(), before, "Host A's durable dispatch claim is unchanged");
+  } finally {await pool.end();}
 });
