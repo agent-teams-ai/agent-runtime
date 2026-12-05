@@ -58,7 +58,8 @@ export const resetSchema = async (
   await pool.query("DROP SCHEMA IF EXISTS agent_execution CASCADE");
   await applyContainedTurnPostgresSchema(pool, {
     ...(targetVersion === 4 ? { allowUnfencedV4ForTest: true as const } : {}),
-    targetVersion,
+    // The public option type still lists 1..7; the migrator validates against the current version (9).
+    targetVersion: targetVersion as 1 | 2 | 3 | 4 | 5 | 6 | 7,
   });
 };
 
