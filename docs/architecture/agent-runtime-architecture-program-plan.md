@@ -41,6 +41,34 @@ records the existing authority references, dated review evidence and open
 scoped dispositions without creating another program. It is proposed research,
 not an additional S1–S5 delivery, accepted contract or new CI gate.
 
+## Always-on implementation research, 2026-12-05
+
+The [always-on agent research questions](https://github.com/agent-teams-ai/engineering-research/blob/1f33e2a3c0132f82243bc24288b741923270c320/docs/studies/always-on-agents-open-questions-2026-12-05.md#questions-to-revisit)
+retain unresolved questions for the relevant implementation slices. Revisit
+current code, owner decisions and alternatives when the affected work is
+assigned; this research selects no mechanism or implementation work.
+
+- **S2/S4 recovery:** what owner evidence can advance accepted-but-undispatched
+  work or reconcile an unknown outcome after Host loss? Distinguish proven
+  non-delivery from an uncertain effect under the existing operation identity.
+- **Interactive/product boundary:** how can a durable product continuation
+  accept a later user decision after restart while revalidating its scope and
+  authority? Preserve [ADR-0091's stale-callback boundary](../decisions/0091-interactive-agent-session-synthetic-vertical-slice.md#independent-replies-targeted-control-and-closure)
+  and [ADR-0104's accepted context-application design](../decisions/0104-portable-continuation-context-application-design.md#runtime-owns-technical-application-consumers-own-continuity).
+  A provider checkpoint does not establish a durable product approval.
+- **S2/S4 and C0-C3 limits:** which existing owners account for pending work,
+  uncertain effects, retries and shared provider limits? What evidence shows
+  cancellation and cleanup retain progress under the selected load?
+- **One-agent qualification:** which actual consumer composition and failure
+  observations demonstrate wake-up, admission, execution, persisted progress
+  and result delivery across restart? Separate Runtime evidence from the
+  Orchestrator-owned continuation before making a whole-product claim.
+
+The planned universal Memory SDK/library remains a separate reusable concern;
+Runtime session/checkpoint persistence does not establish its implementation
+or adoption. These questions add no accepted contract, new gate or fleet
+prerequisite to the existing S1-S5, interactive and capacity delivery routes.
+
 ## Greenfield follow-through, 2026-10-26
 
 The [greenfield foundation plan](agent-runtime-greenfield-foundation-plan.md)
