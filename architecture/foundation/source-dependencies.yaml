@@ -64,7 +64,7 @@ boundaries:
 - id: adapter.agent-execution.interactive-postgres
   dependencyMode: runtime
   roots:
-  - packages/contexts/agent-execution/src/features/interactive-agent-session/adapters/outbound/postgres-session-store.ts
+  - packages/contexts/agent-execution/src/features/interactive-agent-session/adapters
   entrypoints:
   - packages/contexts/agent-execution/src/features/interactive-agent-session/adapters/outbound/postgres-session-store.ts
   allow:
