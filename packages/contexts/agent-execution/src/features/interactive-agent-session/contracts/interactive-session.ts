@@ -1,3 +1,5 @@
+import type {SessionSteerView, SteerReply} from "../domain/session.js";
+export type {SessionSteerView, SteerOutcome, SteerRefusalReason, SteerReply} from "../domain/session.js";
 export interface SessionScope {readonly tenantId: string; readonly projectId: string}
 export interface SessionRef extends SessionScope {readonly sessionId: string; readonly generation: number}
 export type JsonValue = null | boolean | number | string | readonly JsonValue[] | {readonly [key: string]: JsonValue};
@@ -20,28 +22,6 @@ export interface SessionLimits {
 }
 export type SessionOutcome = "accepted" | "duplicate" | "conflict" | "stale" | "unavailable" | "backpressure" | "unknown" | "unsupported" | "denied";
 export interface SessionReply {readonly status: SessionOutcome; readonly receipt?: {readonly inputId: string; readonly operationId: string}}
-export type SteerOutcome = "acknowledged" | "queued" | "refused" | "uncertain" | "duplicate" | "conflict" | "backpressure" | "denied";
-export type SteerRefusalReason = "unsupported-capability" | "stale-operation" | "operation-not-active" |
-  "principal-mismatch" | "closed-session" | "profile-incompatible" | "restart-limit" | "provider-refused" | "queue-full";
-export type SteerOriginalOutcome = "dispatching" | "acknowledged" | "queued" | "refused" | "uncertain";
-export interface SteerReply {
-  readonly status: SteerOutcome;
-  readonly reason?: SteerRefusalReason;
-  /** Exact replay reports the durable result without repeating provider handoff. */
-  readonly originalOutcome?: SteerOriginalOutcome;
-  readonly receipt?: {readonly inputId: string; readonly targetOperationId: string; readonly operationId?: string};
-}
-export interface SessionSteerView {
-  readonly commandId: string;
-  readonly inputId: string;
-  readonly targetOperationId: string;
-  readonly generation: number;
-  readonly status: SteerOriginalOutcome;
-  readonly queuedOperationId?: string;
-  readonly modelRequest?: "in-place" | "restart";
-  readonly toolCalls?: "preserved" | "cancelled";
-  readonly reason?: SteerRefusalReason;
-}
 export interface SessionView extends SessionRef {
   readonly revision: number;
   readonly status: SessionStatus;
