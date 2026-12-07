@@ -47,6 +47,15 @@ export interface SessionCommand {
 export type SessionSteerState = "dispatching" | "acknowledged" | "queued" | "refused" | "uncertain";
 export type SessionSteerReason = "unsupported-capability" | "stale-operation" | "operation-not-active" |
   "principal-mismatch" | "closed-session" | "profile-incompatible" | "restart-limit" | "provider-refused" | "queue-full";
+export type SteerOutcome = "acknowledged" | "queued" | "refused" | "uncertain" | "duplicate" | "conflict" | "backpressure" | "denied";
+export type SteerRefusalReason = SessionSteerReason;
+export type SteerOriginalOutcome = SessionSteerState;
+export interface SteerReply {
+  readonly status: SteerOutcome;
+  readonly reason?: SteerRefusalReason;
+  readonly originalOutcome?: SteerOriginalOutcome;
+  readonly receipt?: {readonly inputId: string; readonly targetOperationId: string; readonly operationId?: string};
+}
 export interface SessionSteer {
   readonly commandId: string;
   readonly fingerprint: string;
