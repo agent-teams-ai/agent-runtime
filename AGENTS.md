@@ -1,5 +1,14 @@
 # Agent Navigation
 
+For new or materially changed launch paths for finite external commands in maintained JS/TS code, follow the [shared node-or-bun rule](https://github.com/agent-teams-ai/.github/blob/main/docs/development-tools.md#node-or-bun-process-execution): use node-or-bun directly or an existing qualified runner that delegates the actual launch to it.
+
+- A runner is qualified only if it preserves bounded stdout/stderr, timeout/cancellation and direct-child cleanup semantics, has real-process consumer tests on the target runtime, and does not reimplement those mechanisms.
+- Select the Node/Bun adapter explicitly at the existing entrypoint; never autodetect. Do not introduce another generic runner or install the package without a real use.
+- Exceptions are limited to capabilities outside the current contract (PTY, interactive stdin, live streaming, supervision, detached descendants/process-tree control, OS-specific or Electron/Host lifecycle); record the exact gap and existing owner, and develop reusable gaps upstream.
+- Preserve provider/agent Host custody, live sessions, streaming and descendant containment with their existing owners. Do not migrate unrelated code.
+
+The trigger is a change to command-launch behavior; changes limited to output parsing or handling do not require migrating an unchanged launcher.
+
 For greenfield v3 planning, read the [organization Foundation-first vision](https://github.com/agent-teams-ai/.github/blob/main/docs/architecture/ecosystem-vision.md).
 The current implementation is historical evidence and a behavioral oracle, not
 the v3 implementation baseline. Follow existing scoped adoption and owner gates.
