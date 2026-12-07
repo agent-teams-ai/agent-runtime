@@ -1,1 +1,1 @@
-export type {CloseReceipt, DriverFactory, Event, EventPayload, Failure, FailureCode, Handoff, Input, InteractionReply, Limits, OpenConfig, OpenedSession, Reply, Session} from "../application/ports/outbound/interactive-provider-driver.js";
+export type {CloseReceipt, DriverFactory, Event, EventPayload, Failure, FailureCode, Handoff, Input, InteractionReply, Limits, OpenConfig, OpenedSession, Reply, Session, SteerHandoff, SteerInput, SteeringMode, SteeringProfile, SteeringToolEffect} from "../application/ports/outbound/interactive-provider-driver.js";
