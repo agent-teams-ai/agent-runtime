@@ -13,7 +13,9 @@ export interface InteractiveSessionDependencies {
   readonly scope: SessionScope;
   readonly store: InteractiveSessionStore;
   readonly drivers: DriverFactory;
-  readonly authorize: (action: "open" | "submit" | "dispatch" | "reply" | "interrupt" | "close" | "restore", ref: SessionRef) => Promise<boolean>;
+  readonly authorize: (action: "open" | "submit" | "dispatch" | "steer" | "reply" | "interrupt" | "close" | "restore", ref: SessionRef) => Promise<boolean>;
+  /** Trusted caller identity; absence safely disables steering for operations without a principal binding. */
+  readonly principalId?: (ref: SessionRef) => string | undefined;
   readonly custody: {readonly close: (ref: SessionRef) => Promise<{
     readonly outputDrained: boolean;
     readonly resourcesStopped: boolean;
