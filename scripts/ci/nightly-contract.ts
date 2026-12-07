@@ -15,7 +15,7 @@ export function validateNightlyWorkflow(value: unknown, runtime: unknown, platfo
     permissions: { contents: 'read' },
     jobs: {
       runtime: { uses: './.github/workflows/ci.yml' },
-      'docs-protocol': {
+      'nightly-docs-protocol': {
         permissions: { contents: 'read', 'id-token': 'write' },
         uses: 'agent-teams-ai/.github/.github/workflows/docs-protocol-authoring.yml@3f83ff6bed739c35aa730416f31af9031bc81ecb',
       },

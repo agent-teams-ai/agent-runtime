@@ -71,7 +71,7 @@ export function registerNightlyContractTests(): void {
       permissions: { contents: 'read' },
       jobs: {
         runtime: { uses: './.github/workflows/ci.yml' },
-        'docs-protocol': {
+        'nightly-docs-protocol': {
           permissions: { contents: 'read', 'id-token': 'write' },
           uses: 'agent-teams-ai/.github/.github/workflows/docs-protocol-authoring.yml@3f83ff6bed739c35aa730416f31af9031bc81ecb',
         },
@@ -81,6 +81,12 @@ export function registerNightlyContractTests(): void {
       ['architecture', 'check', 'docs', 'foundation', 'macos-product', 'postgres-durability', 'product', 'quick', 'runtime-macos']);
     assert.equal(job(value.runtime, 'runtime-macos')['runs-on'], 'ubuntu-24.04');
     assert.equal(job(value.runtime, 'postgres-durability')['runs-on'], 'ubuntu-24.04');
+  });
+  test('nightly Docs must not reuse the ordinary admission check context', async () => {
+    const value = await fixture();
+    jobs(value.nightly)['docs-protocol'] = job(value.nightly, 'nightly-docs-protocol');
+    delete jobs(value.nightly)['nightly-docs-protocol'];
+    assert.throws(() => validate(value));
   });
   test('lost schedule, dispatch or runtime callability cannot silently remove the checkpoint', async () => {
     const faults: Array<(x: Fixture) => void> = [
@@ -110,7 +116,7 @@ export function registerNightlyContractTests(): void {
     }
   });
   test('nightly rejects skips, swallowed failures, inherited secrets, duplicate commands and revision inputs', async () => {
-    for (const name of ['runtime', 'docs-protocol']) {
+    for (const name of ['runtime', 'nightly-docs-protocol']) {
       for (const [field, setting] of Object.entries({ if: '${{ false }}', 'continue-on-error': true,
         needs: ['other'], secrets: 'inherit', with: { revision: '${{ inputs.ref }}' }, steps: [{ run: 'pnpm check' }] })) {
         const value = await fixture(); job(value.nightly, name)[field] = setting;
@@ -129,7 +135,7 @@ export function registerNightlyContractTests(): void {
   test('central Docs drift and mutable or redirected runtime revisions are rejected', async () => {
     for (const ref of ['main', 'v1', '${{ inputs.ref }}', 'a'.repeat(40)]) {
       const value = await fixture();
-      job(value.nightly, 'docs-protocol').uses = `agent-teams-ai/.github/.github/workflows/docs-protocol-authoring.yml@${ref}`;
+      job(value.nightly, 'nightly-docs-protocol').uses = `agent-teams-ai/.github/.github/workflows/docs-protocol-authoring.yml@${ref}`;
       assert.throws(() => validate(value));
     }
     for (const uses of ['./.github/workflows/ci-lane.yml', './.github/workflows/ci.yml@main', '${{ inputs.workflow }}']) {
