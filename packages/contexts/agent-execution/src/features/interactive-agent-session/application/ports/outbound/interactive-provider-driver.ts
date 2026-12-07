@@ -2,13 +2,29 @@ import type {SessionRef} from "../../../domain/session.js";
 
 /** Consumer-owned provider SPI. No SDK, process, environment or native session types. */
 export type FailureCode = "invalid-config" | "unavailable" | "dependency-unavailable" |
-  "backpressure" | "stale" | "unsupported" | "checkpoint-incompatible" |
+  "backpressure" | "stale" | "operation-ended" | "unsupported" | "checkpoint-incompatible" |
   "checkpoint-missing" | "provider-failure" | "output-limit" | "unknown";
 export type Failure = {readonly ok: false; readonly code: FailureCode; readonly delivery?: "known-not-sent"};
 export type Reply<T> = {readonly ok: true; readonly value: T} | Failure;
 export type Input = {readonly inputId: string; readonly operationRef: string; readonly content: string};
 /** Consumption of stdin/SDK input is not provider acceptance or terminal completion. */
 export type Handoff = {readonly inputId: string; readonly operationRef: string; readonly delivery: "client-consumed"; readonly providerAcceptance: "unknown"};
+export type SteeringMode = "in-place" | "restart";
+export type SteeringToolEffect = "preserved" | "cancelled";
+/** Facts a provider profile must declare before the runtime exposes steering. */
+export type SteeringProfile = {
+  readonly mode: SteeringMode;
+  readonly toolCalls: SteeringToolEffect;
+  readonly attachments: boolean;
+  /** Required for restart-mode profiles; bounds discarded/reissued model requests per turn. */
+  readonly maxRestartsPerTurn?: number;
+};
+export type SteerInput = {readonly inputId: string; readonly operationRef: string; readonly content: string};
+export type SteerHandoff = SteerInput & {
+  readonly delivery: "provider-accepted";
+  readonly modelRequest: SteeringMode;
+  readonly toolCalls: SteeringToolEffect;
+};
 export type InteractionReply = {readonly kind: "permission"; readonly decision: "allow" | "deny"} |
   {readonly kind: "question"; readonly answers: Readonly<Record<string, string>>};
 export type EventPayload =
@@ -25,6 +41,8 @@ export type CloseReceipt = {readonly logicallyClosed: true; readonly cleanup: "c
 export interface Session {
   readonly sessionRef: string;
   readonly submit: (input: Input) => Promise<Reply<Handoff>>;
+  /** Optional only when the opened provider profile does not advertise steering. */
+  readonly steer?: (input: SteerInput) => Promise<Reply<SteerHandoff>>;
   readonly observe: () => AsyncIterable<Event>;
   readonly respondToInteraction: (ref: string, reply: InteractionReply) => Reply<void> | Promise<Reply<void>>;
   readonly interrupt: (operationRef: string) => Promise<Reply<{readonly requested: true; readonly terminal: "unconfirmed"}>>;
@@ -38,5 +56,5 @@ export interface OpenConfig extends SessionRef {
   readonly requiredCapabilities: readonly string[];
   readonly checkpointRef?: string;
 }
-export interface OpenedSession {readonly driver: Session; readonly capabilities: readonly string[]}
+export interface OpenedSession {readonly driver: Session; readonly capabilities: readonly string[]; readonly steering?: SteeringProfile}
 export interface DriverFactory {readonly open: (config: OpenConfig) => Promise<OpenedSession>}
