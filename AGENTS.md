@@ -1,6 +1,6 @@
 # Agent Navigation
 
-For maintained JS/TS external-command execution, follow the [central node-or-bun rule](https://github.com/agent-teams-ai/.github/blob/main/docs/development-tools.md#node-or-bun-process-execution): reuse the qualified mechanism for finite commands and develop reusable gaps upstream. Preserve provider/agent Host custody, live sessions, streaming and descendant containment with their existing owners; do not force a mechanical migration.
+For new or materially changed maintained JS/TS finite external commands, follow the [shared node-or-bun rule](https://github.com/agent-teams-ai/.github/blob/main/docs/development-tools.md#node-or-bun-process-execution): use node-or-bun directly or an existing qualified runner that delegates to it. Select the Node/Bun adapter explicitly at the existing entrypoint; no runtime autodetection or duplicate generic runner. Develop reusable gaps upstream and document concrete specialized exceptions. Preserve provider/agent Host custody, live sessions, streaming and descendant containment with their existing owners. Do not migrate unrelated code.
 
 For greenfield v3 planning, read the [organization Foundation-first vision](https://github.com/agent-teams-ai/.github/blob/main/docs/architecture/ecosystem-vision.md).
 The current implementation is historical evidence and a behavioral oracle, not
