@@ -174,7 +174,7 @@ export function assertDarwinWorkflow(value: unknown): void {
   const job = object(jobs.packages);
   assert.deepEqual(Object.keys(job).toSorted(), ['env', 'runs-on', 'steps', 'timeout-minutes']);
   assert.equal(job['runs-on'], 'macos-15'); assert.equal(job['timeout-minutes'], 45);
-  // All eight selections stay distinct, but compiler/SDK/image must come from
+  // All nine selections stay distinct, but compiler/SDK/image must come from
   // one physical hosted runner. The separate hosted matrix had mixed images.
   assert.deepEqual(job.env, { ...gitOwner, EXPECTED_REVISION: '${{ inputs.revision }}',
     EXECUTION_TARGET: 'darwin-arm64' });
