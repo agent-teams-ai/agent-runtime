@@ -947,6 +947,48 @@ the product comparison must also observe a changed requirement, user
 stop, authorized continuation and actual artifact. No separate test
 service or new mandatory workflow follows.
 
+### Actual guidance and skill availability
+
+The [companion Desktop and skill review](https://github.com/agent-teams-ai/agent-teams-orchestrator/blob/b1f00c7ef6925865fe9720b64911bb73da88db03/docs/research/shared-research-integration-plan.md#actual-desktop-guidance-and-skill-selection)
+pins the existing Desktop source and distinguishes persistent lead
+delegation rules, explicit action modes and historical bootstrap context.
+The legacy prompt is not the V3 specification. Preserve actual
+coordination and recovery guarantees without carrying forward every
+cognitive restriction as a universal runtime rule.
+
+For NH-01/06/08/12, distinguish a skill's installed bytes and scope from
+provider discovery, eligibility, selection, delivered instructions and
+executed tools. The [installer documentation](https://github.com/777genius/universal-agent-plugins/blob/005cf5e8a5ba46fa1af7978f160ecfea03d4cf8e/docs/AGENT_SKILLS_INSTALLER.md)
+already records installation custody and reproducible source versions.
+Runtime effective configuration, not installation alone, determines
+whether a selected native harness sees a skill. The scoped Claude TEST
+adapter's empty setting sources and the ordinary Codex profile's
+configuration restrictions remain deliberate. Do not weaken them or
+implicitly load ambient settings to obtain a benchmark result.
+
+The [instruction following study](https://arxiv.org/abs/2608.11727)
+motivates measuring actual actions when guidance conflicts with the
+model's usual behavior. [Coding skill evidence](https://arxiv.org/abs/2603.15401)
+and [executable skill reuse](https://arxiv.org/abs/2603.00718) also separate
+relevant procedural knowledge from redundant prompt text and repeated
+planning. Compare optional, scope-matched guidance and existing native
+discovery before adding a new adaptation layer. Reuse deterministic
+libraries and tools with qualified authority; do not treat a skill as
+permission or a tool receipt as proof of correct task completion.
+This adds no skill compiler, installer, prompt engine or new contract.
+
+A separate static inspection of Runtime main
+`7960ced3c4bd3d7d367ea42e311045c677c01ba4` checked ten source predicates:
+ordinary Host selection, exact model and thirteen disabled flags,
+project-document and history settings, one turn start and ephemeral
+thread, accepted multi-exchange turn semantics, deadline arithmetic,
+passive usage/plan observations and terminal output, existing unknown-RPC
+and rate-limit test definitions, planned S5 release fields, and proposed
+status of ADR-0094/0099/0102. All matched. This is a source readback,
+not ten executed behavior tests, a live provider run or evidence of
+general V3 limitations. The earlier risk scores and existing accepted
+profile and qualification scope remain unchanged.
+
 ### Smallest useful evidence before changing behavior
 
 - Inventory the actual selected release/profile and configuration readback,
