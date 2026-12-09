@@ -27,6 +27,12 @@ export interface SessionView extends SessionRef {
   readonly events: readonly SessionEvent[];
 }
 
+// Research NH-03 (2026-12-09): submit/reply/interrupt do not promise mid-turn
+// steering. Preserve ADR-0091's sequential handoff; compare qualified native
+// steering and explicit next-turn fallback only in an admitted successor.
+// Codex turn-bound steering, ACP insertion and next-turn queue are distinct.
+// Acknowledgement is not model consumption; never duplicate unknown effects.
+// See docs/spikes/shared-research-integration-plan.md (calibration review).
 export interface InteractiveSessionApi {
   readonly open: (ref: SessionRef, commandId: string, configRevision: string, requiredCapabilities: readonly string[]) => Promise<SessionReply>;
   readonly read: (ref: SessionRef) => Promise<SessionView | undefined>;
