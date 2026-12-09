@@ -9,6 +9,23 @@ const root = new URL("../../", import.meta.url);
 const read = path => readFile(new URL(path, root), "utf8");
 const json = async path => JSON.parse(await read(path));
 const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
+const keeperBoundary = "\n- id: test.agent-execution\n";
+const keeperPackages = "    - '@custody-fixture/client'\n    - '@custody-fixture/contract'\n";
+function reverseKeeperDevelopmentAdmission(bytes) {
+  const before = bytes.split(keeperBoundary);
+  assert.equal(before.length, 2);
+  const next = "\n- id: tooling.agent-execution.scripts\n";
+  const after = before[1].split(next);
+  assert.equal(after.length, 2);
+  assert.ok(after[0].startsWith("  dependencyMode: development\n"));
+  const previous = "    - '@anthropic-ai/claude-agent-sdk'\n    - '@opencode-ai/plugin'\n";
+  const current = previous.replace("    - '@opencode-ai/plugin'\n", keeperPackages + "    - '@opencode-ai/plugin'\n");
+  assert.equal(after[0].split(current).length - 1, 1, "exact Keeper TEST package admission and neighbours");
+  const predecessor = before[0] + keeperBoundary + after[0].replace(current, previous) + next + after[1];
+  assert.equal(sha256(predecessor), "0145e09d9079e3cdb6df896522de380f6f79a10af6dc8fcb18a9e5ff7ab0e6e2",
+    "retain the exact pre-Keeper source-policy bytes");
+  return predecessor;
+}
 // Reverse only the admitted D library and B compatibility amendments before
 // applying the unchanged historical source-policy byte oracles below.
 function reverseProviderImplementationAdmission(bytes) {
@@ -163,8 +180,25 @@ test("Source Dependencies uses schema v3 with root package and every workspace p
   assert.match(source, /"architecture\.source-dependencies", "--consumer", root, "--json"/u);
 });
 
-test("provider policy reversal rejects changed ownership and compatibility permissions", async () => {
+test("Keeper policy reversal rejects missing, duplicated, misplaced and production admissions", async () => {
   const current = await read("architecture/foundation/source-dependencies.yaml");
+  assert.doesNotThrow(() => reverseProviderImplementationAdmission(reverseKeeperDevelopmentAdmission(current)));
+  const client = "    - '@custody-fixture/client'\n";
+  const offset = current.indexOf(keeperBoundary);
+  const movedToBuiltins = current.slice(0, offset) + current.slice(offset).replace(keeperPackages, "")
+    .replace("    builtins:\n", "    builtins:\n" + keeperPackages);
+  const movedToOtherBoundary = current.replace(keeperPackages, "").replace("    packages: []\n", "    packages:\n" + keeperPackages);
+  const production = current.replace(keeperBoundary + "  dependencyMode: development\n", keeperBoundary + "  dependencyMode: runtime\n");
+  for (const mutant of [current.replace(client, ""), current.replace(client, client + client), movedToBuiltins,
+    movedToOtherBoundary, production, current.replace(client, client + "    - '@custody-fixture/unadmitted'\n"), current + "\n"]) {
+    assert.notEqual(mutant, current);
+    assert.throws(() => reverseKeeperDevelopmentAdmission(mutant));
+  }
+});
+
+test("provider policy reversal rejects changed ownership and compatibility permissions", async () => {
+  const current = reverseKeeperDevelopmentAdmission(await read("architecture/foundation/source-dependencies.yaml"));
+  assert.doesNotThrow(() => reverseProviderImplementationAdmission(current));
   const marker = "\n- id: contracts.provider-implementations\n";
   const offset = current.indexOf(marker);
   assert.ok(offset > 0);
@@ -242,7 +276,7 @@ test("stable31 managed bytes stay exact and the current Foundation source policy
       1
     ]
   ];
-  let currentSourcePolicyBytes = reverseProviderImplementationAdmission(await read("architecture/foundation/source-dependencies.yaml"));
+  let currentSourcePolicyBytes = reverseProviderImplementationAdmission(reverseKeeperDevelopmentAdmission(await read("architecture/foundation/source-dependencies.yaml")));
   for (const [text, count] of interactivePolicyAdditions) {
     assert.equal(currentSourcePolicyBytes.split(text).length - 1, count, "exact admitted interactive SourcePolicy insertion");
     currentSourcePolicyBytes = currentSourcePolicyBytes.replaceAll(text, "");

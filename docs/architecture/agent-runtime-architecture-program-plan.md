@@ -403,6 +403,98 @@ dependent runtime codec/adapter contracts are frozen. Native publishes technical
 facts, not that product policy. The old ten-receipt Darwin bound is not a generic
 native limit; reject unsupported profiles or receipt mappings before acquisition.
 
+#### DEV-only PostgreSQL/native join execution packet, 2026-12-09
+
+Selected for implementation within S1-NATIVE: two fault-only TEST cases join the
+existing ordinary engine and real PostgreSQL store to the native owner's private
+development fixture. This is an engineering test increment, not Linux production
+admission, a new ordinary profile, public Host wiring or completion of S1-NATIVE.
+Runtime keeps the seven ports and existing production source/exports unchanged.
+The native lane remains the sole writer of Keeper support, after its separately
+qualified finite-command runner increment; Keeper's draft stays unmerged.
+
+Keeper supplies an explicit configuration helper and a bounded, versioned
+original-close/report observer through `@custody-fixture/client/development-support`
+inside the existing private `client.tgz`. Its ordinary entrypoint and contract
+dependency stay unchanged. The observer owns parsing/correlation, preserves
+unknown write/output/cleanup facts, and supplies no rescue, cleanup action or
+Runtime product receipt. The native independent Docker oracle remains native-owned.
+The export retains exactly nine members and the existing 64 KiB client archive cap.
+
+Runtime's TEST reservation first returns an inert, validated native key. The
+existing store must durably retain it in preparation and the acknowledged claim
+before configuration creation or native acquisition. Case A waits for the
+original `init_result` for `original-start`, with `result=ok`, one actual child
+launch and the unchanged accepted deadline, then drops the Runtime start ACK.
+Original native stop/close is observed separately; physical cleanup never becomes
+`not_started`, `output_drain` or `process_group_closed`. Durable state remains
+`reconcile_required`, including the expected unresolved logical disposal. Duplicate
+submit and a fresh engine/store observation must retain one native attempt.
+Case B executes the real claim transaction's COMMIT and drops its reply at the
+client boundary. The original store's unknown-commit behavior must yield zero
+native configuration/acquisition/start despite positive durable readback.
+
+Delivery uses a Runtime-owned reusable TEST workflow pinned by immutable SHA in
+the qualified Keeper caller. Verify caller repository/workflow/run/attempt and
+the external artifact ID/ZIP digest/source tuple before use. Invoke Keeper's
+unchanged extractor in an exact sibling Keeper checkout; its source-tree-equals-HEAD
+guard remains mandatory. Runtime pins the client/contract, keeper/init and used
+payload/bootstrap bytes from qualified creation A independently of the current
+caller's whole source tree: a later caller-only commit must not create a circular
+A-to-B-to-C source pin. The `keeper-development-inputs-v1` fixture separates those
+`stablePayloads` from `imagePolicy: current-qualified-export`. Docker rebuilds
+produced different image identities with unchanged native bytes, so A's image is
+historical provenance, not an equality expectation. The current C export's exact
+image ID and image-tar SHA are immutable per-run inputs, authenticated by the
+current artifact/ZIP/source tuple. The original extractor verifies the export
+first; record this image binding before the original owner's image load and native
+qualification, then compare its load/inspection and fresh-relocation receipts
+with the frozen input before Runtime acquisition.
+The resulting evidence qualifies Runtime B against that exact C image only; it
+does not admit future images or production. Keep the same-run producer/consumer
+contract and all current source checks; do not introduce an expiring cross-run
+artifact dependency or claim Docker-image reproducibility.
+No new PAT, secret, broad permission or production dependency is required.
+
+The [creation inputs and retained manifest](../../packages/contexts/agent-execution/tests/fixtures/custody-keeper/inputs.json)
+pin the actual private SDK archives from Keeper `dd0850a07c7d9c295b418f455049c63676c65258`,
+qualified in [original run 48389802938/1](https://github.com/agent-teams-ai/custody-keeper/actions/runs/48389802938/attempts/1).
+The exact `0.0.0` catalog declarations use file overrides for those two private
+DEV packages. Their lockfile integrity and archive SHA values identify the bytes;
+this is not a registry release or a runtime dependency.
+
+The first actual joint [run 48393535095/1](https://github.com/agent-teams-ai/custody-keeper/actions/runs/48393535095/attempts/1)
+qualified Runtime `6e25450e2d2114518f3bce90849af20173597c2f` against Keeper
+`35693a94d85a32e4a65629107ebd28d4a3d0b58a`: both PostgreSQL/native cases passed
+without skips. That receipt retains its exact source and image tuple. The follow-up
+source-governance checks use the actual packed SPI observation from that Runtime
+source, reverse only the two DEV manifest declarations and the two TEST package
+permissions, and preserve all historical evidence/hash constants. A successor
+Runtime commit requires its own immutable caller and current joint qualification.
+
+Completion requires the original native gates and fresh relocation, exact installed
+SDK closure, both real PostgreSQL/native cases without skips, original event/close
+and cleanup evidence, durable replay assertions, and independent source review.
+Until those artifacts and runs exist, report source preparation only. Existing
+Runtime changed/fast/full, Darwin, PostgreSQL, documentation and admission gates
+retain their meaning. FMS package adoption remains an independent delivery.
+
+Production changes remain 0 lines. The initial estimate was 520–810 new
+handwritten TEST/CI lines across both owners, plus 50–80 relocated helper lines.
+The source candidate is larger: Runtime +762/−5 TEST/CI/configuration lines and
+Keeper support +432/−48, before the small pinned Keeper caller. Count the full
+gross additions conservatively; conceptual reuse is not a relocation discount.
+The main addition is the explicit source/payload/image provenance workflow and
+the native observer's correlation and filesystem rejection tests. Generated
+lockfiles, retained provenance, vendored bytes and documentation are excluded.
+The engineering estimate remains 2–4 days with prerequisites available; actual
+qualification and CI must close independently of that estimate.
+Expert scope scores: fitness U=7/10, reliability N=8/10, complexity C=6/10; estimate
+confidence is medium. The principal risks are report correlation, confusing
+physical cleanup with logical closure, and artifact provenance across source trees.
+Reject those failures explicitly; do not expand the production receipt contract
+or add another lifecycle owner to make this TEST pass.
+
 S3 owns broker executable behavior and its narrow credential/policy inputs;
 keeper owns that executable from launch. Do not TS-spawn a production broker
 and transfer it afterward. Broker stop/closed sockets do not prove cancellation

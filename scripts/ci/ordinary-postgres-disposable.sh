@@ -2,6 +2,10 @@
 # Called by CI with the already pinned PostgreSQL service's image.
 set -euo pipefail
 : "${POSTGRES_TEST_IMAGE:?Pinned PostgreSQL test image is required}"
+case "${ORDINARY_POSTGRES_QUALIFICATION:-ordinary}" in
+  ordinary|keeper-development) ;;
+  *) echo 'Unsupported ordinary PostgreSQL qualification selector' >&2; exit 1 ;;
+esac
 socket_dir=$(mktemp -d /tmp/ordinary-pa-pg-TEST-XXXXXXXX)
 container_name="ar-ordinary-pg-${socket_dir##*-}"
 cleanup() {
@@ -33,4 +37,20 @@ if [[ "$ready" != true ]]; then
 fi
 export ORDINARY_TEST_POSTGRES_URL="postgresql://postgres@localhost/postgres?host=$socket_dir"
 export ORDINARY_PA_TEST_POSTGRES_URL="$ORDINARY_TEST_POSTGRES_URL"
-node scripts/ci/run-ordinary-postgres.mjs
+case "${ORDINARY_POSTGRES_QUALIFICATION:-ordinary}" in
+  ordinary)
+    node scripts/ci/run-ordinary-postgres.mjs
+    ;;
+  keeper-development)
+    : "${CUSTODY_RUNTIME_EVIDENCE:?Original native evidence root is required}"
+    report="$CUSTODY_RUNTIME_EVIDENCE/runtime-postgres.tap"
+    node --test --test-concurrency=1 --test-reporter=tap \
+      packages/contexts/agent-execution/tests/features/contained-agent-turn/ordinary-keeper-postgres.integration.ts | tee "$report"
+    python3 - "$report" <<'PY'
+import pathlib, re, sys
+text = pathlib.Path(sys.argv[1]).read_text()
+for key, expected in [('tests', 2), ('pass', 2), ('fail', 0), ('cancelled', 0), ('skipped', 0), ('todo', 0)]:
+    assert re.findall(r'^# ' + key + r' (\d+)$', text, re.M) == [str(expected)], 'incomplete native/PG census: ' + key
+PY
+    ;;
+esac

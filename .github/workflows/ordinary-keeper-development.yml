@@ -1,0 +1,233 @@
+name: Ordinary Keeper development join
+
+on:
+  workflow_call:
+    inputs:
+      export_artifact_id:
+        type: string
+        required: true
+      export_artifact_digest:
+        type: string
+        required: true
+      export_source:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  native-postgres:
+    name: Actual PostgreSQL and original Keeper TEST join
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      EXPORT_ARTIFACT_ID: ${{ inputs.export_artifact_id }}
+      EXPORT_ARTIFACT_DIGEST: ${{ inputs.export_artifact_digest }}
+      CUSTODY_EXPORT_SOURCE: ${{ inputs.export_source }}
+    steps:
+      - name: Bind the actual caller attempt and immutable reusable source
+        id: identity
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = agent-teams-ai/custody-keeper
+          [[ "$EXPORT_ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]
+          mkdir -m 700 "$RUNNER_TEMP/ordinary-keeper-evidence"
+          cd "$RUNNER_TEMP/ordinary-keeper-evidence"
+          api="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY"
+          curl --fail --silent --show-error --max-time 30 --max-filesize 1048576 -H "Authorization: Bearer $GH_TOKEN" "$api/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT" > caller.json
+          curl --fail --silent --show-error --max-time 30 --max-filesize 1048576 -H "Authorization: Bearer $GH_TOKEN" "$api/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" > jobs.json
+          curl --fail --silent --show-error --max-time 30 --max-filesize 65536 -H "Authorization: Bearer $GH_TOKEN" "$api/actions/artifacts/$EXPORT_ARTIFACT_ID" > artifact.json
+          python3 - <<'PY'
+          import copy, json, os, re
+          from pathlib import Path
+          run, jobs, artifact = [json.loads(Path(name + '.json').read_text()) for name in ('caller', 'jobs', 'artifact')]
+          source = json.loads(os.environ['CUSTODY_EXPORT_SOURCE'])
+          expected = 'agent-teams-ai/custody-keeper'
+          assert set(source) == {'repository', 'run', 'attempt', 'checkout', 'head', 'tree'}
+          assert source['repository'] == run['repository']['full_name'] == run['head_repository']['full_name'] == expected
+          assert source['run'] == str(run['id']) == os.environ['GITHUB_RUN_ID']
+          assert source['attempt'] == str(run['run_attempt']) == os.environ['GITHUB_RUN_ATTEMPT']
+          assert run['path'] == '.github/workflows/native-fixture.yml'
+          assert source['head'] == run['head_sha'] and source['checkout'] == os.environ['GITHUB_SHA']
+          assert all(re.fullmatch('[a-f0-9]{40}', source[key]) for key in ('head', 'checkout', 'tree'))
+          prefix = 'agent-teams-ai/agent-runtime/.github/workflows/ordinary-keeper-development.yml@'
+          def revision(value):
+              selected = [item for item in value['referenced_workflows'] if item['path'].startswith(prefix)]
+              assert len(selected) == 1
+              item = selected[0]
+              sha = item['path'][len(prefix):]
+              assert re.fullmatch('[a-f0-9]{40}', sha) and item['sha'] == sha
+              assert item.get('ref', sha) == sha, 'a resolved branch/tag is not an immutable caller pin'
+              return sha
+          runtime = revision(run)
+          for mutation in ('moving-ref', 'wrong-sha', 'duplicate'):
+              changed = copy.deepcopy(run)
+              target = next(item for item in changed['referenced_workflows'] if item['path'].startswith(prefix))
+              if mutation == 'moving-ref': target['ref'] = 'refs/heads/main'
+              elif mutation == 'wrong-sha': target['sha'] = '0' * 40 if runtime != '0' * 40 else '1' * 40
+              else: changed['referenced_workflows'].append(copy.deepcopy(target))
+              try: revision(changed)
+              except AssertionError: pass
+              else: raise AssertionError('source binding mutant accepted: ' + mutation)
+          assert jobs['total_count'] <= 100
+          gate = [job for job in jobs['jobs'] if job['name'] == 'Native development fixture gate']
+          assert len(gate) == 1 and gate[0]['run_id'] == run['id'] and gate[0]['run_attempt'] == run['run_attempt']
+          assert gate[0]['head_sha'] == run['head_sha'] and gate[0]['status'] == 'completed' and gate[0]['conclusion'] == 'success'
+          digest = os.environ['EXPORT_ARTIFACT_DIGEST'].removeprefix('sha256:')
+          assert re.fullmatch('[a-f0-9]{64}', digest)
+          assert str(artifact['id']) == os.environ['EXPORT_ARTIFACT_ID'] and artifact['expired'] is False
+          assert artifact['digest'].removeprefix('sha256:') == digest
+          assert artifact['name'] == 'native-development-export-' + source['run'] + '-' + source['attempt']
+          assert str(artifact['workflow_run']['id']) == source['run'] and artifact['workflow_run']['head_sha'] == source['head']
+          Path('source.json').write_text(json.dumps(source, indent=2) + '\n')
+          Path('runtime-source.json').write_text(json.dumps({'repository': 'agent-teams-ai/agent-runtime', 'sha': runtime, 'bindingMutantsRefused': 3}) + '\n')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write('runtime_sha=' + runtime + '\nkeeper_checkout=' + source['checkout'] + '\nzip_sha256=' + digest + '\n')
+          PY
+          curl --fail --silent --show-error --location --max-time 120 --max-filesize 681574400 -H "Authorization: Bearer $GH_TOKEN" "$api/actions/artifacts/$EXPORT_ARTIFACT_ID/zip" -o "$RUNNER_TEMP/native-development.zip"
+
+      - name: Checkout the actual immutable Runtime workflow source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: agent-teams-ai/agent-runtime
+          ref: ${{ steps.identity.outputs.runtime_sha }}
+          path: runtime
+          persist-credentials: false
+      - name: Checkout the original Keeper extractor and qualification harness
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: agent-teams-ai/custody-keeper
+          ref: ${{ steps.identity.outputs.keeper_checkout }}
+          path: keeper
+          persist-credentials: false
+      - name: Select the original native-consumer Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v6
+        with:
+          node-version: '24.22.3'
+      - name: Select the original native-consumer pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v4
+        with:
+          version: '11.25.0'
+          run_install: false
+          package_json_file: keeper/client-fixture/package.json
+      - name: Verify the exact current export before loading or executing native assets
+        working-directory: keeper
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '${{ steps.identity.outputs.keeper_checkout }}'
+          python3 scripts/native-development-bundle.py extract "$RUNNER_TEMP/native-development.zip" '${{ steps.identity.outputs.zip_sha256 }}' "$RUNNER_TEMP/runtime-native-assets"
+      - name: Freeze stable payloads and the exact current image before any native effect
+        working-directory: runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '${{ steps.identity.outputs.runtime_sha }}'
+          python3 - <<'PY'
+          import hashlib, json, os, shutil
+          from pathlib import Path
+          assets = Path(os.environ['RUNNER_TEMP']) / 'runtime-native-assets'
+          fixture = Path('packages/contexts/agent-execution/tests/fixtures/custody-keeper')
+          pins = json.loads((fixture / 'inputs.json').read_text())
+          manifest = json.loads((assets / 'manifest.json').read_text())
+          assert pins['schema'] == 'keeper-development-inputs-v1' and pins['productionArtifact'] is False
+          assert pins['imagePolicy'] == 'current-qualified-export'
+          creation_bytes = (fixture / 'creation-export-manifest.json').read_bytes()
+          assert hashlib.sha256(creation_bytes).hexdigest() == pins['creation']['manifestSha256']
+          creation = json.loads(creation_bytes)
+          assert creation['source'] == pins['creation']['source']
+          assert manifest['source'] == json.loads(os.environ['CUSTODY_EXPORT_SOURCE'])
+          stable = pins['stablePayloads']
+          assert set(stable) == {'client.tgz', 'contract.tgz', 'keeper', 'init', 'payload.mjs', 'bootstrap.mjs'}
+          for name, expected in stable.items():
+              assert creation['files'][name] == expected
+              assert manifest['files'][name] == expected, 'stable qualified payload changed: ' + name
+          for name in ('client.tgz', 'contract.tgz'):
+              expected = stable[name]['sha256']
+              assert hashlib.sha256((assets / name).read_bytes()).hexdigest() == expected
+              assert hashlib.sha256((fixture / name).read_bytes()).hexdigest() == expected
+          receipt = Path(os.environ['RUNNER_TEMP']) / 'ordinary-keeper-evidence'
+          current_image = {'imageId': manifest['tuple']['imageId'], 'archive': manifest['files']['node-image.tar'],
+                           'artifactId': os.environ['EXPORT_ARTIFACT_ID'], 'externalZipSha256': '${{ steps.identity.outputs.zip_sha256 }}'}
+          (receipt / 'sdk-payload-binding.json').write_text(json.dumps({'creation': pins['creation'], 'currentSource': manifest['source'],
+              'stablePayloads': stable, 'currentImage': current_image, 'phase': 'before-owner-load-and-runtime-acquisition',
+              'productionRuntimeAdoption': False}, indent=2) + '\n')
+          with open(os.environ['GITHUB_ENV'], 'a') as output:
+              values = {'CUSTODY_RUNTIME_NATIVE_ROOT': str(assets), 'CUSTODY_RUNTIME_KEEPER_SHA256': manifest['keeperSha256'],
+                        'CUSTODY_RUNTIME_INIT_SHA256': manifest['tuple']['initSha256'], 'CUSTODY_RUNTIME_IMAGE_ID': manifest['tuple']['imageId'],
+                        'CUSTODY_RUNTIME_EVIDENCE': str(receipt), 'NATIVE_KEEPER_DOCKER': str(Path(shutil.which('docker')).resolve()),
+                        'NATIVE_KEEPER_CURL': str(Path(shutil.which('curl')).resolve())}
+              for key, value in values.items():
+                  assert '\n' not in value and '\r' not in value
+                  output.write(key + '=' + value + '\n')
+          PY
+      - name: Use the original fresh-worker preparation and verify its load against the frozen input
+        working-directory: keeper
+        shell: bash
+        run: |
+          set -euo pipefail
+          pnpm --dir client-fixture install --frozen-lockfile --ignore-scripts --engine-strict --strict-peer-dependencies
+          node client-fixture/tools/signed-node.ts
+          node client-fixture/fixtures/ef/d1a711d8772c2c7498c1710d7837552ef3fc0975/install-native-tools.ts "$RUNNER_TEMP/custody-ef-tools"
+          export EF_ARTIFACT_TOOLS_DIR="$RUNNER_TEMP/custody-ef-tools"
+          export NATIVE_KEEPER_EVIDENCE="$RUNNER_TEMP/ordinary-keeper-evidence/owner-relocation"
+          mkdir -m 700 "$NATIVE_KEEPER_EVIDENCE"
+          pnpm --dir client-fixture qualify --relocated-node-only "$RUNNER_TEMP/native-development.zip" '${{ steps.identity.outputs.zip_sha256 }}' "$EXPORT_ARTIFACT_ID" 2>&1 | tee "$RUNNER_TEMP/ordinary-keeper-evidence/owner-relocation.log"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          receipt = Path(os.environ['RUNNER_TEMP']) / 'ordinary-keeper-evidence'
+          binding = json.loads((receipt / 'sdk-payload-binding.json').read_text())
+          manifest = json.loads((Path(os.environ['CUSTODY_RUNTIME_NATIVE_ROOT']) / 'manifest.json').read_text())
+          owner = receipt / 'owner-relocation/ts-client'
+          loaded, summary, original = [json.loads((owner / name).read_text()) for name in ('loaded-image.json', 'summary.json', 'export-input.json')]
+          assert original['manifest'] == manifest and original['artifactId'] == binding['currentImage']['artifactId']
+          assert original['externalZipSha256'] == binding['currentImage']['externalZipSha256']
+          assert summary['status'] == 'passed' and summary['relocation'] is True and summary['nativeTests'] == 4
+          assert summary['originalPrivateStagingRemoved'] is True and summary['sourceStatus'] == ''
+          assert summary['head'] == manifest['source']['checkout'] and summary['tree'] == manifest['source']['tree']
+          assert loaded['loadPhase'] == summary['loadPhase'] == 'original_load_completed'
+          assert loaded['image']['Id'] == summary['nodeTuple']['imageId'] == binding['currentImage']['imageId']
+          assert loaded['image']['Os'] == 'linux' and loaded['image']['Architecture'] == 'amd64'
+          (receipt / 'owner-load-verification.json').write_text(json.dumps({'currentImage': binding['currentImage'],
+              'source': manifest['source'], 'loadPhase': loaded['loadPhase'], 'ownerNativeTests': 4, 'productionRuntimeAdoption': False}, indent=2) + '\n')
+          PY
+      - name: Select the Runtime build Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: runtime/.node-version
+      - name: Select the Runtime pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v4
+        with:
+          version: '11.18.0'
+          run_install: false
+          package_json_file: runtime/package.json
+      - name: Build the existing Runtime packages and typecheck the TEST bindings
+        working-directory: runtime
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm product:build
+          pnpm typecheck
+      - name: Restore the qualified native-consumer Node for the actual join
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v6
+        with:
+          node-version: '24.22.3'
+      - name: Run both real PostgreSQL and native fault cases without skips
+        working-directory: runtime
+        env:
+          POSTGRES_TEST_IMAGE: postgres:18.4-trixie@sha256:a02db8cac496f15b094798a38254f14d6e00741f709360e5e00bb6668ea31636
+          ORDINARY_POSTGRES_QUALIFICATION: keeper-development
+        run: bash scripts/ci/ordinary-postgres-disposable.sh
+      - name: Retain original source, SDK, native and PostgreSQL observations
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: runtime-keeper-development-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ordinary-keeper-evidence/
+          if-no-files-found: error
+          retention-days: 30

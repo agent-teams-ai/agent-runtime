@@ -1597,6 +1597,8 @@ boundaries:
     - '@agent-teams/runtime-security'
     - '@agentclientprotocol/sdk'
     - '@anthropic-ai/claude-agent-sdk'
+    - '@custody-fixture/client'
+    - '@custody-fixture/contract'
     - '@opencode-ai/plugin'
     - '@types/node'
     - '@types/pg'

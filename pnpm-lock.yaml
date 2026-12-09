@@ -98,6 +98,10 @@ catalogs:
       specifier: 4.6.7
       version: 4.6.7
 
+overrides:
+  '@custody-fixture/client': file:./packages/contexts/agent-execution/tests/fixtures/custody-keeper/client.tgz
+  '@custody-fixture/contract': file:./packages/contexts/agent-execution/tests/fixtures/custody-keeper/contract.tgz
+
 importers:
 
   .:
@@ -250,6 +254,12 @@ importers:
         specifier: 'catalog:'
         version: 4.4.3
     devDependencies:
+      '@custody-fixture/client':
+        specifier: file:tests/fixtures/custody-keeper/client.tgz
+        version: file:packages/contexts/agent-execution/tests/fixtures/custody-keeper/client.tgz
+      '@custody-fixture/contract':
+        specifier: file:tests/fixtures/custody-keeper/contract.tgz
+        version: file:packages/contexts/agent-execution/tests/fixtures/custody-keeper/contract.tgz
       '@types/pg':
         specifier: 'catalog:'
         version: 8.23.1
@@ -496,6 +506,14 @@ packages:
   '@babel/runtime@7.29.7':
     resolution: {integrity: sha512-Nq8OhGWiZIZGV6hLHoyAKLLcJihP/xFeBMGJoUrxTX2psI8dCifzLhZISFb+VWS3wFMRDmCGw5R+dOySCqPLhw==}
     engines: {node: '>=6.9.0'}
+
+  '@custody-fixture/client@file:packages/contexts/agent-execution/tests/fixtures/custody-keeper/client.tgz':
+    resolution: {integrity: sha512-lRJNXmH1bpXvlXNef9X3V3LXQN9eJyUB9fGptM1EsoRm79f7TUDXdueeUMaoksHUkhyTLNn1aNQnR3JGXUecOA==, tarball: file:packages/contexts/agent-execution/tests/fixtures/custody-keeper/client.tgz}
+    version: 0.0.0
+
+  '@custody-fixture/contract@file:packages/contexts/agent-execution/tests/fixtures/custody-keeper/contract.tgz':
+    resolution: {integrity: sha512-mOqC/uUssSNzkB1U0hyZJD9fyt0icuKuIPxTsLnbDQ/cOp3mBRn8O/RXaxUsYV63rEZ8OrwBZi8J24+uZJ1spg==, tarball: file:packages/contexts/agent-execution/tests/fixtures/custody-keeper/contract.tgz}
+    version: 0.0.0
 
   '@emnapi/core@1.11.2':
     resolution: {integrity: sha512-TC8MkTuZUtcTSiFeuC0ksCh9QIJ5+F21MvZ4Wn4ORfYaFJ/0dsiudv5tVkejgwZlwQ39jL9WWDe2lz8x0WglOA==}
@@ -2174,6 +2192,12 @@ snapshots:
       js-yaml: 4.3.1
 
   '@babel/runtime@7.29.7': {}
+
+  '@custody-fixture/client@file:packages/contexts/agent-execution/tests/fixtures/custody-keeper/client.tgz':
+    dependencies:
+      '@custody-fixture/contract': file:packages/contexts/agent-execution/tests/fixtures/custody-keeper/contract.tgz
+
+  '@custody-fixture/contract@file:packages/contexts/agent-execution/tests/fixtures/custody-keeper/contract.tgz': {}
 
   '@emnapi/core@1.11.2':
     dependencies:

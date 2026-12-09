@@ -1,0 +1,149 @@
+{
+  "schema": "closed-native-development-export-v1",
+  "productionArtifact": false,
+  "source": {
+    "repository": "agent-teams-ai/custody-keeper",
+    "run": "48389802938",
+    "attempt": "1",
+    "checkout": "07da8607298d0262588beeaefb1ec0d24b86a817",
+    "head": "dd0850a07c7d9c295b418f455049c63676c65258",
+    "tree": "a346b33138809f4c703399d4d7ae8ada20309e4c"
+  },
+  "abi": {
+    "host": {
+      "os": "ubuntu-24.04",
+      "arch": "x86_64",
+      "runnerImage": "20261129.29.1",
+      "loaderCache": {
+        "sha256": "e70987876889374de327e050a0fa554e5db6110271af39d19c84c1d4ce5e1f0b",
+        "bytes": 38396
+      }
+    },
+    "keeperElf": {
+      "interpreter": "/lib64/ld-linux-x86-64.so.2",
+      "needed": [
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ]
+    },
+    "guestInitElf": {
+      "interpreter": "/lib64/ld-linux-x86-64.so.2",
+      "needed": [
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ]
+    },
+    "compiler": "rustc 1.97.1 (8bab26f4f 2026-07-14)\nbinary: rustc\ncommit-hash: 8bab26f4f68e0e26f0bb7960be334d5b520ea452\ncommit-date: 2026-07-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.97.1\nLLVM version: 22.1.6\n",
+    "systemFiles": [
+      {
+        "soname": "ld-linux-x86-64.so.2",
+        "path": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+        "sha256": "5fc0940888e9d2e1a00e66d6b1a559c36364ee867683652e1074fa576952cc3f",
+        "bytes": 236616,
+        "elf": {
+          "interpreter": null,
+          "needed": []
+        }
+      },
+      {
+        "soname": "libc.so.6",
+        "path": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+        "sha256": "755a371e86cc9f564ab54f66140747700fb0a103f698f659f2060f707897e09a",
+        "bytes": 2129424,
+        "elf": {
+          "interpreter": "/lib64/ld-linux-x86-64.so.2",
+          "needed": [
+            "ld-linux-x86-64.so.2"
+          ]
+        }
+      },
+      {
+        "soname": "libgcc_s.so.1",
+        "path": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+        "sha256": "d93224d2b0dab4247598be683adca02f5cf00586f99c187579cd7e92058fb7cb",
+        "bytes": 183024,
+        "elf": {
+          "interpreter": null,
+          "needed": [
+            "libc.so.6",
+            "ld-linux-x86-64.so.2"
+          ]
+        }
+      }
+    ]
+  },
+  "tuple": {
+    "scope": "closed-node-document-test",
+    "productionArtifact": false,
+    "node": "24.22.3",
+    "typescript": "7.0.2",
+    "baseReference": "node:24.22.3-trixie-slim",
+    "officialVersionSource": "1274f3ee37d4d0e59d308ea25b83d9e21e4db862",
+    "baseDigest": "node@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4",
+    "imageId": "sha256:546bd5d334ba33470261b3673d51b207d93d7d472fd28b2bf19de697301afa64",
+    "bootstrapSha256": "7c84f560d14d014e42889c8c536d70e6b9e48161649ff301763bfd0f22e0c5a4",
+    "payloadSha256": "44dadecfe7e9cacb6b48d19a63a85e99c2642372b4bdbf9097aa78ec6d384a3e",
+    "expectedPayloadSha256": "44dadecfe7e9cacb6b48d19a63a85e99c2642372b4bdbf9097aa78ec6d384a3e",
+    "tiniSha256": "1fe3e09703d909f40d1f8347ad94bd1aa47db56cbd706530089322dbc859cb2e",
+    "initSha256": "da77ae24097ca3b98308acfb71442074e7dd68731ad3318f7d4eb747d1cc969a"
+  },
+  "packages": [
+    {
+      "name": "custody-fixture-client-0.0.0.tgz",
+      "sha256": "cda3b932a0abe2586e6a434cb4f4292955245b3572ed380f4fc4759fea3e66b6",
+      "bytes": 12196,
+      "integrity": "sha512-lRJNXmH1bpXvlXNef9X3V3LXQN9eJyUB9fGptM1EsoRm79f7TUDXdueeUMaoksHUkhyTLNn1aNQnR3JGXUecOA=="
+    },
+    {
+      "name": "custody-fixture-contract-0.0.0.tgz",
+      "sha256": "a85aaecc0439764ebd4ff09991302e90249a64024209b7474423bbee0fc323eb",
+      "bytes": 1693,
+      "integrity": "sha512-mOqC/uUssSNzkB1U0hyZJD9fyt0icuKuIPxTsLnbDQ/cOp3mBRn8O/RXaxUsYV63rEZ8OrwBZi8J24+uZJ1spg=="
+    }
+  ],
+  "keeperSha256": "ad33dfeb00771a5ed3cb783e23b6c19f70b19cfc8c1b19686808da64f14a33a6",
+  "files": {
+    "keeper": {
+      "sha256": "ad33dfeb00771a5ed3cb783e23b6c19f70b19cfc8c1b19686808da64f14a33a6",
+      "bytes": 3870536,
+      "mode": 493
+    },
+    "init": {
+      "sha256": "da77ae24097ca3b98308acfb71442074e7dd68731ad3318f7d4eb747d1cc969a",
+      "bytes": 2070936,
+      "mode": 493
+    },
+    "node-image.tar": {
+      "sha256": "c0b1eb81ca91ef2706747b94d152f860cf54890b3656c551cda74dced1c94904",
+      "bytes": 241443840,
+      "mode": 420
+    },
+    "payload.mjs": {
+      "sha256": "44dadecfe7e9cacb6b48d19a63a85e99c2642372b4bdbf9097aa78ec6d384a3e",
+      "bytes": 718,
+      "mode": 420
+    },
+    "bootstrap.mjs": {
+      "sha256": "7c84f560d14d014e42889c8c536d70e6b9e48161649ff301763bfd0f22e0c5a4",
+      "bytes": 4255,
+      "mode": 420
+    },
+    "client.tgz": {
+      "sha256": "cda3b932a0abe2586e6a434cb4f4292955245b3572ed380f4fc4759fea3e66b6",
+      "bytes": 12196,
+      "mode": 420
+    },
+    "contract.tgz": {
+      "sha256": "a85aaecc0439764ebd4ff09991302e90249a64024209b7474423bbee0fc323eb",
+      "bytes": 1693,
+      "mode": 420
+    },
+    "notices.txt": {
+      "sha256": "e37475c427b3d06f87d9751528a4cedce8efc28f983768847083f3c7ec4e679c",
+      "bytes": 235596,
+      "mode": 420
+    }
+  }
+}
