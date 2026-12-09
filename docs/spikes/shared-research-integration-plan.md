@@ -559,19 +559,29 @@ separate sandboxes, restricted database access, external monitoring and
 prior proof fragments; an earlier structured harness helped. Preserve
 hard boundaries and distinguish cognitive assistance from authority.
 
-[Freehand](https://arxiv.org/abs/2612.02442) is a valuable candidate
+[Freehand](https://arxiv.org/abs/2612.02442v1) is a valuable candidate
 minimal-harness comparison (shell, model-managed context and meter);
 its [public implementation](https://github.com/microsoft/FreeHand)
 explicitly does not sandbox commands by default. Reported performance
 benefit depends on model tier. It is not a replacement for our custody,
 permissions, durable operations, SDK or provider-specific harness.
-The [independent exploratory replication](https://news.sulat.com/2026/12/09/anthropic-unhobbling-agent-harnesses/)
+The [external exploratory reproduction](https://news.sulat.com/2026/12/09/anthropic-unhobbling-agent-harnesses/)
 uses 16 mock tickets and one run per cell, finds repetitive lookup costs
-but little booster effect. [Harness Sensitivity Audit](https://arxiv.org/abs/2612.06911)
+but little booster effect; it lacks the refund-history tool behind the
+original effect and the author discloses vendor ambassador affiliations.
+[Harness Sensitivity Audit](https://arxiv.org/abs/2612.06911v1)
 reports benefits from targeted retry guidance on empty data as well as
-harms from decoy tools. [Scaling Agent Systems](https://arxiv.org/abs/2512.08296)
+harms from decoy tools. [Scaling Agent Systems](https://arxiv.org/abs/2512.08296v3)
 and [MAST](https://papers.nips.cc/paper_files/paper/2025/hash/b1041e52d3be19f0a9bc491657488e4a-Abstract-Datasets_and_Benchmarks_Track.html)
 support testing task-dependent specialization, coordination and verification.
+The former's revision 3 covers 260 configurations across six benchmarks;
+its cross-validated fit is modest, not a universal team-sizing rule.
+[Harness Squared](https://arxiv.org/abs/2610.14224v1) reports improvements
+from task-specific harness edits with fixed model weights, but its
+[reference implementation](https://github.com/google-research/harness2)
+warns about unrestricted executor networking, disabled Codex sandboxing
+and possible benchmark-rubric exposure. It motivates a controlled comparison
+of optional guidance, not automatic production self-modification.
 None supplies our model/profile release admission or production capacity.
 The strongest common conclusion is calibration, not a universal
 "less structure is always better" rule.
@@ -582,7 +592,7 @@ The strongest common conclusion is calibration, not a universal
 | --- | --- | --- |
 | [Interactive TEST config](https://github.com/agent-teams-ai/agent-runtime/blob/7960ced3c4bd3d7d367ea42e311045c677c01ba4/experiments/interactive-provider-contract/src/claude/config.ts#L32-L48) | Prefix deny on Team/Task/TodoWrite/Agent/Cron/Schedule, explicit tool lists, empty setting sources, strict MCP | Keep bounded experiment; investigate explicit, authorized native skills/settings and tool semantics in a different admitted profile. No unrestricted host config or credentials. |
 | [Contained launch plan](https://github.com/agent-teams-ai/agent-runtime/blob/7960ced3c4bd3d7d367ea42e311045c677c01ba4/packages/contexts/agent-execution/src/features/contained-agent-turn/adapters/outbound/claude-agent-sdk/claude-agent-sdk-launch-plan.ts#L168-L209) | Read/write allowlists, one maximum turn, no session persistence, fail-closed sandbox | Frozen contained-turn guarantee. Do not edit or generalize to ordinary execution. Confirm active ordinary reachability/defaults do not inherit contained-only restrictions as accidental cognitive policy. |
-| [Interactive owner](https://github.com/agent-teams-ai/agent-runtime/blob/7960ced3c4bd3d7d367ea42e311045c677c01ba4/packages/contexts/agent-execution/src/features/interactive-agent-session/application/use-cases/interactive-session-owner.ts#L142-L180) | Owner pump claims one input, commits identity before handoff; only content reaches submit; rejects ambiguous disposition | This is intentional, not redundant LLM orchestration. A successor steering capability needs its own precise admission and reconciliation mapping, not another unkeyed submit. |
+| [Interactive owner](https://github.com/agent-teams-ai/agent-runtime/blob/7960ced3c4bd3d7d367ea42e311045c677c01ba4/packages/contexts/agent-execution/src/features/interactive-agent-session/application/use-cases/interactive-session-owner.ts#L142-L180) | Owner pump claims one input, commits identity before handoff; submit receives input/operation identity and content; classifies uncertain handoff rather than redispatching | This is intentional, not redundant LLM orchestration. A successor steering capability needs its own precise admission and reconciliation mapping, not another unkeyed submit. |
 | [OpenCode integration](../architecture/opencode-integration.md#capability-authority) | ACP owns input/cancel when negotiated; native for history/children/reconciliation; no two mutation authorities | Existing design prevents double dispatch. A richer protocol changes capability mapping only via existing owners; do not route an unknown ACP mutation to native as fallback. |
 | [Capacity plan](../architecture/capacity-admission-delivery-plan.md) | Technical control budget, durable time, fairness, parent/child permit deadlock protection | Existing resource safety mechanisms are counterevidence to "budget blind runtime"; the remaining question is model-visible advisory facts and measured completion, not a new allocator. |
 
@@ -738,3 +748,39 @@ behavior change. Retain exact negative evidence, accepted safety and
 durability boundaries, frozen contained-turn, public SPI ownership,
 Foundation-first and release qualification. No live experiment executed,
 implementation assigned, new SDK/service selected or acceptance gate added.
+
+### Local follow-through: exact-profile evidence first
+
+Use the existing S1-S5, interactive and C0-C3 owning plans; the matching
+Orchestrator research matrix is the cross-product disposition list. Before
+proposing any code, read the actual selected composition and identify the
+exact installed provider tuple. Record launch argv and effective config
+without credentials, provider capability evidence, actual exposed tools,
+enforced permission profile, observed handoff/control semantics, and
+which owner persists each result. Compare the ordinary path separately
+from TEST and frozen contained-turn. Absence of a field in one SPI is not
+proof of a missing provider-native behavior. Mark a missing route as
+unsupported or unobserved, never simulated success.
+
+The first model-free evidence should identify exact selected defaults
+(NH-01/02/03), actual context/tool contributions and diagnostics
+(NH-06/08/12/13), and a trace of lifecycle boundaries and control costs
+(NH-04/07). Reuse the existing negative fixtures for stale generations,
+unknown handoffs, scope, child effects and cancellation. Only then consider
+the paired task corpus from NH-05 and the Orchestrator plan to determine
+whether optional cognitive changes help or harm (NH-09/10/11). No new
+release gate, live provider run or automatic upgrade is implied.
+
+The vendor prompt/harness audit commands described in the original article
+can serve as optional advisory source inspection on disposable sanitized
+input, with reviewed exact tool versions and authorized account. They were
+not executed here; a tool-generated suggestion is not proof of regression.
+In particular, never apply edits to frozen contained-turn, accepted ADRs,
+effective authorization, custody, resource enforcement or executing release
+identities automatically. For adaptive guidance, compare a reviewed static
+change and a proposed change using existing module/extension and consumer
+qualification routes; include the cost of the proposing and probing models,
+retain rejected edits and independently verify the selected result. Do not
+build an agent-controlled activation path, another policy engine or a new
+harness owner. Keep Foundation-first, native capabilities and the independent
+SDK/lifecycle boundaries intact.
