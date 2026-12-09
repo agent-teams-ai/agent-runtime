@@ -165,6 +165,9 @@ control what is accepted or implemented. A proposal merge changes neither.
   accepts the scoped persistent Claude successor, durable input/control owner
   and synthetic-first C checkpoint; implementation/adoption remain pending and
   contained-turn authority is unchanged.
+- [ADR-0092: Provider implementation workspace library](0092-provider-implementation-workspace-library.md)
+  selects the provider implementation workspace package and scoped native adoption;
+  implementation and qualification remain separately evidenced.
 - [ADR-0104: Portable Continuation Context Application Design](0104-portable-continuation-context-application-design.md)
   accepts the bounded technical semantics for future no-turn application to a
   fresh continuation target. The current API is unsupported for that capability;
