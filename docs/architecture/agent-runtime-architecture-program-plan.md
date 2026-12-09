@@ -102,6 +102,17 @@ The provider and context choices remain capability- and evidence-specific.
 No universal agent loop, new SPI, model-visible budget service, general
 steering protocol or benchmark framework is selected here.
 
+The [ten-pass follow-up](../spikes/shared-research-integration-plan.md#ten-pass-critical-follow-up-2026-12-09)
+further compares independent harness studies and provider protocol semantics.
+It records the exact contained-only one-turn/tool restrictions as deliberate
+and the actual interactive claim-before-handoff path. Inspect the active
+ordinary profile and actual native inputs before generalizing them.
+Candidate follow-up includes provider-specific steering/queue/stop probes,
+resource countdown reconciliation, effective tool/context inventory and
+paired behavioral evaluations. The review lowers the foundation-related
+feedback risk to 4/10, not a proposal to reduce ecosystem scope. It adds
+no implementation card or qualification gate.
+
 ## Greenfield follow-through, 2026-10-26
 
 The [greenfield foundation plan](agent-runtime-greenfield-foundation-plan.md)

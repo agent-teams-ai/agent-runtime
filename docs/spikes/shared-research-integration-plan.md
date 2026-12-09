@@ -533,3 +533,207 @@ Preserve all accepted safety and architecture boundaries, stable contracts,
 provider qualification and frozen evidence. No implementation, live
 credentialed run, new contract, release gate or new repository is authorized.
 
+## Ten-pass critical follow-up (2026-12-09)
+
+Advisory follow-up to the initial NH review; companion to
+[Orchestrator PR #171](https://github.com/agent-teams-ai/agent-teams-orchestrator/pull/171).
+The Orchestrator integration plan contains the full thirteen-risk matrix,
+ten source/architecture/evidence passes and common evaluation protocol.
+The Runtime-specific application of those passes is below. These are
+ten analytical passes by one AI-assisted reviewer, not ten independent
+reviewers, provider experiments or implemented conformance tests.
+Inspected Runtime main `7960ced3c4bd3d7d367ea42e311045c677c01ba4` and
+Orchestrator main `e53033ba354cb7d312a15e2d409695b46f641e01`; external
+documentation read 2026-12-09. Current public protocol descriptions do
+not qualify a pinned installed adapter. No live account or expenditure
+was used.
+
+### R1/R2 — Verify the external claim and opposing evidence
+
+The [Unhobbling article](https://claude.dev/blog/unhobbling-agent-harnesses/)
+and [underlying large team experiment](https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/)
+do not compare security-equivalent production runtimes. Their larger Lean
+run retained a lead/helper hierarchy, an independently checked proof,
+separate sandboxes, restricted database access, external monitoring and
+prior proof fragments; an earlier structured harness helped. Preserve
+hard boundaries and distinguish cognitive assistance from authority.
+
+[Freehand](https://arxiv.org/abs/2612.02442) is a valuable candidate
+minimal-harness comparison (shell, model-managed context and meter);
+its [public implementation](https://github.com/microsoft/FreeHand)
+explicitly does not sandbox commands by default. Reported performance
+benefit depends on model tier. It is not a replacement for our custody,
+permissions, durable operations, SDK or provider-specific harness.
+The [independent exploratory replication](https://news.sulat.com/2026/12/09/anthropic-unhobbling-agent-harnesses/)
+uses 16 mock tickets and one run per cell, finds repetitive lookup costs
+but little booster effect. [Harness Sensitivity Audit](https://arxiv.org/abs/2612.06911)
+reports benefits from targeted retry guidance on empty data as well as
+harms from decoy tools. [Scaling Agent Systems](https://arxiv.org/abs/2512.08296)
+and [MAST](https://papers.nips.cc/paper_files/paper/2025/hash/b1041e52d3be19f0a9bc491657488e4a-Abstract-Datasets_and_Benchmarks_Track.html)
+support testing task-dependent specialization, coordination and verification.
+None supplies our model/profile release admission or production capacity.
+The strongest common conclusion is calibration, not a universal
+"less structure is always better" rule.
+
+### R3 — Inventory the exact paths, not just the public API
+
+| Source at inspected main | Observed restriction / mechanism | Disposition |
+| --- | --- | --- |
+| [Interactive TEST config](https://github.com/agent-teams-ai/agent-runtime/blob/7960ced3c4bd3d7d367ea42e311045c677c01ba4/experiments/interactive-provider-contract/src/claude/config.ts#L32-L48) | Prefix deny on Team/Task/TodoWrite/Agent/Cron/Schedule, explicit tool lists, empty setting sources, strict MCP | Keep bounded experiment; investigate explicit, authorized native skills/settings and tool semantics in a different admitted profile. No unrestricted host config or credentials. |
+| [Contained launch plan](https://github.com/agent-teams-ai/agent-runtime/blob/7960ced3c4bd3d7d367ea42e311045c677c01ba4/packages/contexts/agent-execution/src/features/contained-agent-turn/adapters/outbound/claude-agent-sdk/claude-agent-sdk-launch-plan.ts#L168-L209) | Read/write allowlists, one maximum turn, no session persistence, fail-closed sandbox | Frozen contained-turn guarantee. Do not edit or generalize to ordinary execution. Confirm active ordinary reachability/defaults do not inherit contained-only restrictions as accidental cognitive policy. |
+| [Interactive owner](https://github.com/agent-teams-ai/agent-runtime/blob/7960ced3c4bd3d7d367ea42e311045c677c01ba4/packages/contexts/agent-execution/src/features/interactive-agent-session/application/use-cases/interactive-session-owner.ts#L142-L180) | Owner pump claims one input, commits identity before handoff; only content reaches submit; rejects ambiguous disposition | This is intentional, not redundant LLM orchestration. A successor steering capability needs its own precise admission and reconciliation mapping, not another unkeyed submit. |
+| [OpenCode integration](../architecture/opencode-integration.md#capability-authority) | ACP owns input/cancel when negotiated; native for history/children/reconciliation; no two mutation authorities | Existing design prevents double dispatch. A richer protocol changes capability mapping only via existing owners; do not route an unknown ACP mutation to native as fallback. |
+| [Capacity plan](../architecture/capacity-admission-delivery-plan.md) | Technical control budget, durable time, fairness, parent/child permit deadlock protection | Existing resource safety mechanisms are counterevidence to "budget blind runtime"; the remaining question is model-visible advisory facts and measured completion, not a new allocator. |
+
+Inventory the real installed launch arguments, effective config source,
+native capability discovery, supported effort and context defaults, operation
+route and ownership. Search-index misses do not prove no alternate path.
+Compare current active ordinary path, interactive slice and frozen contained
+as different guarantees; never modify frozen evidence to make a baseline
+match. The actual product path must be observed before labeling a universal
+limitation.
+
+### R4 — Provider capability semantics, especially steering
+
+| Interface / evidence | Documented or observed semantics | Required exact-profile probe (proposed) |
+| --- | --- | --- |
+| Codex App Server [turn/steer](https://learn.chatgpt.com/docs/app-server) | Appends input to expected active turn, not a new turn or config override; no active turn rejects | Long tool, changed/stale expected turn, interrupt racing result, lost RPC ACK; correlate the product generation and native turn; measure incorporation separately from ACK. |
+| Claude SDK [retained streaming/interrupt result](macos-claude-agent-sdk-conformance-results.md#interrupt-and-abort-observations) | In the tested tuple interrupt stopped current turn but a queued second message still executed; no public cancel-queued argument | Distinguish queue insert, turn delivery, interrupt current, stop all and physical cleanup; ensure a stopped product Run cannot wake from an already queued input. |
+| Claude Managed Agents [events](https://platform.claude.com/docs/en/managed-agents/events-and-streaming) | Different session API; interrupt processing can wait for tool completion; open workflow runs have distinct behavior | Not a claim about local Agent SDK. If separately selected, qualify workflow/thread closure and processed-event identity; do not infer full stop from idle or interrupt acknowledgement. |
+| [ACP v1](https://github.com/agentclientprotocol/agent-client-protocol/blob/main/docs/protocol/v1/prompt-turn.mdx) | Prompt turn is a full interaction, next prompt after turn; cancel is a notification with eventual cancelled outcome | Test supported extensions and fallback separately; cancel receipt is not physical cleanup. |
+| [ACP v2 migration](https://github.com/agentclientprotocol/agent-client-protocol/blob/main/docs/protocol/v2/migration.mdx) | Prompt insertion acknowledgement/message ID and foreground state separate; background work may continue after idle; inserted prompt and cancel semantics differ | Pin protocol negotiation and actual adapter support; race insert/cancel/reconnect, replay idempotency, stale generation and background work. No automatic upgrade. |
+| OpenCode native vs ACP | Our ownership plan is explicit; native exact history may aid reconciliation | Probe actual selected binary/adapter; do not assume ACP v2 or third-party extension support from product name. No second mutation route. |
+
+Do not force a common lowest-denominator agent loop or introduce a second
+steering SPI. Distinguish unsupported, accepted/inserted, queued, applied
+where actually observed, not delivered, unknown and stopped. These are
+possible semantics to compare in the existing owner contract, not a
+new agreed enum. Preserve principal provenance and receiver authorization.
+Prior child/roster/abort evidence remains a hard counterexample to a
+blanket "enable native subagents" recommendation.
+
+### R5 — Resource accuracy, time and continuation
+
+[Claude task budgets](https://platform.claude.com/docs/en/build-with-claude/task-budgets)
+are native task-level pacing; provider countdown can be distorted by
+decrementing remaining while resending history. [Effort](https://platform.claude.com/docs/en/build-with-claude/effort)
+is a model-specific control, not a common exact token count.
+[Managed session budgets](https://platform.claude.com/docs/en/managed-agents/budgets)
+have a session-level budget stop and allow settlement events; thread stop
+and session stop need not match. None is assumed available on subscription
+or CLI providers. Avoid mirroring a vendor countdown without evidence.
+
+Inspect runtime input/usage mapping, native config, model-specific
+context size, measured vs estimated spend, cached/reasoning tokens,
+queue/active/wait time, deadlines and the ownership of allowance.
+A child must not independently spend the parent's entire reserved allowance;
+a waiting parent must not deadlock the only permit required for its child
+(existing C0-C3 obligations). A local monotonic timer after restart is not
+the previous elapsed time, and provider usage may arrive after a stop.
+No exposure of commercial credentials or foreign balance.
+
+Test same enforced deadline/cost envelope with native meter, no advisory
+meter, accurate advisory signal, stale/undersized signal and double-debit
+negative. Record actual Work progress and whether a durable eligible
+continuation exists, not whether the model says it will resume. Distinguish
+turn completion, budget stop, context exhaustion, human stop, refusal,
+tool failure, approval wait, unknown effect, and technical cleanup.
+A human stop is never overridden to improve success statistics.
+Do not introduce a global timer, quota store, mandatory clock prompt or
+generic effort abstraction without demonstrated need.
+
+### R6/R7 — Context, tool discovery and isolation
+
+[Native context mechanisms](https://platform.claude.com/docs/en/agents-and-tools/tool-use/manage-tool-context)
+address different pressures: initial tool schemas, tool-result roundtrips,
+cache reuse and old tool-result blocks. Inspect actual injected segments,
+required content and native compaction/skills instead of inferring from
+AGENTS or docs. The experiment's empty settings sources intentionally
+exclude ambient host settings; review admitted consumer-owned contributions,
+not automatic exposure to personal filesystem configuration. Measure
+model-visible context and token/cache effects without leaking raw prompt,
+secrets or private reasoning. Do not replace native session history with
+a second transcript or count provider cache as reusable memory. Preserve
+Orchestrator semantic context, current scope, provenance and deletion.
+
+The [AgentDojo study](https://arxiv.org/abs/2406.13352) and our scoped
+Claude child-effect evidence justify keeping genuine boundaries for
+general tools. Compare native scratch/analysis, narrow typed tools,
+native discovery, and a scoped catalog with decoys; determine overlap
+by semantics rather than names. Qualify tool selection and capability
+visibility separately from effective authorization, receiver enforcement,
+egress/custody and actual effect. Test stale tool descriptors during hot
+update, missing required tool, invalid args, explicit error vs empty
+success, revoked scope, duplicated effect and untrusted returned content.
+No arbitrary shell/SQL access to canonical product or runtime state;
+a generic script must still cross each owning effect boundary.
+
+### R8/R9 — Product coordination and fleet/reuse trade-offs
+
+NH-04/09/10/11 are mainly Orchestrator-owned, not provider SPI policy.
+Preserve configurable user workflow, valid independent review, deterministic
+tests, technical child authority and Run occupancy. Compare naturally
+independent tasks and dependency-heavy sequential tasks at the same
+aggregate budget. Count duplicate parent work, correlated findings,
+handoff and join cost. Distinguish agent-created scratch plans from
+approved product plan revisions. Runtime technical success remains
+distinct from Work completion. No fixed delegation or reviewer count.
+
+Foundation-first and standalone reusable libraries are deliberate.
+[NH-07](../architecture/agent-runtime-greenfield-foundation-plan.md)
+concerns time to empirical feedback, not a need to shrink the foundation.
+Measure cold installation, Host boot, session attach, handoff, provider
+inference, tool duration, event/receipt overhead, stop/cleanup and idle
+resource cost separately. Include actual local/server role profiles and
+bounded concurrent workloads, not identity count or synthetic-only
+capacity as deployment evidence. Compare with the same model, release,
+effective security envelope, hardware, context and task. Reuse existing
+fixtures and earliest admitted real consumers. Avoid duplicate harness
+implementations to run benchmarks; retain S1-S5 and C0-C3 scope separation.
+No new dependency or release gate.
+
+### R10 — Evidence plan and updated dispositions
+
+The [shared research evaluation method](https://github.com/agent-teams-ai/engineering-research/blob/7817b6bb1383bf7b6ae0809d13a2777ef069b0b7/docs/methodology/evaluation-methodology.md)
+and [agent eval methodology](https://www.anthropic.com/research/demystifying-evals-for-ai-agents)
+support separating observed environment state from transcript claims.
+Begin with model-free inventory and adversarial conformance; use existing
+provider/consumer tests. Then propose a paired bounded pilot using
+disposable task snapshots, independent oracles, unchanged-harness repeats
+and same model/version/effort/tools/grants/limits. Compare native,
+Runtime and minimal admitted Orchestrator; only then ablate individual
+cognitive interventions. Whole-profile comparison if guarantees differ.
+Include weaker and frontier profiles where authorized; don't average
+over provider-specific behavior. Include all failed, timeout, unsupported,
+stopped and unknown cases in denominators. Retain negative safety outcomes,
+success and cost/time per successful task, provider usage, latency and
+uncertainty; report paired differences clustered by task, not each retry
+as independent. Decide minimum meaningful effect before confirmation,
+size follow-up from pilot and approved budget, and avoid using holdout
+results to tune the harness. Do not demand universal "native parity" as
+a gate: stronger security/durability can justify measured overhead.
+
+| Risk | Latest conditional severity / confidence | Runtime action for later review, not implementation |
+| --- | --- | --- |
+| NH-01 | 8/10 / medium | Confirm profile reachability and per-capability semantics; retain TEST and contained restrictions; qualify allowed child/scratch behavior. |
+| NH-02 | 7/10 / medium | Inspect actual native resource mapping, freshness, double-counting and safe stop/continuation. |
+| NH-03 | 7/10 / medium-high scoped evidence | Exact-version steering/insertion/cancel probes; no assumption a provider implements the latest ACP version. |
+| NH-04 | 7/10 / medium | Trace external activation vs native turn; optimize redundant work only at existing owner seams. |
+| NH-05 | 8/10 / high within reviewed scope | Find existing matched evidence; propose pilot with independent outcomes, not another evaluator service. |
+| NH-06 | 6/10 / medium-low | Inspect effective context; avoid repeated native summary, retain required semantic provenance and disclosure. |
+| NH-07 | 4/10 / medium | Preserve foundation and reusable SDKs; measure feedback cycle and use admitted consumers in parallel. |
+| NH-08 | 6/10 / medium-low | Inventory overlapping tool definitions, test authorized discovery and scratch tooling; no product DB bypass. |
+| NH-09 | 6/10 / medium | Distinguish mandatory authority and verification from optional quality review; test targeted retry vs redundant unchanged checks. |
+| NH-10 | 5/10 / medium | Preserve native planning and explicit selected product workflow; no second plan engine. |
+| NH-11 | 2/10 / high counterevidence | No forced hierarchy established; preserve technical child distinction and user-selected Teams. |
+| NH-12 | 6/10 / low | Audit actual prompt/skills/effort and default instructions for each exact model/profile; remove only demonstrably redundant cognitive rules. |
+| NH-13 | 6/10 / low | Test native diagnostics, missing dependency, empty success, and no-progress reports reaching owning Work; no fake terminal truth or automatic loops. |
+
+The follow-up supersedes only the earlier severity estimates, not an
+accepted ADR or delivery scope. Native capability restrictions in scoped
+profiles are confirmed; harm to general ordinary execution is conditional.
+We have not established a current production anti-pattern requiring a
+behavior change. Retain exact negative evidence, accepted safety and
+durability boundaries, frozen contained-turn, public SPI ownership,
+Foundation-first and release qualification. No live experiment executed,
+implementation assigned, new SDK/service selected or acceptance gate added.

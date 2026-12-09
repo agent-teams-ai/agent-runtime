@@ -33,7 +33,9 @@ export function compatibility(config: ClaudeConfig): string {
 // this TEST-only profile; it is not a provider-wide production policy. Before
 // reusing it, distinguish native scratch/planning and technical child tools
 // from canonical product coordination. Keep child authority, effect receipts,
-// budgets, cancellation and cleanup qualification. See the native-harness
+// budgets, cancellation and cleanup qualification. Empty settingSources is
+// intentional isolation; investigate admitted skills/settings without ambient
+// host config. See the ten-pass native-harness
 // calibration review in docs/spikes/shared-research-integration-plan.md.
 export function validConfig(c: ClaudeConfig): boolean {
   return !!(c.sessionRef && c.trustedBinding && c.accountBinding && c.configRevision && c.model && c.cwd.startsWith('/') &&

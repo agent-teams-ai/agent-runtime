@@ -9,7 +9,9 @@ export type Reply<T> = {readonly ok: true; readonly value: T} | Failure;
 // Research NH-02 (2026-12-09): this scoped SPI has no explicit model-facing
 // resource signal. Investigate native/profile and consumer delivery first;
 // technical limits, estimated usage and authoritative allowance are distinct.
-// No new budget owner or contract is implied. See the calibration review in
+// Native task-budget countdowns can be double-decremented; stop and durable
+// continuation are distinct. No new budget owner or contract is implied.
+// See the ten-pass calibration review in
 // docs/spikes/shared-research-integration-plan.md.
 export type Input = {readonly inputId: string; readonly operationRef: string; readonly content: string};
 /** Consumption of stdin/SDK input is not provider acceptance or terminal completion. */
