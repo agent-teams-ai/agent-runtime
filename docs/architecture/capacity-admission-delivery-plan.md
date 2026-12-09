@@ -303,6 +303,99 @@ do not add a port, allocator, package, production capacity claim or independent
 S1-S5 prerequisite. C0's scope inventory remains the basis for implementation
 sizing; C1-C3 and ordinary runtime work are counted once.
 
+## C0 current-source inventory, 2026-12-09
+
+This inventory records the existing owners and uncovered joins at
+[Runtime source `fd4c9b7`](https://github.com/agent-teams-ai/agent-runtime/tree/fd4c9b7d16a9363303c6f32fe188970d61c8cd6a),
+tree `6bdd59cdda382cd5a45a7a988cab002ebcf35047`. It does not admit a capacity
+implementation or complete C0's policy selection. [PR #177](https://github.com/agent-teams-ai/agent-runtime/pull/177)
+delivered this plan at `3579351f837a9f262b0983a6b1b8df61fc464e7d`;
+[PR #264](https://github.com/agent-teams-ai/agent-runtime/pull/264) added the fleet
+acceptance refinement at `e7fa39a169277089fc10dbe6f679d49f537c9539`.
+Neither delivered an allocator. The accepted Stage K results above remain
+single-host PostgreSQL model evidence without real worker execution.
+
+### Source and profile checkpoint
+
+| Input at the reviewed source | Exact retained identity or scope |
+| --- | --- |
+| FMS [active profile](../../architecture/feature-module-standard/candidate-profile.json) | Binds `.github`'s immutable v1 authority document `docs/architecture/feature-module-standard/v1.md`: Git blob `d0bfff2033faf544fe65268c1dcdfd524d093015`, SHA-256 `851653f96643cf0466b67ab22963661976b00de44840fa3144a48a8c054f95fa`. Existing scoped adoption does not admit a capacity feature. |
+| CMS [consumer profile](../../architecture/get-modular/consumer-profile.json) | Binds `get-modular`'s standard document `docs/architecture/common-assembly.md` at `b70ba39304ac71964175c42a77309406a7c30ca2`, document SHA-256 `11a389b223506dc303fa986a7a37350b847013d85beb2de9d74cb8c97363e824`. The profile's owner/scope remains authoritative. |
+| [Workspace catalogue](../../pnpm-workspace.yaml) | Core/Assembly `0.6.0`, resources `0.2.0`, development conformance `0.4.0`, TypeScript `7.0.2`. No package or standard migration is part of this inventory. |
+| [Repository tooling](../../package.json) | Foundation `1.7.2`, Docs Protocol `0.6.2`, organization Docs adapter `0.3.2`, pnpm `11.18.0`; default Node `26.11.1` in `.node-version`. These are observed consumer pins, not a freshness or qualification claim. |
+
+The [capacity readiness record](readiness.md#capacity-and-control-plane-scaling)
+still leaves the production allocator and lease monitor unqualified. At this
+source, production `packages/` contains no `ExecutionCapacityPort` or
+`CapacityLeaseMonitor` implementation. The [ordinary dependency contract](https://github.com/agent-teams-ai/agent-runtime/blob/fd4c9b7d16a9363303c6f32fe188970d61c8cd6a/packages/contexts/agent-execution/src/features/contained-agent-turn/application/ordinary-ports.ts)
+still enumerates seven dependencies. Its provider tuple is
+`ordinary-codex-macos-arm64-0.153.4-v1`; a separate Linux/native fixture cannot
+silently widen that tuple. The [interactive session model](https://github.com/agent-teams-ai/agent-runtime/blob/fd4c9b7d16a9363303c6f32fe188970d61c8cd6a/packages/contexts/agent-execution/src/features/interactive-agent-session/domain/session.ts)
+has finite per-session input, event, interaction and command limits. Those
+limits are useful existing owner behavior, not tenant-wide resource admission.
+
+### Quota, debit and release inventory
+
+The rows distinguish reusable current mechanisms from the missing capacity
+join. A timeout or an absent row supplies none of the release evidence below.
+
+| Resource / authoritative owner | Current unit, scope and transaction | Debit and release evidence | Remaining C0 / implementation input |
+| --- | --- | --- | --- |
+| Pending intent / Agent Execution | Interactive `SessionLimits` bounds queued inputs, input/event bytes, events, interactions and commands per session; the session store owns revision CAS. | Existing session records retain their own identities and outcomes. They are not a global/tenant capacity debit. | Name aggregate pending count/bytes, bounded ingress and payload references, and atomic cancellation/expiry accounting with the original admission receipt. |
+| Active resource vector / capacity adapter, bound by Agent Execution | ADR-0001 assigns pool truth and reservation lease to the adapter; no production allocator is materialized at this source. | Pending-to-active grant must retain the original reservation/fence; `reclaim_pending` remains charged until exact fencing acknowledgement or qualified quarantine. | Select the first actual pool/vector and policy revision; identify the existing worker/custody join before claiming active limits. |
+| Process, output and workspace / existing execution and custody owners | Ordinary `reserve/start/close`, output drain and process-group closure are distinct from logical operation admission. | Original process/custody receipts establish their own disposition; queue deletion, lease expiry and a capacity counter do not establish physical release. | Map each selected resource to its actual release receipt and retained uncertain obligation; no second process or native custody owner. |
+| Operation receipts and terminal guards / existing operation owner | The [ordinary PostgreSQL store](https://github.com/agent-teams-ai/agent-runtime/blob/fd4c9b7d16a9363303c6f32fe188970d61c8cd6a/packages/contexts/agent-execution/src/features/contained-agent-turn/adapters/outbound/postgres/ordinary-postgres-store.ts) provides scoped command uniqueness, semantic fingerprint checks, revision CAS and unknown-commit readback. | Exact duplicate/conflict/unknown semantics are reusable; they do not implement capacity accounting or a capacity receipt GC horizon. | Bind admission receipts, terminal guards and their storage debit to the accepted retry/restore/provider-replay horizon. Unknown outcome remains charged where release is unproved. |
+| Provider allowance / existing Provider Access and receiving policy owners | [ADR-0099](../decisions/0099-published-provider-allowance-window-observation.md) is a proposed read-only observation, not a reservation mechanism. | An observation of unused allowance grants no reservation; a reset time is not a release receipt or permission to retry. | Identify any actually shared hard allowance and its single accounting authority; commercial reservations remain with Consumption Governance. |
+| Durable control time / capacity owner under ADR-0001 | Stage K qualifies its model's authoritative monotonic view and restart persistence. Existing operation deadlines are not that production capacity clock. | Renewal uses the original reservation, generation, fence and expected expiry; ambiguity does not extend authority. | Name the production time/clock-recovery binding and stale/future rejection evidence for the selected profile. |
+
+Receipt retention remains an uncovered production input. This inventory sets no
+new TTL: the plan's existing rule retains a compact terminal guard unless the
+owner can still reject every retired identity after delayed delivery and restore.
+Pending payload pruning and transport deduplication retention remain separate.
+
+### Actual control capacity checkpoint
+
+| Stage | Existing source fact | Missing saturation witness in the selected capacity composition |
+| --- | --- | --- |
+| Ingress and Host dispatch | The [interactive Host](https://github.com/agent-teams-ai/agent-runtime/blob/fd4c9b7d16a9363303c6f32fe188970d61c8cd6a/packages/apps/embedded-runtime/src/features/interactive-session-runtime/application/use-cases/create-session-host.ts) seals admission and joins retained attempts during disposal. Per-session limits do not cap the Host's entire pending-attempt set. | Explicit ordinary/control count and byte bounds, authenticated control admission and cancel progress while ordinary ingress is full. |
+| PostgreSQL | Ordinary acquisition/query limits are 5 seconds, transaction lock timeout 3 seconds and idle transaction timeout 10 seconds. | These deadlines are not reserved connections or transactions. Name actual control allocation and show cancel/renew/reclaim progress when ordinary DB work saturates or storage is unavailable. |
+| Disk, receipts and journal | Operation/receipt persistence and native custody retain their existing owners. | Bound pending bytes, compact guards and cleanup debt while preserving the control/journal capacity needed to settle original obligations. |
+| Transport and physical receiver | Native integration remains with the existing keeper/client/init owner; [ADR-0098](../decisions/0098-host-resource-containment-for-concurrent-agent-processes.md) is only a proposed resource-envelope refinement. | Tie each protected mutation to its actual receiver fence and original disposition; prove control progress and the declared enforcement scope without treating stop intent as physical stop. |
+
+### Existing acceptance mapped to the remaining slices
+
+| Slice | Reused evidence / source | Still uncovered by this checkpoint |
+| --- | --- | --- |
+| C0 | Accepted ADR-0001 owners, scoped Stage K results and the source inventory above. | Concrete first pool/vector, applicable quota rows, receipt horizon, control reservations and the finite eligible-grant bound. |
+| C1 | Existing operation/session identity and PostgreSQL CAS/unknown semantics. | Atomic pending count/byte admission and accounting, full-queue replay, cancel/expiry/GC races and restart under the actual capacity schema. |
+| C2 | Stage K bounded priority burst/FIFO escape and fenced reclaim model; existing process/custody contracts. | Complete tenant rotation and resource-fit policy, persistent fairness state, mixed-vector progress, actual lease monitoring, concurrent controllers and original worker containment/reclaim. |
+| C3 | Separate scoped runtime, PostgreSQL and native receipts. | Joined disposable worker execution, typed waiting/unknown observations, saturated control/store-outage recovery and bounded soak with original cleanup evidence. |
+
+The existing first-profile recommendation remains an owner-local queue in one
+selected pool, backed by PostgreSQL transactions, without automatic movement of
+active work. It is not promoted to an accepted adapter by this inventory.
+Stage K's burst of three plus FIFO escape remains a policy candidate:
+actual tenant rotation, resource-fit/bypass and persistent counters still need
+the finite grant-opportunity argument required above. This checkpoint selects
+no production quota, class enum, broader deployment envelope or wall-clock SLA.
+
+Independent engineering can complete the C0 record and prepare the existing
+owner's bounded contract/conformance candidate without waiting for all products.
+The affected production join still needs the accepted Orchestrator workload
+mapping revision, original-command recovery/retention contract and actual
+worker/custody profile. [Storage ownership #245](https://github.com/agent-teams-ai/agent-runtime/issues/245)
+and [Fully Local handoff #246](https://github.com/agent-teams-ai/agent-runtime/issues/246)
+identify concrete integration work; native PostgreSQL is already selected, so
+its engine choice is not reopened. [V3 persistence scope #285](https://github.com/agent-teams-ai/agent-runtime/issues/285)
+requires the qualified MikroORM family at the admitted v3 boundary, without a
+legacy storage rewrite or a second Runtime implementation.
+
+Issue #257 is closed in the tracker, but its [December 2 owner direction](https://github.com/agent-teams-ai/agent-runtime/issues/257#issuecomment-7352045602)
+defers the remaining real-Host obligation to v3 S2/S4 and preserves #260's
+retained oracle. Tracker closure does not qualify that join or authorize a new
+legacy mechanism. Module-count growth, queued identities and model campaigns
+also remain distinct from measured active-worker capacity.
+
 ## Sources and limits
 
 OpenClaw source review at `ed5937fbd9819634bf9a315daa5996c86a5c712f` found an
