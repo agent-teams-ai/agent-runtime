@@ -16,6 +16,7 @@ related:
   - ADR-0022
   - ADR-0023
   - ADR-0090
+  - ADR-0092
 code_anchors:
   - enforcement: required
     pattern: architecture/feature-module-standard/**
