@@ -237,7 +237,7 @@ test('Docs successor rejects semantic bypasses, qualification drift and lost Run
 
 test('provider enrollment changes only its reviewed platform trust digests', async () => {
   const predecessor: Record<string, string> = JSON.parse(execFileSync('git',
-    ['show', '90824d10995561ae9057b05612d7071d12e17cd9:scripts/ci/platform-contract.json'], { encoding: 'utf8' }));
+    ['show', '7960ced3c4bd3d7d367ea42e311045c677c01ba4:scripts/ci/platform-contract.json'], { encoding: 'utf8' }));
   const current: Record<string, string> = JSON.parse(await readFile(new URL('./platform-contract.json', import.meta.url), 'utf8'));
   const changed = ['.github/workflows/ci-darwin-packages.yml', 'scripts/ci/node-runtime-compatibility.test.mjs'];
   assert.deepEqual(Object.keys(current).toSorted(), Object.keys(predecessor).toSorted());
