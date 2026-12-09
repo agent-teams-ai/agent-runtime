@@ -29,6 +29,12 @@ export function compatibility(config: ClaudeConfig): string {
   const { cwd, accountBinding, configRevision, model, trustedBinding, nativeTools, autoAllowedTools, requiredTools } = config;
   return createHash('sha256').update(JSON.stringify({ cwd, accountBinding, configRevision, model, trustedBinding, nativeTools, autoAllowedTools, requiredTools })).digest('hex');
 }
+// Research NH-01 (2026-12-09): the prefix restriction below is deliberate for
+// this TEST-only profile; it is not a provider-wide production policy. Before
+// reusing it, distinguish native scratch/planning and technical child tools
+// from canonical product coordination. Keep child authority, effect receipts,
+// budgets, cancellation and cleanup qualification. See the native-harness
+// calibration review in docs/spikes/shared-research-integration-plan.md.
 export function validConfig(c: ClaudeConfig): boolean {
   return !!(c.sessionRef && c.trustedBinding && c.accountBinding && c.configRevision && c.model && c.cwd.startsWith('/') &&
     c.environment.HOME && c.environment.CLAUDE_CONFIG_DIR && c.environment.PATH &&

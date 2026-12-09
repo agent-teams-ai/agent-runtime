@@ -69,6 +69,39 @@ Runtime session/checkpoint persistence does not establish its implementation
 or adoption. These questions add no accepted contract, new gate or fleet
 prerequisite to the existing S1-S5, interactive and capacity delivery routes.
 
+## Native harness calibration research (2026-12-09)
+
+Owner-requested critical review of [Unhobbling agent harnesses](https://claude.dev/blog/unhobbling-agent-harnesses/)
+(2026-12-08). The [research and proposed qualification notes](../spikes/shared-research-integration-plan.md#native-harness-calibration-review-2026-12-09)
+record exact inspected sources, conditional severity, confidence, counterevidence
+and comparative fixtures. These are research inputs for the existing owners,
+not additions to S1-S5 acceptance or authorization for live accounts.
+
+- **S3/S4 and the interactive provider SPI:** preserve the scoped synthetic
+  tool restriction and sequential handoff in ADR-0091. For a later ordinary
+  profile, investigate safe native planning, skill/tool discovery, technical
+  child agents and steering independently of product Team/Task/Run operations.
+  Do not generalize the experimental Claude prefix rejection to every provider
+  or enable unsupported capabilities. Retain parent/child authority, effect
+  ownership, budgets, cancellation and cleanup evidence.
+- **S2/S4 and C0-C3:** investigate truthful model-visible time and resource
+  information using existing profile/provider parameters and owner facts.
+  Native effort, output budget, remaining context, technical capacity and
+  business allowance are different dimensions. A pacing hint is not enforcement.
+- **S5 and actual consumer evidence:** compare native, wrapped and minimally
+  orchestrated behavior with equivalent effective grants and exact versions.
+  Check actual contributed prompts and tool descriptions for redundant
+  cognitive scaffolding before changing them. Do not remove deterministic
+  checks or mandatory review/approval policy based on a vendor benchmark.
+- **All slices:** preserve Foundation-first, reusable public libraries,
+  composition boundaries and independent consumer qualification. Use an
+  admitted small representative journey for early behavioral feedback in
+  parallel, not a shortcut around applicable architecture gates.
+
+The provider and context choices remain capability- and evidence-specific.
+No universal agent loop, new SPI, model-visible budget service, general
+steering protocol or benchmark framework is selected here.
+
 ## Greenfield follow-through, 2026-10-26
 
 The [greenfield foundation plan](agent-runtime-greenfield-foundation-plan.md)
