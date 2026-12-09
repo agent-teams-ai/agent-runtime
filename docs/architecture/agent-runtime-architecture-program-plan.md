@@ -113,6 +113,17 @@ paired behavioral evaluations. The review lowers the foundation-related
 feedback risk to 4/10, not a proposal to reduce ecosystem scope. It adds
 no implementation card or qualification gate.
 
+The [deeper ordinary execution review](../spikes/shared-research-integration-plan.md#deeper-ordinary-execution-and-coding-evidence-2026-12-09)
+confirms the active ordinary Codex route pins model and feature exclusions,
+uses a fresh thread and has a bounded execution deadline under ADR-0090.
+The selected first-profile policy is not a universal V3 capability ceiling.
+For future separately admitted profiles, distinguish release compatibility
+from permitted capabilities, model/effort selection, effective configuration
+and current authority; reuse S5-RELEASE rather than another registry.
+Inspect actual readback and exact owner evidence before claiming parity
+or recommending more permissive defaults. No existing profile or
+qualification requirement is changed by this research note.
+
 ## Greenfield follow-through, 2026-10-26
 
 The [greenfield foundation plan](agent-runtime-greenfield-foundation-plan.md)

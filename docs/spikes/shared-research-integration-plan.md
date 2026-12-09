@@ -784,3 +784,135 @@ retain rejected edits and independently verify the selected result. Do not
 build an agent-controlled activation path, another policy engine or a new
 harness owner. Keep Foundation-first, native capabilities and the independent
 SDK/lifecycle boundaries intact.
+
+## Deeper ordinary execution and coding evidence (2026-12-09)
+
+This follow-up refines NH-01 through NH-13 where the inspected ordinary
+execution path supplies more direct evidence. It is an advisory review of
+main `7960ced3c4bd3d7d367ea42e311045c677c01ba4`, not an executed provider comparison or a change to
+the delivery scope. Preserve ADR-0090 and the frozen contained-turn path.
+
+### Exact ordinary path, not the experiment alone
+
+The [ordinary Host](https://github.com/agent-teams-ai/agent-runtime/blob/7960ced3c4bd3d7d367ea42e311045c677c01ba4/packages/apps/embedded-runtime/src/features/ordinary-session-runtime/composition/ordinary-agent-runtime-host.ts#L16-L87)
+selects Codex, a specific authority profile and the actual ordinary adapter.
+The [release recipe](https://github.com/agent-teams-ai/agent-runtime/blob/7960ced3c4bd3d7d367ea42e311045c677c01ba4/packages/contexts/agent-execution/src/features/contained-agent-turn/adapters/outbound/ordinary-codex/ordinary-codex-config.ts#L8-L42)
+pins the model, disables the listed native features (including multi-agent,
+plugins, hooks and memory), excludes project instruction loading and turns
+off history persistence. Its [launch and readback checks](https://github.com/agent-teams-ai/agent-runtime/blob/7960ced3c4bd3d7d367ea42e311045c677c01ba4/packages/contexts/agent-execution/src/features/contained-agent-turn/adapters/outbound/ordinary-codex/ordinary-codex-config.ts#L71-L123)
+bind the actual binary and effective configuration. The
+[provider](https://github.com/agent-teams-ai/agent-runtime/blob/7960ced3c4bd3d7d367ea42e311045c677c01ba4/packages/contexts/agent-execution/src/features/contained-agent-turn/adapters/outbound/ordinary-codex/ordinary-codex-provider.ts#L71-L124)
+starts a fresh ephemeral thread, sends one start request and drains the
+transport. One protocol turn can contain many model and tool exchanges;
+it is not a one-call inference budget. The ordinary adapter is active
+ordinary code despite its enclosing directory name.
+
+These are confirmed limits of the named ordinary route, not a defect in
+[ADR-0090](../decisions/0090-ordinary-user-session-codex-execution-profile.md).
+The separate interactive Host binds an injected provider driver; that
+contract does not prove any particular native adapter has been deployed.
+The risk is carrying all narrow first-profile exclusions into later
+ordinary or interactive profiles as a universal feature policy (NH-01:
+8/10, high confidence in the scoped source facts, medium confidence in
+the conditional product risk). S5-RELEASE already plans an exact release
+record and per-consumer configuration. Do not invent another registry.
+
+Separate exact executable/protocol compatibility from selected model and
+effort, allowed product capabilities, workspace access, provider account,
+session persistence and optional cognitive features. A verified release
+may support a capability that a particular profile forbids. A setting
+observed in a file may still be ineffective or unavailable at runtime.
+Do not enable ambient host settings, allow arbitrary feature switches or
+silently promote an unknown profile. Compare an exact supported native
+feature in a separately admitted profile only when its actual authority,
+child ownership and effect evidence are qualified.
+
+### Deadlines, observation and failure
+
+The [ordinary engine](https://github.com/agent-teams-ai/agent-runtime/blob/7960ced3c4bd3d7d367ea42e311045c677c01ba4/packages/contexts/agent-execution/src/features/contained-agent-turn/application/ordinary-engine.ts#L26-L79)
+rejects grants with less than the required closing margin, limits them to
+60 seconds in this route, and selects a monotonic execution deadline at
+most 45 seconds away, further bounded by remaining grant time minus the
+10-second margin. Workspace and credential preparation precede deadline
+selection, and process reservation/start consumes part of that time. This
+does not establish the deadline seen by a model, physical stop time, or
+a general limit for all V3 operations. It makes NH-02 a concrete question
+for longer work, not a reason to increase grant TTL without an authority
+and cleanup review. An expired grant is not a normal task-budget hint.
+
+A [protocol handler](https://github.com/agent-teams-ai/agent-runtime/blob/7960ced3c4bd3d7d367ea42e311045c677c01ba4/packages/contexts/agent-execution/src/features/contained-agent-turn/adapters/outbound/ordinary-codex/ordinary-codex-protocol.ts#L223-L230)
+accepts a token-usage notification as passive and does not publish a usage
+fact from that branch. The provider emits selected assistant and diagnostic
+outputs after transport drain. Do not infer model spend from those outputs
+or assert that other observation paths are absent. Inspect the authorized
+usage path and native meter before adding a contract. The existing proposed
+[ADR-0099](../decisions/0099-published-provider-allowance-window-observation.md)
+already describes a read-only provider allowance window with binding and
+freshness, explicitly not a reservation. Proposed
+[ADR-0094](../decisions/0094-published-person-actionable-failure-classification.md)
+already addresses failure and verification without a model turn. Proposed
+[ADR-0102](../decisions/0102-provider-permission-option-mapping.md)
+addresses provider-specific permission scope, including persistent grants.
+They are relevant existing decision routes, not accepted implementation
+or qualification. NH-02 and NH-13 should refine these routes rather than
+create another quota or failure service.
+
+In a model-free fixture, vary preparation delay, grant expiry, wall-clock
+change, expired/stale allowance, pending child work and transport timeout.
+Check no late launch, no fabricated remaining allowance, explicit uncertain
+effect, unchanged stop intent and correct resource cleanup. In a separately
+authorized live comparison, include a task that requires longer work.
+Distinguish time waiting for admission, actual agent time, time until
+authority cutoff and closing time. Compare advice versus no advice under
+the same hard limits; no arbitrary increase in time or cost is selected.
+
+### Coding-specific external evidence
+
+The [coding harness cost study](https://arxiv.org/abs/2612.05657v1)
+(3 December 2026) compares eight models and three widely used harnesses
+on four public task sets. It reports material costs from repeated input
+context, unused tool schemas and optional delegation; earlier compaction
+also sometimes worsens outcomes. Its methods bypass some native permission
+checks and do not measure security or real interactive sessions. Thus it
+supports cost attribution for NH-05/06/08/09/11/12, not replacing native
+harnesses with a shell loop or removing runtime authority checks.
+Use the exact selected model and actual API route; native versus translated
+model APIs may differ. No statistically detectable difference is not proof
+of equivalence.
+
+The [coding harness component study](https://arxiv.org/abs/2609.20804v1)
+(17 September 2026) compares 176 matched settings. Planning may save
+cost for stronger models and help weaker models finish; small context
+windows benefit from active context management, and specialized tools
+help models with weaker shell skills. It contradicts universal removal
+of planning and context handling. The appropriate optional guidance is
+model, task and budget dependent. Reuse existing profile capabilities,
+rather than adding another mandatory planner or context engine.
+
+### Smallest useful evidence before changing behavior
+
+- Inventory the actual selected release/profile and configuration readback,
+  allowed tools, unavailable optional features, input/operation identity,
+  supported session/control paths and technical output. Reuse existing
+  deterministic provider doubles and installed consumer fixtures. A static
+  declaration of a feature is not evidence it runs.
+- Count per-call instruction, tool-schema and history input separately from
+  model output, reasoning usage when reported, cache reads/writes, child
+  calls, tool duration and infrastructure costs. Separate model retries
+  from durable command replay and explicitly prohibited unknown-effect
+  resubmission. Do not record credentials, raw private reasoning or
+  sensitive prompt text. If a provider does not expose a metric, report
+  it as unknown; do not fabricate token counts from byte counts.
+- Compare an already admitted native baseline with the equivalent wrapped
+  path first. Different safety guarantees or unavailable native features
+  require a labeled whole-profile comparison. For long work, measure
+  progress through several dependent changes and recovery, not just the
+  final response. Keep deterministic checks and exact completion evidence.
+- Inspect model-free input/output and failure traces before spending on
+  behavior evaluations. Use existing Engineering Research and owner plans.
+  If the actual selected profile has no issue, record that negative result.
+  No new release gate, service, public contract or live run is authorized.
+
+This refines the previous observations rather than adding a new list of
+risks. Current profile limitations and future product impact remain
+separate, and Foundation-first remains the ecosystem baseline.
