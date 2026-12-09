@@ -13,7 +13,7 @@ permissions:
 jobs:
   packages:
     runs-on: macos-15
-    # Same physical runner image, compiler and SDK across all eight exact shards.
+    # Same physical runner image, compiler and SDK across all nine exact shards.
     timeout-minutes: 45
     env:
       GIT_AUTHOR_NAME: iliya
@@ -77,12 +77,12 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/ci-darwin-shards"
           printf 'CI_EVIDENCE_DIR=%s/ci-darwin-shards\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
-      - name: Execute all eight actual product shards on one macOS runner
+      - name: Execute all nine actual product shards on one macOS runner
         shell: bash
         run: |
           set -euo pipefail
           failed=0
-          for shard in agent-execution-1 agent-execution-2 agent-execution-3 provider-access runtime-configuration runtime-security embedded-runtime filesystem-custody; do
+          for shard in agent-execution-1 agent-execution-2 agent-execution-3 provider-access runtime-configuration runtime-security embedded-runtime filesystem-custody provider-implementations; do
             if ! PACKAGE_SHARD="$shard" CI_EVIDENCE_DIR="$CI_EVIDENCE_DIR/$shard" node scripts/ci/package-execution.ts; then
               failed=1
             fi
@@ -221,6 +221,23 @@ jobs:
         with:
           name: full-ci-darwin-package-filesystem-custody-current
           path: ${{ runner.temp }}/ci-darwin-shards/filesystem-custody/
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+      - name: Retain provider-implementations attempt including failed observations
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: full-ci-darwin-package-provider-implementations-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ci-darwin-shards/provider-implementations/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Publish successful provider-implementations current unit
+        if: ${{ success() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: full-ci-darwin-package-provider-implementations-current
+          path: ${{ runner.temp }}/ci-darwin-shards/provider-implementations/
           if-no-files-found: error
           retention-days: 14
           overwrite: true

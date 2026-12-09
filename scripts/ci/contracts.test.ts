@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { parse } from 'yaml';
+import { createHash } from 'node:crypto';
 import { assertAggregate, assertFullInventory, assertInteractiveProviderPackage, assertRevision, productPhases, requiredJobs } from './policy.ts';
 import { commandInventory, routedScripts } from './script-routing.ts';
 import type { Scripts } from './script-routing.ts';
@@ -231,6 +232,20 @@ test('Docs successor rejects semantic bypasses, qualification drift and lost Run
       mutate(changed);
       assert.throws(() => assertFullInventory(changed, baseline.scripts), name);
     });
+  }
+});
+
+test('provider enrollment changes only its reviewed platform trust digests', async () => {
+  const predecessor: Record<string, string> = JSON.parse(execFileSync('git',
+    ['show', '90824d10995561ae9057b05612d7071d12e17cd9:scripts/ci/platform-contract.json'], { encoding: 'utf8' }));
+  const current: Record<string, string> = JSON.parse(await readFile(new URL('./platform-contract.json', import.meta.url), 'utf8'));
+  const changed = ['.github/workflows/ci-darwin-packages.yml', 'scripts/ci/node-runtime-compatibility.test.mjs'];
+  assert.deepEqual(Object.keys(current).toSorted(), Object.keys(predecessor).toSorted());
+  for (const [path, digest] of Object.entries(predecessor)) {
+    if (changed.includes(path)) {
+      assert.equal(current[path], createHash('sha256').update(await readFile(new URL(`../../${path}`, import.meta.url))).digest('hex'));
+      assert.notEqual(current[path], digest);
+    } else { assert.equal(current[path], digest, path); }
   }
 });
 
