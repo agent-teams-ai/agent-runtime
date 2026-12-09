@@ -1,0 +1,63 @@
+{
+  "schema": "keeper-development-inputs-v1",
+  "productionArtifact": false,
+  "imagePolicy": "current-qualified-export",
+  "creation": {
+    "source": {
+      "repository": "agent-teams-ai/custody-keeper",
+      "run": "48389802938",
+      "attempt": "1",
+      "checkout": "07da8607298d0262588beeaefb1ec0d24b86a817",
+      "head": "dd0850a07c7d9c295b418f455049c63676c65258",
+      "tree": "a346b33138809f4c703399d4d7ae8ada20309e4c"
+    },
+    "artifactId": "16329005883",
+    "externalZipSha256": "5bc31f26e0a8c06b10a3c99fc78eb07813380c2809b1977a00656dd7392a0b85",
+    "manifestSha256": "bce1abb649141986a2fc6c2adaf1a29dd4898f8cee9a584789f44148f076b9cd",
+    "qualificationRun": "https://github.com/agent-teams-ai/custody-keeper/actions/runs/48389802938/attempts/1",
+    "historicalImage": {
+      "imageId": "sha256:546bd5d334ba33470261b3673d51b207d93d7d472fd28b2bf19de697301afa64",
+      "archive": {
+        "sha256": "c0b1eb81ca91ef2706747b94d152f860cf54890b3656c551cda74dced1c94904",
+        "bytes": 241443840,
+        "mode": 420
+      }
+    },
+    "license": {
+      "path": "LICENSE.custody-keeper",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    }
+  },
+  "stablePayloads": {
+    "client.tgz": {
+      "sha256": "cda3b932a0abe2586e6a434cb4f4292955245b3572ed380f4fc4759fea3e66b6",
+      "bytes": 12196,
+      "mode": 420
+    },
+    "contract.tgz": {
+      "sha256": "a85aaecc0439764ebd4ff09991302e90249a64024209b7474423bbee0fc323eb",
+      "bytes": 1693,
+      "mode": 420
+    },
+    "keeper": {
+      "sha256": "ad33dfeb00771a5ed3cb783e23b6c19f70b19cfc8c1b19686808da64f14a33a6",
+      "bytes": 3870536,
+      "mode": 493
+    },
+    "init": {
+      "sha256": "da77ae24097ca3b98308acfb71442074e7dd68731ad3318f7d4eb747d1cc969a",
+      "bytes": 2070936,
+      "mode": 493
+    },
+    "payload.mjs": {
+      "sha256": "44dadecfe7e9cacb6b48d19a63a85e99c2642372b4bdbf9097aa78ec6d384a3e",
+      "bytes": 718,
+      "mode": 420
+    },
+    "bootstrap.mjs": {
+      "sha256": "7c84f560d14d014e42889c8c536d70e6b9e48161649ff301763bfd0f22e0c5a4",
+      "bytes": 4255,
+      "mode": 420
+    }
+  }
+}

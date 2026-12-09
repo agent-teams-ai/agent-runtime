@@ -29,6 +29,8 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@custody-fixture/client": "catalog:",
+    "@custody-fixture/contract": "catalog:",
     "@types/pg": "catalog:",
     "oxc-parser": "catalog:",
     "typescript": "catalog:"
