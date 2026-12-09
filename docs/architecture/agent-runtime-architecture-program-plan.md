@@ -495,6 +495,56 @@ physical cleanup with logical closure, and artifact provenance across source tre
 Reject those failures explicitly; do not expand the production receipt contract
 or add another lifecycle owner to make this TEST pass.
 
+##### Follow-up: original native close while PostgreSQL is saturated
+
+The initial two-case join was merged in [PR #292](https://github.com/agent-teams-ai/agent-runtime/pull/292)
+at `4207e99e8a61e3a590cbdbef7b234a6727f57c03`. Its tree equals qualified Runtime
+`df9be89b2d8c300035257e5a9c7f57f12fff6bfb`; the original joint
+[run 48398297254/1](https://github.com/agent-teams-ai/custody-keeper/actions/runs/48398297254/attempts/1)
+keeps that immutable Runtime pin and its exact Keeper/image tuple. Resulting-main
+CI, Node compatibility and documentation passed separately; those facts do not
+relabel the cross-repository receipt or qualify the next source revision.
+
+The selected next TEST case is `lost-start-ack-with-pool-saturation`. After the
+original successful `init_result`, it holds all four actual PostgreSQL pool clients
+and records their distinct backend PIDs. It rejects if the retained original
+`closed` promise has already settled when saturation is reached; late observation
+of an earlier close cannot pass. The unchanged store must reject a read
+with its original acquisition timeout. While all four clients remain held, the
+existing native-owned observer must report full original physical close with
+zero Runtime Stop requests. A private TEST callback caches that original
+observation and checks that the exact Runtime signal passed to acquisition stayed
+unaborted through original close. It adds no SDK action, native report reader or
+process owner. The existing authority allows 55 seconds and the engine reserves
+10 seconds for cleanup; its original at-most-45-second Runtime budget is unchanged.
+
+Only then does the lost-start-ACK path enter the existing engine cleanup. The
+TEST reservation delegates its single original close attempt before releasing
+the held database clients, including on failure. This late Stop cannot explain
+an already observed native exit. The five-second native lifetime and all existing
+store, observer and test limits remain unchanged. Native-owner review retains
+the actual original deadline/stop-reason evidence; Runtime asserts the typed
+physical facts and event ordering without parsing the private report.
+
+Fresh readback, duplicate submit, restarted observation and disposal must retain
+the same operation/attempt, `reconcile_required`, zero provider/workspace/snapshot/
+publication effects and no output/group/terminal success receipts. Failure cleanup
+releases borrowed PostgreSQL clients without turning missing native evidence into
+success. The original two cases and ordinary default four-case route remain;
+the explicit development selector now requires exactly three passing cases and
+zero skips. A new immutable caller run, original native gates/relocation, all three
+actual PostgreSQL/native cases and the normal Runtime gates are required before
+this successor is qualified.
+
+This is a bounded C2/C3 discriminator for original native cleanup independent of
+database-pool availability. It does not demonstrate reserved control capacity,
+general storage outage recovery, fairness, production admission or completed C1-C3.
+Production delta is P=0; current handwritten TEST/CI delta is +175/−45 lines.
+Documentation adds 57 lines; the planning range was 150–240 TEST/CI and 20–40 docs.
+Gross additions include replaced assertions; conceptual reuse is not a discount.
+Scope scores are U=7/10, N=9/10, C=3/10; estimate confidence is 6/10.
+Production C0 pool, quota, workload-class, retention and fairness choices remain open.
+
 S3 owns broker executable behavior and its narrow credential/policy inputs;
 keeper owns that executable from launch. Do not TS-spawn a production broker
 and transfer it afterward. Broker stop/closed sockets do not prove cancellation

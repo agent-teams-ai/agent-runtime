@@ -374,6 +374,13 @@ Pending payload pruning and transport deduplication retention remain separate.
 The existing first-profile recommendation remains an owner-local queue in one
 selected pool, backed by PostgreSQL transactions, without automatic movement of
 active work. It is not promoted to an accepted adapter by this inventory.
+
+The [native join execution packet](agent-runtime-architecture-program-plan.md#follow-up-original-native-close-while-postgresql-is-saturated)
+selects a separate P=0 TEST discriminator: observe original native physical close
+while all four real PostgreSQL clients remain held, before any Runtime Stop.
+Its current-source qualification remains distinct from the initial two-case join.
+It does not select C0 policy or establish reserved control capacity or store-outage recovery.
+
 Stage K's burst of three plus FIFO escape remains a policy candidate:
 actual tenant rotation, resource-fit/bypass and persistent counters still need
 the finite grant-opportunity argument required above. This checkpoint selects
