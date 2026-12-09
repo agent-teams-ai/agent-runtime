@@ -463,6 +463,15 @@ The exact `0.0.0` catalog declarations use file overrides for those two private
 DEV packages. Their lockfile integrity and archive SHA values identify the bytes;
 this is not a registry release or a runtime dependency.
 
+The first actual joint [run 48393535095/1](https://github.com/agent-teams-ai/custody-keeper/actions/runs/48393535095/attempts/1)
+qualified Runtime `6e25450e2d2114518f3bce90849af20173597c2f` against Keeper
+`35693a94d85a32e4a65629107ebd28d4a3d0b58a`: both PostgreSQL/native cases passed
+without skips. That receipt retains its exact source and image tuple. The follow-up
+source-governance checks use the actual packed SPI observation from that Runtime
+source, reverse only the two DEV manifest declarations and the two TEST package
+permissions, and preserve all historical evidence/hash constants. A successor
+Runtime commit requires its own immutable caller and current joint qualification.
+
 Completion requires the original native gates and fresh relocation, exact installed
 SDK closure, both real PostgreSQL/native cases without skips, original event/close
 and cleanup evidence, durable replay assertions, and independent source review.
@@ -472,7 +481,7 @@ retain their meaning. FMS package adoption remains an independent delivery.
 
 Production changes remain 0 lines. The initial estimate was 520–810 new
 handwritten TEST/CI lines across both owners, plus 50–80 relocated helper lines.
-The source candidate is larger: Runtime +642/−1 TEST/CI/configuration lines and
+The source candidate is larger: Runtime +762/−5 TEST/CI/configuration lines and
 Keeper support +432/−48, before the small pinned Keeper caller. Count the full
 gross additions conservatively; conceptual reuse is not a relocation discount.
 The main addition is the explicit source/payload/image provenance workflow and

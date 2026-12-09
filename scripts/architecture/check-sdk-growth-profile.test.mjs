@@ -272,6 +272,40 @@ test("current scoped revalidation rejects missing proof or altered executable ev
   writeFileSync(join(changed, "architecture/sdk-growth/evidence/interactive-contracts-pg-error-custody-revalidation.txt"), "unqualified replacement\n");
   assert.throws(() => checkSdkGrowthProfile(changed), /SDK_SCOPED_IMPORT_REVALIDATION_DRIFT/u);
 });
+test("Keeper manifest amendment rejects omitted, broadened and runtime fixture dependencies", t => {
+  for (const change of [
+    value => {delete value.devDependencies["@custody-fixture/client"];},
+    value => {value.devDependencies["@custody-fixture/client"] = "^0.0.0";},
+    value => {value.devDependencies["@custody-fixture/unadmitted"] = "catalog:";},
+    value => {value.dependencies["@custody-fixture/client"] = value.devDependencies["@custody-fixture/client"]; delete value.devDependencies["@custody-fixture/client"];},
+  ]) {
+    const directory = fixture(t);
+    mutate(directory, "packages/contexts/agent-execution/package.json", change);
+    assert.throws(() => checkSdkGrowthProfile(directory), /SDK_SCOPED_IMPORT_PROOF_DRIFT/u);
+  }
+});
+test("Keeper current revalidation rejects stale source, archive, predecessor and admission claims", t => {
+  for (const change of [
+    value => {value.sourceCommit = "0".repeat(40);},
+    value => {value.observation.archiveSha256 = "0".repeat(64);},
+    value => {value.predecessor.sha256 = "0".repeat(64);},
+    value => {value.observedJob.conclusion = "failure";},
+    value => {value.releaseEligible = true;},
+  ]) {
+    const directory = fixture(t);
+    mutate(directory, "architecture/sdk-growth/interactive-contracts-keeper-development-revalidation.json", change);
+    assert.throws(() => checkSdkGrowthProfile(directory), /SDK_KEEPER_MANIFEST_REVALIDATION_DRIFT/u);
+  }
+});
+test("Keeper current revalidation requires its original packed observation and complete evidence", t => {
+  const missing = fixture(t);
+  rmSync(join(missing, "architecture/sdk-growth/interactive-contracts-keeper-development-revalidation.json"));
+  assert.throws(() => checkSdkGrowthProfile(missing), /ENOENT/u);
+  const changed = fixture(t);
+  const path = "architecture/sdk-growth/evidence/interactive-contracts-keeper-development-revalidation.txt";
+  writeFileSync(join(changed, path), readFileSync(join(changed, path), "utf8").replace('"success":true', '"success":false'));
+  assert.throws(() => checkSdkGrowthProfile(changed), /SDK_KEEPER_MANIFEST_REVALIDATION_DRIFT/u);
+});
 test("reject a package qualification promoted to release evidence", t => {
   const directory = fixture(t);
   mutate(directory, "architecture/sdk-growth/qualification.json", value => { value.releaseEligible = true; });

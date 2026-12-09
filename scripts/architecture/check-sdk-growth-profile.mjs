@@ -15,6 +15,7 @@ const command = "node scripts/architecture/check-sdk-growth-profile.mjs";
 const providerPackage = "@agent-teams/provider-implementations";
 const providerRoot = "packages/platform/provider-implementations";
 const providerExports = [".", "./composition", "./claude", "./codex", "./opencode", "./session-io"];
+const digest = bytes => createHash("sha256").update(bytes).digest("hex");
 
 function checkProviderQualification(repository, profile, json) {
   const entry = profile.packages.filter(pkg => pkg.packageName === providerPackage);
@@ -64,6 +65,44 @@ export function normalizeWorkspaceManifestPaths(paths) {
   return paths.map(path => path.replaceAll("\\", "/")).toSorted();
 }
 
+function checkKeeperManifestRevalidation(repository, json, predecessorPath, predecessorBytes, historicalManifest) {
+  const path = `${directory}/interactive-contracts-keeper-development-revalidation.json`;
+  const read = value => readFileSync(resolve(repository, value));
+  const rule = "SDK_KEEPER_MANIFEST_REVALIDATION_DRIFT";
+  assert.equal(digest(read(path)), "b33cd3c52157bb75ebfdabd36ac806ce65c227cf3a4e854d040f452f7db7edea", rule);
+  const proof = json(path);
+  assert.equal(proof.qualification, "scoped-interactive-public-import-revalidation", rule);
+  assert.equal(proof.publicImport, "@agent-teams/agent-execution/interactive-contracts", rule);
+  assert.equal(proof.sdkAdmission, "unchanged-blocked-current-typed-observation", rule);
+  assert.equal(proof.releaseEligible, false, rule);
+  assert.deepEqual(proof.predecessor, {path: predecessorPath, sha256: digest(predecessorBytes)}, rule);
+  assert.equal(proof.manifestPredecessorSha256, digest(historicalManifest), rule);
+  assert.equal(proof.manifestPath, "packages/contexts/agent-execution/package.json", rule);
+  assert.equal(digest(read(proof.manifestPath)), proof.observation.manifestSha256, rule);
+  assert.equal(proof.testPath, "packages/contexts/agent-execution/tests/package/interactive-contracts-packed-consumer.test.ts", rule);
+  assert.equal(digest(read(proof.testPath)), proof.testSha256, rule);
+  const evidence = read(proof.evidencePath);
+  assert.equal(digest(evidence), proof.evidenceSha256, rule);
+  const text = evidence.toString("utf8");
+  const records = marker => text.split("\n").filter(line => line.includes(marker)).map(line => JSON.parse(line.slice(line.indexOf(marker) + marker.length)));
+  const observations = records("INTERACTIVE_PUBLIC_IMPORT_OBSERVATION ");
+  assert.deepEqual(observations, [proof.observation], rule);
+  const events = records("PACKAGE_EVENT "), files = records("PACKAGE_FILE ");
+  assert.equal(events.length, 1, rule);
+  assert.equal(files.length, 1, rule);
+  assert.equal(events[0].kind, "test", rule);
+  assert.equal(events[0].status, "passed", rule);
+  assert.ok(events[0].file.endsWith("/" + proof.testPath), rule);
+  assert.equal(events[0].suite, events[0].file, rule);
+  assert.equal(files[0].file, events[0].file, rule);
+  assert.equal(files[0].success, true, rule);
+  assert.equal(proof.observation.strictTypesWithoutSdkOrWorkspace, true, rule);
+  assert.deepEqual(proof.observation.runtimeExports, [], rule);
+  assert.equal(proof.observation.providerSpecificTypeRejected, true, rule);
+  assert.ok(text.includes("EXPECTED_REVISION: " + proof.sourceCommit), rule);
+  assert.ok(text.includes("node: " + proof.node), rule);
+}
+
 function checkPackedQualification(repository, qualification, profile, json) {
   assert.equal(qualification.packagesDeterministic, true, "SDK_PACKAGE_QUALIFICATION_DRIFT");
   assert.deepEqual(qualification.packages.map(pkg => pkg.packageName).toSorted(), profile.packages.map(pkg => pkg.packageName).toSorted(), "SDK_QUALIFICATION_SCOPE_DRIFT");
@@ -97,12 +136,19 @@ function checkPackedQualification(repository, qualification, profile, json) {
   assert.equal(successor.publicImport, "@agent-teams/agent-execution/interactive-contracts", "SDK_SCOPED_IMPORT_PROOF_DRIFT");
   assert.ok(!qualification.publicImports.includes(successor.publicImport), "SDK_SCOPED_IMPORT_COVERAGE_OVERLAP");
   assert.deepEqual([...qualification.publicImports, successor.publicImport].toSorted(), expectedImports.toSorted(), "SDK_PUBLIC_IMPORT_QUALIFICATION_DRIFT");
+  // Preserve both historical manifest oracles. Only these exact DEV declarations
+  // are removed for the old receipts; the new actual packed observation binds current bytes below.
+  const manifestBytes = readFileSync(resolve(repository, successor.manifestPath), "utf8");
+  const developmentAdmission = '  "devDependencies": {\n    "@custody-fixture/client": "catalog:",\n    "@custody-fixture/contract": "catalog:",\n';
+  assert.equal(manifestBytes.split(developmentAdmission).length - 1, 1, "SDK_SCOPED_IMPORT_PROOF_DRIFT");
+  const historicalManifest = manifestBytes.replace(developmentAdmission, '  "devDependencies": {\n');
   for (const [path, expected] of [
     [successor.manifestPath, successor.observation.manifestSha256],
     [successor.testPath, successor.testSha256],
     [successor.evidencePath, successor.evidenceSha256],
   ]) {
-    assert.equal(createHash("sha256").update(readFileSync(resolve(repository, path))).digest("hex"), expected, "SDK_SCOPED_IMPORT_PROOF_DRIFT");
+    const bytes = path === successor.manifestPath ? historicalManifest : readFileSync(resolve(repository, path));
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), expected, "SDK_SCOPED_IMPORT_PROOF_DRIFT");
   }
   const revalidationPath = `${directory}/interactive-contracts-pg-error-custody-revalidation.json`;
   const revalidationBytes = readFileSync(resolve(repository, revalidationPath));
@@ -116,8 +162,10 @@ function checkPackedQualification(repository, qualification, profile, json) {
     [revalidation.testPath, revalidation.testSha256],
     [revalidation.evidencePath, revalidation.evidenceSha256],
   ]) {
-    assert.equal(createHash("sha256").update(readFileSync(resolve(repository, path))).digest("hex"), expected, "SDK_SCOPED_IMPORT_REVALIDATION_DRIFT");
+    const bytes = path === successor.manifestPath ? historicalManifest : readFileSync(resolve(repository, path));
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), expected, "SDK_SCOPED_IMPORT_REVALIDATION_DRIFT");
   }
+  checkKeeperManifestRevalidation(repository, json, revalidationPath, revalidationBytes, historicalManifest);
   for (const [index, name] of ["ef160-pack-run-a.txt", "ef160-pack-run-b.txt"].entries()) {
     const bytes = readFileSync(resolve(repository, `${directory}/evidence/${name}`));
     assert.equal(createHash("sha256").update(bytes).digest("hex"), qualification.packEvidence.runSha256[index], "SDK_PACK_EVIDENCE_DRIFT");
