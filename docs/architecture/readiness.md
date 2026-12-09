@@ -16,6 +16,7 @@ related:
   - ADR-0010
   - ADR-0012
   - ADR-0014
+  - ADR-0092
 blocked_by: []
 code_anchors: []
 ---
