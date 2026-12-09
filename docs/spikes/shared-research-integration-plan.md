@@ -889,6 +889,31 @@ of planning and context handling. The appropriate optional guidance is
 model, task and budget dependent. Reuse existing profile capabilities,
 rather than adding another mandatory planner or context engine.
 
+The cost study's [full text and appendices](https://arxiv.org/html/2612.05657v1)
+also distinguish short-task prefix cost from long-task accumulated
+context and output, and report differences introduced by API translation.
+Record native API format, account route and observed model/configuration
+in the comparison, not just the selected display name. The organization's
+Account Gateway already owns inference adaptation, account usage and
+durable execution effects; its
+[qualification reference](https://github.com/agent-teams-ai/account-gateway/blob/9e69cc135106f272b1b78be5ba430d28ad07d920/docs/reference/scalable-native-inference-implementation-and-qualification.md)
+records scoped native-process, transport and requested-model evidence.
+For consumers that actually select that gateway, reuse its existing
+qualification and inspect capability preservation for the selected route.
+Do not infer behavioral parity from model attribution or transport success,
+assume that every Runtime path uses the gateway, or create a second
+provider adaptation layer. No gateway change is proposed here.
+
+The existing [ordinary protocol tests](https://github.com/agent-teams-ai/agent-runtime/blob/7960ced3c4bd3d7d367ea42e311045c677c01ba4/packages/contexts/agent-execution/tests/features/contained-agent-turn/ordinary-codex.test.ts)
+cover passive account limits, item closure, framing and unknown RPC replies.
+The [interactive owner tests](https://github.com/agent-teams-ai/agent-runtime/blob/7960ced3c4bd3d7d367ea42e311045c677c01ba4/packages/contexts/agent-execution/tests/features/interactive-agent-session/owner.test.ts)
+cover unknown handoff, independent replies, interrupt/result races and
+late effects. Reuse these as negative controls before proposing a broader
+profile. They are inspected test definitions, not fresh execution evidence.
+Verify whether provider-reported failure details survive the selected
+normalization and readback path before claiming actionable diagnostics.
+The proposed ADR-0094 remains the relevant owner decision.
+
 ### Smallest useful evidence before changing behavior
 
 - Inventory the actual selected release/profile and configuration readback,
