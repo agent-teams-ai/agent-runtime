@@ -548,7 +548,7 @@ test('explicit Mac decoder retains eight original suites and rejects Linux subst
   assertJobResults({ 'macos-product': { result: 'success' } }, 'darwin-arm64');
   assert.throws(() => assertJobResults({ packages: { result: 'success' }, root: { result: 'success' } }, 'darwin-arm64'));
 });
-test('Mac workflow requires one image, all eight shards and separate current receipts', async t => {
+test('Mac workflow requires one image, all nine shards and separate current receipts', async t => {
   const workflow = parse(await readFile(new URL('../../.github/workflows/ci-darwin-packages.yml', import.meta.url), 'utf8'));
   const runtime = parse(await readFile(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8'));
   const reference = parse(await readFile(new URL('../../.github/workflows/ci-darwin-reference.yml', import.meta.url), 'utf8'));
@@ -570,8 +570,8 @@ test('Mac workflow requires one image, all eight shards and separate current rec
     w => { w.jobs.packages.env.CI_EVIDENCE_DIR = '${{ runner.temp }}/ci-darwin-shards'; },
     w => { w.jobs.packages.steps.splice(7, 1); },
     w => { w.jobs.packages.steps.splice(-1, 1); }, // no silent omission of the last current unit
-    w => { const step = w.jobs.packages.steps.find((s: { name?: string }) => s.name?.startsWith('Execute all eight'));
-      step.run = step.run.replace('agent-execution-3 ', ''); },
+    w => { const step = w.jobs.packages.steps.find((s: { name?: string }) => s.name?.startsWith('Execute all nine'));
+      step.run = step.run.replace('provider-implementations', ''); },
     w => { const step = w.jobs.packages.steps.find((s: { name?: string }) => s.name?.startsWith('Execute all eight'));
       step.run = step.run.replace('CI_EVIDENCE_DIR="$CI_EVIDENCE_DIR/$shard"', 'CI_EVIDENCE_DIR="$CI_EVIDENCE_DIR"'); },
   ];
