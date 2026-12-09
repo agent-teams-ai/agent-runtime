@@ -572,7 +572,7 @@ test('Mac workflow requires one image, all nine shards and separate current rece
     w => { w.jobs.packages.steps.splice(-1, 1); }, // no silent omission of the last current unit
     w => { const step = w.jobs.packages.steps.find((s: { name?: string }) => s.name?.startsWith('Execute all nine'));
       step.run = step.run.replace('provider-implementations', ''); },
-    w => { const step = w.jobs.packages.steps.find((s: { name?: string }) => s.name?.startsWith('Execute all eight'));
+    w => { const step = w.jobs.packages.steps.find((s: { name?: string }) => s.name?.startsWith('Execute all nine'));
       step.run = step.run.replace('CI_EVIDENCE_DIR="$CI_EVIDENCE_DIR/$shard"', 'CI_EVIDENCE_DIR="$CI_EVIDENCE_DIR"'); },
   ];
   for (const [i, mutate] of mutations.entries()) { await t.test(`single-host/retry ${i}`, () => {
