@@ -146,7 +146,7 @@ export function assertShardWorkflow(value: unknown): void {
 }
 
 const darwinEvidenceBinding = "set -euo pipefail\nmkdir -p \"$RUNNER_TEMP/ci-darwin-shards\"\nprintf 'CI_EVIDENCE_DIR=%s/ci-darwin-shards\\n' \"$RUNNER_TEMP\" >> \"$GITHUB_ENV\"\n";
-const darwinBatchExecution = "set -euo pipefail\nfailed=0\nfor shard in agent-execution-1 agent-execution-2 agent-execution-3 provider-access runtime-configuration runtime-security embedded-runtime filesystem-custody; do\n  if ! PACKAGE_SHARD=\"$shard\" CI_EVIDENCE_DIR=\"$CI_EVIDENCE_DIR/$shard\" node scripts/ci/package-execution.ts; then\n    failed=1\n  fi\ndone\nexit \"$failed\"\n";
+const darwinBatchExecution = "set -euo pipefail\nfailed=0\nfor shard in agent-execution-1 agent-execution-2 agent-execution-3 provider-access runtime-configuration runtime-security embedded-runtime filesystem-custody provider-implementations; do\n  if ! PACKAGE_SHARD=\"$shard\" CI_EVIDENCE_DIR=\"$CI_EVIDENCE_DIR/$shard\" node scripts/ci/package-execution.ts; then\n    failed=1\n  fi\ndone\nexit \"$failed\"\n";
 const darwinAggregateEvidenceBinding = "set -euo pipefail\nprintf 'CI_PACKAGE_REPORT_DIR=%s/ci-darwin-reports/packages\\n' \"$RUNNER_TEMP\" >> \"$GITHUB_ENV\"\n";
 const darwinReferenceEvidenceBinding = "set -euo pipefail\nprintf 'CI_EVIDENCE_DIR=%s/ci-darwin-reference\\n' \"$RUNNER_TEMP\" >> \"$GITHUB_ENV\"\n";
 const gitOwner = { GIT_AUTHOR_NAME: 'iliya', GIT_AUTHOR_EMAIL: 'iliyazelenkog@gmail.com',
