@@ -76,7 +76,7 @@ occurred. A signal the adapter cannot grade is `unknown`, never `summarized`.
 ### Liveness
 
 A fresh, meaningfully progressing compaction signal may reset the silence
-budget of [ADR-0092](0092-interactive-turn-liveness-budgets.md) only under the
+budget of [ADR-0105](0105-interactive-turn-liveness-budgets.md) only under the
 qualified profile and proven active-operation attribution. Stale, replayed,
 heartbeat-only or unattributed signals cannot reset it. Compaction does not
 extend an active tool's separate budget.

@@ -1,5 +1,5 @@
 ---
-id: ADR-0092
+id: ADR-0105
 type: adr
 status: proposed
 owner: architecture
@@ -13,7 +13,7 @@ related:
   - runtime.architecture.architecture-program-plan
 ---
 
-# ADR-0092: Interactive turn liveness budgets
+# ADR-0105: Interactive turn liveness budgets
 
 Status: proposed
 
