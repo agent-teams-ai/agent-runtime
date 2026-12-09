@@ -40,6 +40,7 @@ related:
   - ADR-0102
   - ADR-0103
   - ADR-0104
+  - ADR-0105
 blocked_by: []
 code_anchors:
   - enforcement: required
@@ -58,7 +59,7 @@ control what is accepted or implemented. A proposal merge changes neither.
 
 ## Proposed
 
-- [ADR-0092: Interactive turn liveness budgets](0092-interactive-turn-liveness-budgets.md)
+- [ADR-0105: Interactive turn liveness budgets](0105-interactive-turn-liveness-budgets.md)
   proposes progress-based liveness budgets for long interactive turns, handled
   through existing interrupt, cutoff and reconciliation rules.
 - [ADR-0093: Interactive steering into an active turn](0093-interactive-steering-into-an-active-turn.md)
