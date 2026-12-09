@@ -827,6 +827,23 @@ silently promote an unknown profile. Compare an exact supported native
 feature in a separately admitted profile only when its actual authority,
 child ownership and effect evidence are qualified.
 
+Additional static readback checked ten source assertions at the pinned
+main: Host selection; fixed model and thirteen disabled keys; project
+document and history settings; one start with an ephemeral thread;
+accepted multi-exchange turn semantics; deadline arithmetic; passive
+event and terminal output mapping; existing rate-limit and unknown-RPC
+test definitions; planned release fields; and proposed status of
+ADR-0094/0099/0102. All ten matched the inspected text. This is a source
+assertion result only, not a compiled test or evidence of actual provider
+behavior. The [ordinary provider suite](https://github.com/agent-teams-ai/agent-runtime/blob/7960ced3c4bd3d7d367ea42e311045c677c01ba4/packages/contexts/agent-execution/tests/features/contained-agent-turn/ordinary-codex.test.ts)
+already defines negative cases for foreign scope, unknown replies, retry
+intent, unclosed items and rate-limit notices. The
+[ordinary assembly suite](https://github.com/agent-teams-ai/agent-runtime/blob/7960ced3c4bd3d7d367ea42e311045c677c01ba4/packages/apps/embedded-runtime/tests/package/ordinary-runtime-assembly.test.ts)
+also checks the selected seven ports and no provider launch or auth
+capture at Host construction. Reuse them rather than introduce another
+harness test layer. Their existence is not a timing or live qualification
+claim.
+
 ### Deadlines, observation and failure
 
 The [ordinary engine](https://github.com/agent-teams-ai/agent-runtime/blob/7960ced3c4bd3d7d367ea42e311045c677c01ba4/packages/contexts/agent-execution/src/features/contained-agent-turn/application/ordinary-engine.ts#L26-L79)
@@ -913,6 +930,22 @@ profile. They are inspected test definitions, not fresh execution evidence.
 Verify whether provider-reported failure details survive the selected
 normalization and readback path before claiming actionable diagnostics.
 The proposed ADR-0094 remains the relevant owner decision.
+
+For a complete operational comparison, note that the coding harness cost
+study excludes infrastructure failures from valid runs and sandbox cost
+from its model-token price. Our operational task denominator should retain
+all assigned attempts, with a separate comparable diagnostic subset.
+The [leaderboard audit](https://arxiv.org/abs/2612.00693) also requires
+both models under both matched configurations before attributing a
+harness effect to the model. Match provider routes and exact settings,
+and avoid interpreting provider-refusal replay as reliability.
+The [interactive session study](https://arxiv.org/abs/2606.29957)
+suggests measuring corrective user input as well as repository outcomes,
+but its turn-based simulation does not demonstrate native steering.
+Test delivery and control races with the existing fixtures first;
+the product comparison must also observe a changed requirement, user
+stop, authorized continuation and actual artifact. No separate test
+service or new mandatory workflow follows.
 
 ### Smallest useful evidence before changing behavior
 
