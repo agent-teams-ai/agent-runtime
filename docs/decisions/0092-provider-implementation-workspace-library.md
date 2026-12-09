@@ -4,10 +4,6 @@ type: adr
 status: accepted
 owner: architecture
 summary: Selects one runtime workspace provider library and scoped native adoption without changing runtime or product authority.
-related:
-  - ADR-0017
-  - ADR-0018
-  - ADR-0091
 ---
 
 # ADR-0092: Provider implementation workspace library
