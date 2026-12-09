@@ -989,6 +989,54 @@ not ten executed behavior tests, a live provider run or evidence of
 general V3 limitations. The earlier risk scores and existing accepted
 profile and qualification scope remain unchanged.
 
+### Context recovery and instruction evidence
+
+The [legacy delivery trace](https://github.com/agent-teams-ai/agent-teams-orchestrator/blob/38695cfdb18468b20306c2a285f739e512f0fa1a/docs/research/shared-research-integration-plan.md#instruction-delivery-compaction-and-process-compliance)
+confirms a separate user-role reminder submitted by Desktop after
+compaction. It carries a rebuilt standing context and board snapshot,
+marks the lead active and hides ordinary status text. That is evidence
+of an extra submitted turn, not a measured bill or a claim that V3
+already repeats the same work. The legacy tests cover delivery guards
+and cleanup, not model recall or cost. Current mode and roster changes
+also need to be observed separately from the generated instruction text.
+
+For NH-04/06/12, read the current native
+[Claude instruction guide](https://claude.com/resources/articles/steering-claude-code-skills-hooks-rules-subagents-and-more)
+and [Codex discovery guide](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
+as capability candidates, not proof of support in our installed tuples.
+Persistent files, scoped rules, skills, native compaction and injected
+user messages have different loading and retention semantics. A native
+cache or summary is not proof that current required product context
+survived. The existing
+[ADR-0104](../decisions/0104-portable-continuation-context-application-design.md)
+requires a separately qualified context-application route without a
+model turn for its particular portable continuation profile. Do not
+generalize that decision to every compaction event or imply support
+where only ordinary prompt submission exists.
+
+Compare a bounded reminder, qualified native context application and
+necessary contributions at the next eligible turn only where each
+option can preserve required freshness, current authority, provenance,
+stop and effect guarantees. Keep product semantic context with its
+existing owner and native formatting and materialization in Runtime.
+Record context update versus inference request, actual delivery versus
+model understanding, and unavailable versus valid empty state.
+No general compaction engine or second context store is selected.
+
+The [December 8 process study](https://arxiv.org/html/2612.12229v1)
+evaluates only 14 selected mandatory rules despite a larger extracted
+catalog, and its judge credits non-triggered rules. It supports
+measuring applicable process requirements separately from patch success,
+not trusting natural language enforcement or requiring a new model
+reviewer for every action. The [January Codex study](https://arxiv.org/abs/2601.20404v1)
+finds efficiency benefits from project guidance under its selected
+conditions; this is contrary evidence to blanket context deletion.
+Test native instruction retention and actual task actions on matched
+inputs rather than assuming short prompts are better. Use current
+provider and consumer fixtures first, including repeated compaction,
+changed instructions, user stop and unknown delivery; no live runs
+or new release gate are authorized by this note.
+
 ### Smallest useful evidence before changing behavior
 
 - Inventory the actual selected release/profile and configuration readback,
