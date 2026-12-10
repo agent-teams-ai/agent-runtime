@@ -40,12 +40,11 @@ jobs:
           cd "$RUNNER_TEMP/ordinary-keeper-evidence"
           api="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY"
           curl --fail --silent --show-error --max-time 30 --max-filesize 1048576 -H "Authorization: Bearer $GH_TOKEN" "$api/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT" > caller.json
-          curl --fail --silent --show-error --max-time 30 --max-filesize 1048576 -H "Authorization: Bearer $GH_TOKEN" "$api/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" > jobs.json
           curl --fail --silent --show-error --max-time 30 --max-filesize 65536 -H "Authorization: Bearer $GH_TOKEN" "$api/actions/artifacts/$EXPORT_ARTIFACT_ID" > artifact.json
           python3 - <<'PY'
-          import copy, json, os, re
+          import copy, json, os, re, subprocess, time
           from pathlib import Path
-          run, jobs, artifact = [json.loads(Path(name + '.json').read_text()) for name in ('caller', 'jobs', 'artifact')]
+          run, artifact = [json.loads(Path(name + '.json').read_text()) for name in ('caller', 'artifact')]
           source = json.loads(os.environ['CUSTODY_EXPORT_SOURCE'])
           expected = 'agent-teams-ai/custody-keeper'
           assert set(source) == {'repository', 'run', 'attempt', 'checkout', 'head', 'tree'}
@@ -74,6 +73,12 @@ jobs:
               try: revision(changed)
               except AssertionError: pass
               else: raise AssertionError('source binding mutant accepted: ' + mutation)
+          digest = os.environ['EXPORT_ARTIFACT_DIGEST'].removeprefix('sha256:')
+          assert re.fullmatch('[a-f0-9]{64}', digest)
+          assert str(artifact['id']) == os.environ['EXPORT_ARTIFACT_ID'] and artifact['expired'] is False
+          assert artifact['digest'].removeprefix('sha256:') == digest
+          assert artifact['name'] == 'native-development-export-' + source['run'] + '-' + source['attempt']
+          assert str(artifact['workflow_run']['id']) == source['run'] and artifact['workflow_run']['head_sha'] == source['head']
           prerequisite_names = (
               'Select init TEST inputs from trusted base',
               'Ubuntu 24.04 native development fixture',
@@ -86,8 +91,66 @@ jobs:
                   selected = [job for job in value['jobs'] if job['name'] == name]
                   assert len(selected) == 1 and selected[0]['run_id'] == run['id'] and selected[0]['run_attempt'] == run['run_attempt']
                   assert selected[0]['head_sha'] == run['head_sha'] and selected[0]['status'] == 'completed' and selected[0]['conclusion'] == 'success'
-          # The final native aggregate includes this PostgreSQL job and runs afterward.
-          native_prerequisites(jobs)
+          def pending_native_jobs(value):
+              assert type(value['total_count']) is int and value['total_count'] == len(value['jobs']) <= 100
+              identities, pending = {}, False
+              for name in prerequisite_names:
+                  selected = [job for job in value['jobs'] if job['name'] == name]
+                  assert len(selected) == 1
+                  job = selected[0]
+                  assert type(job['run_id']) is int and type(job['run_attempt']) is int
+                  assert job['run_id'] == run['id'] and job['run_attempt'] == run['run_attempt'] and job['head_sha'] == run['head_sha']
+                  assert type(job['id']) is int and job['id'] > 0
+                  identities[name] = job['id']
+                  if job['status'] == 'completed': assert job['conclusion'] == 'success'
+                  else:
+                      assert job['status'] in ('queued', 'in_progress') and job['conclusion'] is None and job['completed_at'] is None
+                      pending = True
+              assert len(set(identities.values())) == len(prerequisite_names)
+              return identities, pending
+          # Observe API settlement within the original jobs HTTP budget; never rerun native work.
+          opened = time.monotonic()
+          deadline, snapshots, identities, observation = opened + 30, [], None, 'refused'
+          jobs_url = os.environ['GITHUB_API_URL'] + '/repos/' + expected + '/actions/runs/' + source['run'] + '/attempts/' + source['attempt'] + '/jobs?per_page=100'
+          try:
+              while True:
+                  remaining = deadline - time.monotonic()
+                  if remaining <= 0.001:
+                      observation = 'timeout'
+                      raise AssertionError('native prerequisite observation budget exhausted')
+                  snapshot = Path('jobs-observation-' + str(len(snapshots) + 1) + '.json')
+                  snapshots.append(snapshot)
+                  with snapshot.open('xb') as output:
+                      try:
+                          response = subprocess.run(['curl', '--fail', '--silent', '--show-error', '--max-time', str(remaining),
+                              '--max-filesize', '1048576', '-H', 'Authorization: Bearer ' + os.environ['GH_TOKEN'], jobs_url],
+                              stdout=output, timeout=remaining, check=False)
+                      except subprocess.TimeoutExpired:
+                          observation = 'timeout'
+                          raise AssertionError('native prerequisite observation budget exhausted') from None
+                  if response.returncode == 28:
+                      observation = 'timeout'
+                      raise AssertionError('native prerequisite observation budget exhausted')
+                  assert response.returncode == 0, 'native prerequisite metadata HTTP read failed'
+                  assert snapshot.stat().st_size <= 1048576
+                  Path('jobs.json').write_bytes(snapshot.read_bytes())
+                  jobs = json.loads(snapshot.read_text())
+                  current, pending = pending_native_jobs(jobs)
+                  if identities is None: identities = current
+                  assert current == identities, 'native prerequisite job identity changed during observation'
+                  if time.monotonic() >= deadline:
+                      observation = 'timeout'
+                      raise AssertionError('native prerequisite observation budget exhausted')
+                  if not pending:
+                      # The final aggregate runs after this join; only these four prior jobs admit it.
+                      native_prerequisites(jobs)
+                      observation = 'ready'
+                      break
+                  time.sleep(max(0, min(2, deadline - time.monotonic())))
+          finally:
+              Path('jobs-observation.json').write_text(json.dumps({'status': observation, 'budgetSeconds': 30,
+                  'maxResponseBytes': 1048576, 'elapsedSeconds': time.monotonic() - opened,
+                  'prerequisiteJobIds': identities, 'snapshots': [{'file': path.name, 'bytes': path.stat().st_size} for path in snapshots]}, indent=2) + '\n')
           prerequisite_mutants = 0
           for name in prerequisite_names:
               for field, replacement in (
@@ -105,12 +168,6 @@ jobs:
                   try: native_prerequisites(changed)
                   except AssertionError: prerequisite_mutants += 1
                   else: raise AssertionError('native prerequisite mutant accepted: ' + name + ':' + field)
-          digest = os.environ['EXPORT_ARTIFACT_DIGEST'].removeprefix('sha256:')
-          assert re.fullmatch('[a-f0-9]{64}', digest)
-          assert str(artifact['id']) == os.environ['EXPORT_ARTIFACT_ID'] and artifact['expired'] is False
-          assert artifact['digest'].removeprefix('sha256:') == digest
-          assert artifact['name'] == 'native-development-export-' + source['run'] + '-' + source['attempt']
-          assert str(artifact['workflow_run']['id']) == source['run'] and artifact['workflow_run']['head_sha'] == source['head']
           Path('source.json').write_text(json.dumps(source, indent=2) + '\n')
           Path('runtime-source.json').write_text(json.dumps({'repository': 'agent-teams-ai/agent-runtime', 'sha': runtime, 'bindingMutantsRefused': 3,
               'nativePrerequisites': list(prerequisite_names), 'nativePrerequisiteMutantsRefused': prerequisite_mutants}) + '\n')

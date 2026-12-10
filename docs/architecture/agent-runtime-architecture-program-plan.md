@@ -629,13 +629,35 @@ join job failed before its checkouts, export download or native effects and
 executed zero PostgreSQL join cases. Its captured provider records contain four
 successful prerequisites and no final aggregate.
 
+The next caller, Keeper `73de19cd497efbaac882ce0861ed6cdea167906e` with Runtime
+`3d7ec0cac11d49f50f791c10274c7c78ca09e249`, exposed a provider observation delay in
+[run 48584337143/1](https://github.com/agent-teams-ai/custody-keeper/actions/runs/48584337143/attempts/1).
+The original captured jobs response still reported the exact relocation job as
+`in_progress` with no conclusion, and the already executing Runtime job as
+`queued`. All four prerequisite identities matched; a later provider response
+showed the same relocation job completed successfully. The Runtime job correctly
+refused that unfinished snapshot before its checkouts, export download or native
+effects; the whole Keeper workflow failed and executed zero PostgreSQL join cases.
+The original response and failure remain retained, separately from the later
+prerequisite status.
+
 This six-file TEST successor therefore also replaces that precondition with the
 four exact native prerequisite jobs: trusted input selection, original Linux
 fixture, six init cases and fresh-worker relocation. Each job must be unique,
 completed successfully and bound to the current run, attempt and source head.
 The existing three immutable-pin rejection controls remain; 48 prerequisite
 mutants reject missing, duplicate, foreign or incomplete job evidence. Keeper's
-final aggregate still runs after the actual PostgreSQL join. The exact artifact,
+final aggregate still runs after the actual PostgreSQL join. A bounded read-only
+observation now covers the first jobs GET and every refresh within one 30-second
+budget, preserving the 1 MiB response cap. Refresh is allowed only when all four
+unique identities are current and each job is either successful or well-formed
+queued/in-progress with no conclusion; actual job IDs remain fixed. Missing,
+ambiguous, foreign, malformed or terminal non-success
+records refuse immediately. Every raw snapshot and terminal observation receipt
+is retained, and only the unchanged strict four-success predicate admits native
+work. Whole-program offline checks passed 32 author cases and 11 independent
+cases using the actual captured pending and later completed responses; these
+checks do not claim live API settlement or a new PostgreSQL execution. The exact artifact,
 payload and current-image binding, seven-port contract, deadlines and limits
 remain unchanged, with zero Runtime production implementation delta. Normal
 Runtime gates, independent review and a new immutable Keeper caller with all
