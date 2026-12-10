@@ -456,8 +456,8 @@ contract and all current source checks; do not introduce an expiring cross-run
 artifact dependency or claim Docker-image reproducibility.
 No new PAT, secret, broad permission or production dependency is required.
 
-The [creation inputs and retained manifest](../../packages/contexts/agent-execution/tests/fixtures/custody-keeper/inputs.json)
-pin the actual private SDK archives from Keeper `dd0850a07c7d9c295b418f455049c63676c65258`,
+The [original creation inputs and retained manifest](https://github.com/agent-teams-ai/agent-runtime/blob/f231c4df4950e46bcd716cc65f9e8bf8b65a9fe3/packages/contexts/agent-execution/tests/fixtures/custody-keeper/inputs.json)
+pinned the actual private SDK archives from Keeper `dd0850a07c7d9c295b418f455049c63676c65258`,
 qualified in [original run 48389802938/1](https://github.com/agent-teams-ai/custody-keeper/actions/runs/48389802938/attempts/1).
 The exact `0.0.0` catalog declarations use file overrides for those two private
 DEV packages. Their lockfile integrity and archive SHA values identify the bytes;
@@ -544,6 +544,41 @@ Documentation adds 57 lines; the planning range was 150–240 TEST/CI and 20–4
 Gross additions include replaced assertions; conceptual reuse is not a discount.
 Scope scores are U=7/10, N=9/10, C=3/10; estimate confidence is 6/10.
 Production C0 pool, quota, workload-class, retention and fairness choices remain open.
+
+##### Follow-up: qualified Create-wait fixture inputs
+
+The [current creation inputs](../../packages/contexts/agent-execution/tests/fixtures/custody-keeper/inputs.json)
+and retained original manifest use Keeper
+`c8d167f27af90b073507cba8636b525f48b14029`, tree
+`dfe421c651f0888ca7aba524d3761d175bd57f39`, from
+[run 48528015726/1](https://github.com/agent-teams-ai/custody-keeper/actions/runs/48528015726/attempts/1).
+This is a TEST input successor for the native owner's fixed eight-second Create
+wait and responsive Stop/controller-loss handling. It changes no Runtime
+production source, seven-port contract, workflow or payload/image binder.
+
+That original run passed the native gate, all nine host Keeper functions and
+four fresh relocated client cases. The delayed real response and all four early
+cutoff cases passed. Its whole-run result remains FAILURE: the previous Runtime
+`f231c4df4950e46bcd716cc65f9e8bf8b65a9fe3` correctly refused
+`stable qualified payload changed: keeper` before native load; PostgreSQL cases
+executed were zero. Those facts qualify A's own export prerequisites, not a new
+Runtime join. Earlier Create failures and unresolved cleanup debts remain intact.
+
+The verified export is artifact `16397507931`, ZIP SHA-256
+`60536d5e539b035fe20205b6b6958f4ca6d30f730ca9617deb14e5eaaf5ed8eb`.
+The retained 5122-byte manifest has SHA-256
+`e94e06cea8f925b7b227ba161f53172e142ea58f54d09ed552c72a13bcebbe66`;
+its original bytes, complete source tuple and all six stable payload records
+are preserved. Only keeper and init differ from the previous creation baseline.
+Both private SDK archives, their catalog/lock entries, payload, bootstrap and
+native license remain unchanged. A's image remains historical provenance;
+each later qualified caller must bind and load its own exact current image.
+
+This Runtime successor still requires its normal source gates, independent
+review, a new immutable Keeper caller and all three actual PostgreSQL/native
+cases without skips. No earlier joint receipt transfers to it. Production
+admission and production profile choices remain open. Production implementation
+delta is zero; this scope changes two TEST provenance files and this checkpoint.
 
 S3 owns broker executable behavior and its narrow credential/policy inputs;
 keeper owns that executable from launch. Do not TS-spawn a production broker

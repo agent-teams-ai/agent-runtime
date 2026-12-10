@@ -3,11 +3,11 @@
   "productionArtifact": false,
   "source": {
     "repository": "agent-teams-ai/custody-keeper",
-    "run": "48389802938",
+    "run": "48528015726",
     "attempt": "1",
-    "checkout": "07da8607298d0262588beeaefb1ec0d24b86a817",
-    "head": "dd0850a07c7d9c295b418f455049c63676c65258",
-    "tree": "a346b33138809f4c703399d4d7ae8ada20309e4c"
+    "checkout": "2b9b22fed49ae2beab8a88cbeca1b3815bc935d6",
+    "head": "c8d167f27af90b073507cba8636b525f48b14029",
+    "tree": "dfe421c651f0888ca7aba524d3761d175bd57f39"
   },
   "abi": {
     "host": {
@@ -82,12 +82,12 @@
     "baseReference": "node:24.22.3-trixie-slim",
     "officialVersionSource": "1274f3ee37d4d0e59d308ea25b83d9e21e4db862",
     "baseDigest": "node@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4",
-    "imageId": "sha256:546bd5d334ba33470261b3673d51b207d93d7d472fd28b2bf19de697301afa64",
+    "imageId": "sha256:f5a7486bcd3b1796863bb89a0ab4607b69f753732538dff0cd8dc7df352a470f",
     "bootstrapSha256": "7c84f560d14d014e42889c8c536d70e6b9e48161649ff301763bfd0f22e0c5a4",
     "payloadSha256": "44dadecfe7e9cacb6b48d19a63a85e99c2642372b4bdbf9097aa78ec6d384a3e",
     "expectedPayloadSha256": "44dadecfe7e9cacb6b48d19a63a85e99c2642372b4bdbf9097aa78ec6d384a3e",
     "tiniSha256": "1fe3e09703d909f40d1f8347ad94bd1aa47db56cbd706530089322dbc859cb2e",
-    "initSha256": "da77ae24097ca3b98308acfb71442074e7dd68731ad3318f7d4eb747d1cc969a"
+    "initSha256": "5319848c0b1c1af3a12ebe11e4ff1bd171894f5cef09669d1cd9951fb5fc2e58"
   },
   "packages": [
     {
@@ -103,21 +103,21 @@
       "integrity": "sha512-mOqC/uUssSNzkB1U0hyZJD9fyt0icuKuIPxTsLnbDQ/cOp3mBRn8O/RXaxUsYV63rEZ8OrwBZi8J24+uZJ1spg=="
     }
   ],
-  "keeperSha256": "ad33dfeb00771a5ed3cb783e23b6c19f70b19cfc8c1b19686808da64f14a33a6",
+  "keeperSha256": "a96d6e1e688e30b14db2c8d04aa131d5514055bdc823beb373c191db7f72a59e",
   "files": {
     "keeper": {
-      "sha256": "ad33dfeb00771a5ed3cb783e23b6c19f70b19cfc8c1b19686808da64f14a33a6",
-      "bytes": 3870536,
+      "sha256": "a96d6e1e688e30b14db2c8d04aa131d5514055bdc823beb373c191db7f72a59e",
+      "bytes": 3890272,
       "mode": 493
     },
     "init": {
-      "sha256": "da77ae24097ca3b98308acfb71442074e7dd68731ad3318f7d4eb747d1cc969a",
-      "bytes": 2070936,
+      "sha256": "5319848c0b1c1af3a12ebe11e4ff1bd171894f5cef09669d1cd9951fb5fc2e58",
+      "bytes": 2071080,
       "mode": 493
     },
     "node-image.tar": {
-      "sha256": "c0b1eb81ca91ef2706747b94d152f860cf54890b3656c551cda74dced1c94904",
-      "bytes": 241443840,
+      "sha256": "2c3025b0808356f1f8cb644ad1546bca6167486b1faa038196e7bdbe3410eaed",
+      "bytes": 241444352,
       "mode": 420
     },
     "payload.mjs": {
