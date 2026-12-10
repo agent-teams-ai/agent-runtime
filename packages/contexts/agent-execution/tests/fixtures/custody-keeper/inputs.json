@@ -5,21 +5,21 @@
   "creation": {
     "source": {
       "repository": "agent-teams-ai/custody-keeper",
-      "run": "48389802938",
+      "run": "48528015726",
       "attempt": "1",
-      "checkout": "07da8607298d0262588beeaefb1ec0d24b86a817",
-      "head": "dd0850a07c7d9c295b418f455049c63676c65258",
-      "tree": "a346b33138809f4c703399d4d7ae8ada20309e4c"
+      "checkout": "2b9b22fed49ae2beab8a88cbeca1b3815bc935d6",
+      "head": "c8d167f27af90b073507cba8636b525f48b14029",
+      "tree": "dfe421c651f0888ca7aba524d3761d175bd57f39"
     },
-    "artifactId": "16329005883",
-    "externalZipSha256": "5bc31f26e0a8c06b10a3c99fc78eb07813380c2809b1977a00656dd7392a0b85",
-    "manifestSha256": "bce1abb649141986a2fc6c2adaf1a29dd4898f8cee9a584789f44148f076b9cd",
-    "qualificationRun": "https://github.com/agent-teams-ai/custody-keeper/actions/runs/48389802938/attempts/1",
+    "artifactId": "16397507931",
+    "externalZipSha256": "60536d5e539b035fe20205b6b6958f4ca6d30f730ca9617deb14e5eaaf5ed8eb",
+    "manifestSha256": "e94e06cea8f925b7b227ba161f53172e142ea58f54d09ed552c72a13bcebbe66",
+    "qualificationRun": "https://github.com/agent-teams-ai/custody-keeper/actions/runs/48528015726/attempts/1",
     "historicalImage": {
-      "imageId": "sha256:546bd5d334ba33470261b3673d51b207d93d7d472fd28b2bf19de697301afa64",
+      "imageId": "sha256:f5a7486bcd3b1796863bb89a0ab4607b69f753732538dff0cd8dc7df352a470f",
       "archive": {
-        "sha256": "c0b1eb81ca91ef2706747b94d152f860cf54890b3656c551cda74dced1c94904",
-        "bytes": 241443840,
+        "sha256": "2c3025b0808356f1f8cb644ad1546bca6167486b1faa038196e7bdbe3410eaed",
+        "bytes": 241444352,
         "mode": 420
       }
     },
@@ -40,13 +40,13 @@
       "mode": 420
     },
     "keeper": {
-      "sha256": "ad33dfeb00771a5ed3cb783e23b6c19f70b19cfc8c1b19686808da64f14a33a6",
-      "bytes": 3870536,
+      "sha256": "a96d6e1e688e30b14db2c8d04aa131d5514055bdc823beb373c191db7f72a59e",
+      "bytes": 3890272,
       "mode": 493
     },
     "init": {
-      "sha256": "da77ae24097ca3b98308acfb71442074e7dd68731ad3318f7d4eb747d1cc969a",
-      "bytes": 2070936,
+      "sha256": "5319848c0b1c1af3a12ebe11e4ff1bd171894f5cef09669d1cd9951fb5fc2e58",
+      "bytes": 2071080,
       "mode": 493
     },
     "payload.mjs": {
