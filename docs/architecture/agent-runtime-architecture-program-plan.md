@@ -547,8 +547,8 @@ Production C0 pool, quota, workload-class, retention and fairness choices remain
 
 ##### Follow-up: qualified Create-wait fixture inputs
 
-The [current creation inputs](../../packages/contexts/agent-execution/tests/fixtures/custody-keeper/inputs.json)
-and retained original manifest use Keeper
+The [Create-wait creation inputs at Runtime #294](https://github.com/agent-teams-ai/agent-runtime/blob/ad1e12530f1985b9b0be51bb0b3c063ba16b955b/packages/contexts/agent-execution/tests/fixtures/custody-keeper/inputs.json)
+and retained original manifest used Keeper
 `c8d167f27af90b073507cba8636b525f48b14029`, tree
 `dfe421c651f0888ca7aba524d3761d175bd57f39`, from
 [run 48528015726/1](https://github.com/agent-teams-ai/custody-keeper/actions/runs/48528015726/attempts/1).
@@ -574,11 +574,52 @@ Both private SDK archives, their catalog/lock entries, payload, bootstrap and
 native license remain unchanged. A's image remains historical provenance;
 each later qualified caller must bind and load its own exact current image.
 
-This Runtime successor still requires its normal source gates, independent
-review, a new immutable Keeper caller and all three actual PostgreSQL/native
-cases without skips. No earlier joint receipt transfers to it. Production
-admission and production profile choices remain open. Production implementation
-delta is zero; this scope changes two TEST provenance files and this checkpoint.
+That checkpoint was delivered by [Runtime #294](https://github.com/agent-teams-ai/agent-runtime/pull/294)
+at `ad1e12530f1985b9b0be51bb0b3c063ba16b955b`. The exact reviewed source
+`a79fd2ad7a700f8dec3fcc91ed09aef779e69189` passed all three actual
+PostgreSQL/native cases, with zero skips, in
+[Keeper run 48551853692/1](https://github.com/agent-teams-ai/custody-keeper/actions/runs/48551853692/attempts/1).
+The resulting main passed [CI](https://github.com/agent-teams-ai/agent-runtime/actions/runs/48557665127),
+[Node compatibility](https://github.com/agent-teams-ai/agent-runtime/actions/runs/48557665258)
+and [Docs](https://github.com/agent-teams-ai/agent-runtime/actions/runs/48557665986).
+The earlier local full-check failure remains recorded: the portable-authoring
+ADR test worker received SIGKILL; its cause was not established. Hosted success
+does not rewrite that observation. Production admission and profile choices
+remain open; the checkpoint had zero production implementation delta.
+
+##### Follow-up: Keeper bootstrap SDK fixture inputs
+
+The [current creation inputs](../../packages/contexts/agent-execution/tests/fixtures/custody-keeper/inputs.json)
+and exact retained manifest now come from Keeper source head
+`a73b69e6b5ce1c81b3ee3db29d0fd1eb463f8ce8`, checkout
+`a5968f4b23d02e99ee7207e3bba56205d9c8a286`, tree
+`e1858051dba41f08d6ade62a81e0be68a87a2c52`, in
+[run 48572109950/1](https://github.com/agent-teams-ai/custody-keeper/actions/runs/48572109950/attempts/1).
+The original native/keeper gate, all six init cases and all four fresh relocation
+cases passed. The whole run remains FAILURE: the previous Runtime pin correctly
+refused `stable qualified payload changed: client.tgz` before native effects;
+this run executed zero PostgreSQL join cases.
+
+Artifact `16416289711` is the original 247666657-byte ZIP, SHA-256
+`e60e7f1eeef5d2bdc17af738906a06e90d02136de5949752c9e81a377916c21c`.
+All nine ZIP members passed streaming CRC, size and SHA-256 verification. The
+retained 5122-byte manifest has SHA-256
+`c7cbb573835d5e2452a1e31a2d7a97910cdf45f2edfa7deb83f10821e3cc2c48`.
+Only `client.tgz` changes among the six stable payloads: its original 12531 bytes
+have SHA-256 `384505ccf97ef13078372cba5eb2f20c2073bf12cfd5296943dff67d42b0e3ec`.
+The package entry set, package manifest and all six public declaration files are
+byte-identical to the retained Create-wait SDK; only its six JavaScript modules
+contain the independently reviewed lint cleanup. The lock integrity follows
+the original exported archive. Keeper, init, contract, payload, bootstrap and
+the native license retain their prior bytes. This creation image remains
+historical provenance; every later caller must bind its own exact current image.
+
+This is a five-file TEST input/lock and owner-checkpoint successor with zero
+Runtime production implementation delta. It preserves the seven-port contract,
+all deadlines and limits, workflows and exact payload/image binder. Normal
+Runtime gates, independent review and a new immutable Keeper caller with all
+three actual PostgreSQL/native cases and zero skips must qualify this successor.
+The earlier joint success does not transfer to these changed SDK bytes.
 
 S3 owns broker executable behavior and its narrow credential/policy inputs;
 keeper owns that executable from launch. Do not TS-spawn a production broker

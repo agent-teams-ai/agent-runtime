@@ -3,11 +3,11 @@
   "productionArtifact": false,
   "source": {
     "repository": "agent-teams-ai/custody-keeper",
-    "run": "48528015726",
+    "run": "48572109950",
     "attempt": "1",
-    "checkout": "2b9b22fed49ae2beab8a88cbeca1b3815bc935d6",
-    "head": "c8d167f27af90b073507cba8636b525f48b14029",
-    "tree": "dfe421c651f0888ca7aba524d3761d175bd57f39"
+    "checkout": "a5968f4b23d02e99ee7207e3bba56205d9c8a286",
+    "head": "a73b69e6b5ce1c81b3ee3db29d0fd1eb463f8ce8",
+    "tree": "e1858051dba41f08d6ade62a81e0be68a87a2c52"
   },
   "abi": {
     "host": {
@@ -82,7 +82,7 @@
     "baseReference": "node:24.22.3-trixie-slim",
     "officialVersionSource": "1274f3ee37d4d0e59d308ea25b83d9e21e4db862",
     "baseDigest": "node@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4",
-    "imageId": "sha256:f5a7486bcd3b1796863bb89a0ab4607b69f753732538dff0cd8dc7df352a470f",
+    "imageId": "sha256:46bbe3ee0a5ba022d2e4282b3d317afd268ee76524248584e594784b21db56ab",
     "bootstrapSha256": "7c84f560d14d014e42889c8c536d70e6b9e48161649ff301763bfd0f22e0c5a4",
     "payloadSha256": "44dadecfe7e9cacb6b48d19a63a85e99c2642372b4bdbf9097aa78ec6d384a3e",
     "expectedPayloadSha256": "44dadecfe7e9cacb6b48d19a63a85e99c2642372b4bdbf9097aa78ec6d384a3e",
@@ -92,9 +92,9 @@
   "packages": [
     {
       "name": "custody-fixture-client-0.0.0.tgz",
-      "sha256": "cda3b932a0abe2586e6a434cb4f4292955245b3572ed380f4fc4759fea3e66b6",
-      "bytes": 12196,
-      "integrity": "sha512-lRJNXmH1bpXvlXNef9X3V3LXQN9eJyUB9fGptM1EsoRm79f7TUDXdueeUMaoksHUkhyTLNn1aNQnR3JGXUecOA=="
+      "sha256": "384505ccf97ef13078372cba5eb2f20c2073bf12cfd5296943dff67d42b0e3ec",
+      "bytes": 12531,
+      "integrity": "sha512-X6kXN6pyWbOD09ZaDgSXmWV3CUfhBjg63Tz3Hx/39+t/iwqTYjgdp5W819yZC1A4X67eXu3dYs8PonP6Lf2UNw=="
     },
     {
       "name": "custody-fixture-contract-0.0.0.tgz",
@@ -116,7 +116,7 @@
       "mode": 493
     },
     "node-image.tar": {
-      "sha256": "2c3025b0808356f1f8cb644ad1546bca6167486b1faa038196e7bdbe3410eaed",
+      "sha256": "fbea7486abaccbbc710f7b72a1e24d84d742c40fae4284df9ef5e25670a1579d",
       "bytes": 241444352,
       "mode": 420
     },
@@ -131,8 +131,8 @@
       "mode": 420
     },
     "client.tgz": {
-      "sha256": "cda3b932a0abe2586e6a434cb4f4292955245b3572ed380f4fc4759fea3e66b6",
-      "bytes": 12196,
+      "sha256": "384505ccf97ef13078372cba5eb2f20c2073bf12cfd5296943dff67d42b0e3ec",
+      "bytes": 12531,
       "mode": 420
     },
     "contract.tgz": {
