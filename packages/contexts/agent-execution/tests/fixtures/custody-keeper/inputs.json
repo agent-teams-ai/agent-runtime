@@ -5,20 +5,20 @@
   "creation": {
     "source": {
       "repository": "agent-teams-ai/custody-keeper",
-      "run": "48528015726",
+      "run": "48572109950",
       "attempt": "1",
-      "checkout": "2b9b22fed49ae2beab8a88cbeca1b3815bc935d6",
-      "head": "c8d167f27af90b073507cba8636b525f48b14029",
-      "tree": "dfe421c651f0888ca7aba524d3761d175bd57f39"
+      "checkout": "a5968f4b23d02e99ee7207e3bba56205d9c8a286",
+      "head": "a73b69e6b5ce1c81b3ee3db29d0fd1eb463f8ce8",
+      "tree": "e1858051dba41f08d6ade62a81e0be68a87a2c52"
     },
-    "artifactId": "16397507931",
-    "externalZipSha256": "60536d5e539b035fe20205b6b6958f4ca6d30f730ca9617deb14e5eaaf5ed8eb",
-    "manifestSha256": "e94e06cea8f925b7b227ba161f53172e142ea58f54d09ed552c72a13bcebbe66",
-    "qualificationRun": "https://github.com/agent-teams-ai/custody-keeper/actions/runs/48528015726/attempts/1",
+    "artifactId": "16416289711",
+    "externalZipSha256": "e60e7f1eeef5d2bdc17af738906a06e90d02136de5949752c9e81a377916c21c",
+    "manifestSha256": "c7cbb573835d5e2452a1e31a2d7a97910cdf45f2edfa7deb83f10821e3cc2c48",
+    "qualificationRun": "https://github.com/agent-teams-ai/custody-keeper/actions/runs/48572109950/attempts/1",
     "historicalImage": {
-      "imageId": "sha256:f5a7486bcd3b1796863bb89a0ab4607b69f753732538dff0cd8dc7df352a470f",
+      "imageId": "sha256:46bbe3ee0a5ba022d2e4282b3d317afd268ee76524248584e594784b21db56ab",
       "archive": {
-        "sha256": "2c3025b0808356f1f8cb644ad1546bca6167486b1faa038196e7bdbe3410eaed",
+        "sha256": "fbea7486abaccbbc710f7b72a1e24d84d742c40fae4284df9ef5e25670a1579d",
         "bytes": 241444352,
         "mode": 420
       }
@@ -30,8 +30,8 @@
   },
   "stablePayloads": {
     "client.tgz": {
-      "sha256": "cda3b932a0abe2586e6a434cb4f4292955245b3572ed380f4fc4759fea3e66b6",
-      "bytes": 12196,
+      "sha256": "384505ccf97ef13078372cba5eb2f20c2073bf12cfd5296943dff67d42b0e3ec",
+      "bytes": 12531,
       "mode": 420
     },
     "contract.tgz": {

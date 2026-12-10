@@ -508,7 +508,7 @@ packages:
     engines: {node: '>=6.9.0'}
 
   '@custody-fixture/client@file:packages/contexts/agent-execution/tests/fixtures/custody-keeper/client.tgz':
-    resolution: {integrity: sha512-lRJNXmH1bpXvlXNef9X3V3LXQN9eJyUB9fGptM1EsoRm79f7TUDXdueeUMaoksHUkhyTLNn1aNQnR3JGXUecOA==, tarball: file:packages/contexts/agent-execution/tests/fixtures/custody-keeper/client.tgz}
+    resolution: {integrity: sha512-X6kXN6pyWbOD09ZaDgSXmWV3CUfhBjg63Tz3Hx/39+t/iwqTYjgdp5W819yZC1A4X67eXu3dYs8PonP6Lf2UNw==, tarball: file:packages/contexts/agent-execution/tests/fixtures/custody-keeper/client.tgz}
     version: 0.0.0
 
   '@custody-fixture/contract@file:packages/contexts/agent-execution/tests/fixtures/custody-keeper/contract.tgz':
