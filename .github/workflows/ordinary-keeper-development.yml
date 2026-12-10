@@ -74,10 +74,37 @@ jobs:
               try: revision(changed)
               except AssertionError: pass
               else: raise AssertionError('source binding mutant accepted: ' + mutation)
-          assert jobs['total_count'] <= 100
-          gate = [job for job in jobs['jobs'] if job['name'] == 'Native development fixture gate']
-          assert len(gate) == 1 and gate[0]['run_id'] == run['id'] and gate[0]['run_attempt'] == run['run_attempt']
-          assert gate[0]['head_sha'] == run['head_sha'] and gate[0]['status'] == 'completed' and gate[0]['conclusion'] == 'success'
+          prerequisite_names = (
+              'Select init TEST inputs from trusted base',
+              'Ubuntu 24.04 native development fixture',
+              'Six native init TEST cases under container Tini',
+              'Relocate the exact signed Node TEST assets on a fresh worker',
+          )
+          def native_prerequisites(value):
+              assert value['total_count'] <= 100
+              for name in prerequisite_names:
+                  selected = [job for job in value['jobs'] if job['name'] == name]
+                  assert len(selected) == 1 and selected[0]['run_id'] == run['id'] and selected[0]['run_attempt'] == run['run_attempt']
+                  assert selected[0]['head_sha'] == run['head_sha'] and selected[0]['status'] == 'completed' and selected[0]['conclusion'] == 'success'
+          # The final native aggregate includes this PostgreSQL job and runs afterward.
+          native_prerequisites(jobs)
+          prerequisite_mutants = 0
+          for name in prerequisite_names:
+              for field, replacement in (
+                  ('missing', None), ('duplicate', None), ('run_id', run['id'] + 1),
+                  ('run_attempt', run['run_attempt'] + 1), ('head_sha', '0' * 40 if run['head_sha'] != '0' * 40 else '1' * 40),
+                  ('status', 'queued'), ('status', 'in_progress'), ('conclusion', 'failure'),
+                  ('conclusion', 'cancelled'), ('conclusion', 'skipped'), ('conclusion', 'neutral'), ('conclusion', None),
+              ):
+                  changed = copy.deepcopy(jobs)
+                  target = next(job for job in changed['jobs'] if job['name'] == name)
+                  if field == 'missing': changed['jobs'].remove(target)
+                  elif field == 'duplicate': changed['jobs'].append(copy.deepcopy(target))
+                  else: target[field] = replacement
+                  changed['total_count'] = len(changed['jobs'])
+                  try: native_prerequisites(changed)
+                  except AssertionError: prerequisite_mutants += 1
+                  else: raise AssertionError('native prerequisite mutant accepted: ' + name + ':' + field)
           digest = os.environ['EXPORT_ARTIFACT_DIGEST'].removeprefix('sha256:')
           assert re.fullmatch('[a-f0-9]{64}', digest)
           assert str(artifact['id']) == os.environ['EXPORT_ARTIFACT_ID'] and artifact['expired'] is False
@@ -85,7 +112,8 @@ jobs:
           assert artifact['name'] == 'native-development-export-' + source['run'] + '-' + source['attempt']
           assert str(artifact['workflow_run']['id']) == source['run'] and artifact['workflow_run']['head_sha'] == source['head']
           Path('source.json').write_text(json.dumps(source, indent=2) + '\n')
-          Path('runtime-source.json').write_text(json.dumps({'repository': 'agent-teams-ai/agent-runtime', 'sha': runtime, 'bindingMutantsRefused': 3}) + '\n')
+          Path('runtime-source.json').write_text(json.dumps({'repository': 'agent-teams-ai/agent-runtime', 'sha': runtime, 'bindingMutantsRefused': 3,
+              'nativePrerequisites': list(prerequisite_names), 'nativePrerequisiteMutantsRefused': prerequisite_mutants}) + '\n')
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               output.write('runtime_sha=' + runtime + '\nkeeper_checkout=' + source['checkout'] + '\nzip_sha256=' + digest + '\n')
           PY

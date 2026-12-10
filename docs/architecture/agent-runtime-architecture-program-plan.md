@@ -614,9 +614,30 @@ the original exported archive. Keeper, init, contract, payload, bootstrap and
 the native license retain their prior bytes. This creation image remains
 historical provenance; every later caller must bind its own exact current image.
 
-This is a five-file TEST input/lock and owner-checkpoint successor with zero
-Runtime production implementation delta. It preserves the seven-port contract,
-all deadlines and limits, workflows and exact payload/image binder. Normal
+The initial five-file input candidate `c24734b91e5ffafc7130e999180bfda631addf7b`
+received independent source/input approval. Its fresh local full check failed
+when two Foundation boundary child processes received SIGKILL; separate changed
+feedback delegated the full fast command and stopped with exit 137. Neither
+outer envelope timed out or sent signals; both causes remain unestablished.
+These original failures remain recorded separately from hosted qualification.
+
+Keeper source `ab4db0350d9683da5b4083f8f336147cd911779c` then exposed an ordering
+error in [run 48580195188/1](https://github.com/agent-teams-ai/custody-keeper/actions/runs/48580195188/attempts/1):
+the pre-PostgreSQL binder required the final native aggregate, which now correctly
+runs after the PostgreSQL join. The whole Keeper workflow failed. The Runtime
+join job failed before its checkouts, export download or native effects and
+executed zero PostgreSQL join cases. Its captured provider records contain four
+successful prerequisites and no final aggregate.
+
+This six-file TEST successor therefore also replaces that precondition with the
+four exact native prerequisite jobs: trusted input selection, original Linux
+fixture, six init cases and fresh-worker relocation. Each job must be unique,
+completed successfully and bound to the current run, attempt and source head.
+The existing three immutable-pin rejection controls remain; 48 prerequisite
+mutants reject missing, duplicate, foreign or incomplete job evidence. Keeper's
+final aggregate still runs after the actual PostgreSQL join. The exact artifact,
+payload and current-image binding, seven-port contract, deadlines and limits
+remain unchanged, with zero Runtime production implementation delta. Normal
 Runtime gates, independent review and a new immutable Keeper caller with all
 three actual PostgreSQL/native cases and zero skips must qualify this successor.
 The earlier joint success does not transfer to these changed SDK bytes.
