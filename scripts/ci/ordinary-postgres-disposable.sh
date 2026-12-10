@@ -49,7 +49,7 @@ case "${ORDINARY_POSTGRES_QUALIFICATION:-ordinary}" in
     python3 - "$report" <<'PY'
 import pathlib, re, sys
 text = pathlib.Path(sys.argv[1]).read_text()
-for key, expected in [('tests', 2), ('pass', 2), ('fail', 0), ('cancelled', 0), ('skipped', 0), ('todo', 0)]:
+for key, expected in [('tests', 3), ('pass', 3), ('fail', 0), ('cancelled', 0), ('skipped', 0), ('todo', 0)]:
     assert re.findall(r'^# ' + key + r' (\d+)$', text, re.M) == [str(expected)], 'incomplete native/PG census: ' + key
 PY
     ;;
