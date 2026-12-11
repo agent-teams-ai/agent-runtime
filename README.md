@@ -2,6 +2,25 @@
 
 Provider-neutral managed runtime for launching and controlling coding agents
 
+## Status — PAUSED until the owner's explicit «ГО»
+
+**Owner instruction, 2026-12-11: all development of this repository is paused.**
+Resume only after the owner explicitly says **«ГО»** for this repository and
+identifies the work to resume. A roadmap, an earlier task, a passing check, or
+a generic instruction to continue is not that authorization.
+
+The pause includes implementation, refactoring, dependency updates, integration,
+TEST fixtures and qualification campaigns, CI/tooling development, and merging
+or releasing those changes. Keep existing implementation PRs on hold. The current
+request authorizes only recording this pause in the README and PR descriptions,
+including delivery of that documentation; it does not resume development.
+
+Live-update-first remains the shared architectural rule across the ecosystem.
+It does not transfer Runtime or Keeper responsibilities to LMU, and it does not
+authorize work in either paused repository. Existing architecture decisions,
+plans and evidence remain reference material; their continuation instructions
+are inactive until the explicit owner «ГО».
+
 The [Orchestrator](https://github.com/agent-teams-ai/agent-teams-orchestrator)
 owns collaboration and operation admission; [Management](https://github.com/agent-teams-ai/agent-teams-management)
 is the candidate reusable product-authority owner, and [Identity](https://github.com/agent-teams-ai/identity)
@@ -12,32 +31,10 @@ and neutral [UI Foundation](https://github.com/agent-teams-ai/ui-foundation)
 own presentation and do not become Runtime dependencies. These navigation links
 introduce no new authority contract or production integration.
 
-## Current status — v3 implementation paused (2026-12-11)
-
-**The Agent Runtime v3 implementation programme is currently paused by the
-owner.** No S1–S5 implementation slice, production integration, feature expansion,
-or new Runtime behaviour is currently authorized. Do not interpret the target
-architecture or its task cards as an instruction to continue implementation
-while this pause is in effect.
-
-Until the owner explicitly resumes the programme, limit Runtime work to
-specifically requested maintenance of existing code, security fixes, and
-necessary CI/tooling upkeep. Do not start or extend product implementation,
-adopt new dependencies, activate new profiles, or merge/release v3 feature work
-under the previous plan alone. Record any newly discovered issue without
-silently turning it into an implementation task.
-
-The [v3 program plan](docs/architecture/agent-runtime-architecture-program-plan.md)
-remains the architectural reference and preserves accepted decisions, scope,
-ownership and outstanding gates. This pause does not cancel or rewrite those
-decisions; it suspends implementation until the owner gives a new instruction.
-
-Recent Keeper-related work in Runtime was limited to TEST-only qualification
-fixtures and the immutable caller/binder for the separate native Keeper
-development workflow. It did not implement the Runtime v3 product slices or
-change Runtime production ports, protocols, or production custody.
-
 ## Contributing during the v3 rewrite
+
+This section applies only after the explicit owner «ГО» and only within the
+scope that the owner resumes. It is not an instruction to work during the pause.
 
 Follow the [v3 program plan](docs/architecture/agent-runtime-architecture-program-plan.md#1-goal-scope-and-completion)
 for changes to active ordinary execution. V3 is delivered by coherent slices in
