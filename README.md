@@ -2,6 +2,25 @@
 
 Provider-neutral managed runtime for launching and controlling coding agents
 
+## Status — PAUSED until the owner's explicit «ГО»
+
+**Owner instruction, 2026-12-11: all development of this repository is paused.**
+Resume only after the owner explicitly says **«ГО»** for this repository and
+identifies the work to resume. A roadmap, an earlier task, a passing check, or
+a generic instruction to continue is not that authorization.
+
+The pause includes implementation, refactoring, dependency updates, integration,
+TEST fixtures and qualification campaigns, CI/tooling development, and merging
+or releasing those changes. Keep existing implementation PRs on hold. The current
+request authorizes only recording this pause in the README and PR descriptions,
+including delivery of that documentation; it does not resume development.
+
+Live-update-first remains the shared architectural rule across the ecosystem.
+It does not transfer Runtime or Keeper responsibilities to LMU, and it does not
+authorize work in either paused repository. Existing architecture decisions,
+plans and evidence remain reference material; their continuation instructions
+are inactive until the explicit owner «ГО».
+
 The [Orchestrator](https://github.com/agent-teams-ai/agent-teams-orchestrator)
 owns collaboration and operation admission; [Management](https://github.com/agent-teams-ai/agent-teams-management)
 is the candidate reusable product-authority owner, and [Identity](https://github.com/agent-teams-ai/identity)
@@ -13,6 +32,9 @@ own presentation and do not become Runtime dependencies. These navigation links
 introduce no new authority contract or production integration.
 
 ## Contributing during the v3 rewrite
+
+This section applies only after the explicit owner «ГО» and only within the
+scope that the owner resumes. It is not an instruction to work during the pause.
 
 Follow the [v3 program plan](docs/architecture/agent-runtime-architecture-program-plan.md#1-goal-scope-and-completion)
 for changes to active ordinary execution. V3 is delivered by coherent slices in
