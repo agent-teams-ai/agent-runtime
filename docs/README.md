@@ -250,6 +250,7 @@ Accepted interactive successor, separate from the frozen contained-turn path;
 implementation, Host adoption and qualification remain pending:
 
 - [ADR-0091: Interactive Agent Session synthetic vertical slice](decisions/0091-interactive-agent-session-synthetic-vertical-slice.md)
+- [ADR-0092: Provider implementation workspace library](decisions/0092-provider-implementation-workspace-library.md)
 - [Interactive session C first slice qualification](spikes/interactive-session-c-first-slice-qualification.md)
 
 Accepted portable-continuation design, with the current API explicitly unsupported
@@ -259,6 +260,13 @@ for separate no-turn context application:
   fixes future application identity, exact target/context evidence, current
   authority and unknown-outcome readback semantics. It does not admit an API,
   implementation, provider capability or broader Runtime v3 adoption.
+
+Accepted observation design, with implementation and provider coverage pending:
+
+- [ADR-0100: Published native compaction observation](decisions/0100-published-native-compaction-observation.md)
+  separates backend-owned transcript policy from Runtime observations. It
+  neither qualifies context preservation nor authorizes automatic reapplication;
+  ADR-0104 retains the separate future no-turn application semantics.
 
 Proposed cross-profile security qualification for the ordinary and interactive
 profiles; it creates no registry tuple:

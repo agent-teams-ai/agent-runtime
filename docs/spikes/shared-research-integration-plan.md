@@ -521,9 +521,12 @@ or new diagnostic service.
 
 ### Scope and disposition
 
-Orchestrator owns context selection/provenance, business coordination,
-completion policy and OODA. AR retains provider-specific formatting,
-tokenization, caching, compaction, execution and technical enforcement.
+Orchestrator owns semantic context selection/provenance, business coordination,
+completion policy and OODA. The selected execution backend owns its native
+transcript, compaction and prompt-cache policy. Runtime owns qualified
+provider-specific translation, technical execution/enforcement and bounded
+observations. Backend support must be qualified through the selected adapter;
+a Runtime output journal is not the model input window.
 No observed current production context-overhead defect is established.
 Foundation-first is explicitly appropriate to the owner's large, reusable
 ecosystem: separate generic libraries, qualified profiles, independent
@@ -1064,3 +1067,59 @@ or new release gate are authorized by this note.
 This refines the previous observations rather than adding a new list of
 risks. Current profile limitations and future product impact remain
 separate, and Foundation-first remains the ecosystem baseline.
+
+## Context-engineering source review (2026-12-12)
+
+The owner's [linked context-engineering article](https://x.com/xiangnong111/status/2131323608366764503)
+motivates a bounded review of tool-result clearing, semantic summaries, external
+exact memory and asynchronous context replacement. These are workload-dependent
+techniques; the article does not establish measured benefits for Agent Teams.
+This source review changes no implementation or qualification. The separately
+accepted [ADR-0100](../decisions/0100-published-native-compaction-observation.md)
+records only native observation semantics and transcript ownership; the Runtime
+development pause otherwise remains in force.
+
+| Technique | Applicable owner and disposition |
+| --- | --- |
+| Clear large tool results from model input | Selected backend, or caller-owned bounded tool responses/artifact references. Do not delete Runtime journal records to imitate native clearing. |
+| Summarize while preserving semantic anchors | Backend for its private transcript; Agent Context for an explicitly managed portable basis. No universal cross-backend compactor is selected. |
+| Retrieve exact external memory | Existing authorized source/artifact owner; Agent Context selects references and required coverage. A summary, cache or checkpoint is not an authoritative task ledger. |
+| Replace context asynchronously | The owner that controls the actual input representation. Defer the mechanism until one qualified receiver and workload justify it; no competing background writer. |
+| Optimize prompt-cache reuse | Provider-native behavior with qualified observations. Compare quality, latency and actual token/cost semantics before choosing a policy. |
+
+At Runtime main `fa88c15e58525f6e0043e24b9c279cc6ae287450`, the
+[interactive public contract](https://github.com/agent-teams-ai/agent-runtime/blob/fa88c15e58525f6e0043e24b9c279cc6ae287450/packages/contexts/agent-execution/src/features/interactive-agent-session/contracts/interactive-session.ts)
+and [provider SPI](https://github.com/agent-teams-ai/agent-runtime/blob/fa88c15e58525f6e0043e24b9c279cc6ae287450/packages/contexts/agent-execution/src/features/interactive-agent-session/application/ports/outbound/interactive-provider-driver.ts)
+have neither a typed compaction event nor separate no-turn context application.
+The current implementations wrap Claude Agent SDK, Codex app-server and OpenCode
+sessions; they do not establish a caller-owned model transcript. ADR-0104 remains
+accepted design with implementation/adoption/actual receiver qualification
+pending. A provider checkpoint or ordinary submit receipt is not its application
+receipt, and a missing signal is not evidence that no compaction occurred.
+
+The [Codex native mapper](https://github.com/agent-teams-ai/agent-runtime/blob/fa88c15e58525f6e0043e24b9c279cc6ae287450/packages/platform/provider-implementations/src/features/provider-session-implementation/adapters/codex-protocol/notification-mapper.ts)
+reads `cachedInputTokens`, while the
+[canonical usage projection](https://github.com/agent-teams-ai/agent-runtime/blob/fa88c15e58525f6e0043e24b9c279cc6ae287450/packages/platform/provider-implementations/src/features/provider-session-implementation/adapters/codex-protocol/driver-output.ts)
+exposes input/output counts only. This limits observation; it does not prove
+broken caching. Any future usage extension preserves reported source, scope and
+counter meaning: cached tokens may already be included in total input. Do not
+add overlapping counters or equate cache reads/writes, context occupancy,
+billing and generation. Missing values remain unknown. Reuse existing usage
+ownership rather than creating another accounting service.
+
+If an admitted future consumer controls the actual context representation,
+evaluate replacement against a fixed source revision and cutoff, preserve the
+newer tail and reject stale completion. One pending summary must not overwrite
+later input, source revocation or changed required instructions. Failed or timed
+out preparation retains a usable prior basis or an explicit refusal. These are
+candidate falsifiers for that owner, not new Runtime APIs or permission to edit
+a provider-owned transcript. Product obligation recovery remains with Agent
+Context/Orchestrator; a fluent summary is not proof of retained obligations.
+
+The next assigned owner slice should qualify one actual backend path with
+summary/truncation/unknown signals, missing attribution, replay and unchanged
+effect evidence, then assess required-context retention in its consumer. It
+must not manufacture missing provider support or turn a summary event into an
+automatic inference turn. Native signals and eventual source coverage each
+retain their own evidence class; no new benchmark service or release gate is
+introduced by this review.

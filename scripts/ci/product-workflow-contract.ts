@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 const git = (cwd: string, ...args: string[]) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
-const shardIds = ['agent-execution-1', 'agent-execution-2', 'agent-execution-3', 'provider-access', 'runtime-configuration', 'runtime-security', 'embedded-runtime', 'filesystem-custody'];
+const shardIds = ['agent-execution-1', 'agent-execution-2', 'agent-execution-3', 'provider-access', 'runtime-configuration', 'runtime-security', 'embedded-runtime', 'filesystem-custody', 'provider-implementations'];
 const phaseEntries = ['check:ci:product:root', 'check:ci:product:typed', 'check:ci:product:native'];
 const object = (value: unknown): Record<string, unknown> => { assert.ok(value && typeof value === 'object' && !Array.isArray(value)); return value as Record<string, unknown>; };
 const array = (value: unknown): unknown[] => { assert.ok(Array.isArray(value)); return value; };
@@ -146,7 +146,7 @@ export function assertShardWorkflow(value: unknown): void {
 }
 
 const darwinEvidenceBinding = "set -euo pipefail\nmkdir -p \"$RUNNER_TEMP/ci-darwin-shards\"\nprintf 'CI_EVIDENCE_DIR=%s/ci-darwin-shards\\n' \"$RUNNER_TEMP\" >> \"$GITHUB_ENV\"\n";
-const darwinBatchExecution = "set -euo pipefail\nfailed=0\nfor shard in agent-execution-1 agent-execution-2 agent-execution-3 provider-access runtime-configuration runtime-security embedded-runtime filesystem-custody; do\n  if ! PACKAGE_SHARD=\"$shard\" CI_EVIDENCE_DIR=\"$CI_EVIDENCE_DIR/$shard\" node scripts/ci/package-execution.ts; then\n    failed=1\n  fi\ndone\nexit \"$failed\"\n";
+const darwinBatchExecution = "set -euo pipefail\nfailed=0\nfor shard in agent-execution-1 agent-execution-2 agent-execution-3 provider-access runtime-configuration runtime-security embedded-runtime filesystem-custody provider-implementations; do\n  if ! PACKAGE_SHARD=\"$shard\" CI_EVIDENCE_DIR=\"$CI_EVIDENCE_DIR/$shard\" node scripts/ci/package-execution.ts; then\n    failed=1\n  fi\ndone\nexit \"$failed\"\n";
 const darwinAggregateEvidenceBinding = "set -euo pipefail\nprintf 'CI_PACKAGE_REPORT_DIR=%s/ci-darwin-reports/packages\\n' \"$RUNNER_TEMP\" >> \"$GITHUB_ENV\"\n";
 const darwinReferenceEvidenceBinding = "set -euo pipefail\nprintf 'CI_EVIDENCE_DIR=%s/ci-darwin-reference\\n' \"$RUNNER_TEMP\" >> \"$GITHUB_ENV\"\n";
 const gitOwner = { GIT_AUTHOR_NAME: 'iliya', GIT_AUTHOR_EMAIL: 'iliyazelenkog@gmail.com',
@@ -174,7 +174,7 @@ export function assertDarwinWorkflow(value: unknown): void {
   const job = object(jobs.packages);
   assert.deepEqual(Object.keys(job).toSorted(), ['env', 'runs-on', 'steps', 'timeout-minutes']);
   assert.equal(job['runs-on'], 'macos-15'); assert.equal(job['timeout-minutes'], 45);
-  // All eight selections stay distinct, but compiler/SDK/image must come from
+  // All nine selections stay distinct, but compiler/SDK/image must come from
   // one physical hosted runner. The separate hosted matrix had mixed images.
   assert.deepEqual(job.env, { ...gitOwner, EXPECTED_REVISION: '${{ inputs.revision }}',
     EXECUTION_TARGET: 'darwin-arm64' });

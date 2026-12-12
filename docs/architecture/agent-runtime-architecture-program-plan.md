@@ -124,6 +124,14 @@ Inspect actual readback and exact owner evidence before claiming parity
 or recommending more permissive defaults. No existing profile or
 qualification requirement is changed by this research note.
 
+The [context-engineering review](../spikes/shared-research-integration-plan.md#context-engineering-source-review-2026-12-12)
+separates native transcript editing from Runtime evidence and product context.
+[ADR-0100](../decisions/0100-published-native-compaction-observation.md) accepts
+bounded observation semantics as design only; the current interactive API
+still lacks that capability. ADR-0104 retains the separate future application
+boundary. This adds no implementation card, production gate or automatic
+context reinjection to S1-S5 and does not resume paused implementation.
+
 ## Greenfield follow-through, 2026-10-26
 
 The [greenfield foundation plan](agent-runtime-greenfield-foundation-plan.md)
@@ -457,6 +465,267 @@ closed required-receipt set, limits, authority and credential mapping before
 dependent runtime codec/adapter contracts are frozen. Native publishes technical
 facts, not that product policy. The old ten-receipt Darwin bound is not a generic
 native limit; reject unsupported profiles or receipt mappings before acquisition.
+
+#### DEV-only PostgreSQL/native join execution packet, 2026-12-09
+
+Selected for implementation within S1-NATIVE: two fault-only TEST cases join the
+existing ordinary engine and real PostgreSQL store to the native owner's private
+development fixture. This is an engineering test increment, not Linux production
+admission, a new ordinary profile, public Host wiring or completion of S1-NATIVE.
+Runtime keeps the seven ports and existing production source/exports unchanged.
+The native lane remains the sole writer of Keeper support, after its separately
+qualified finite-command runner increment; Keeper's draft stays unmerged.
+
+Keeper supplies an explicit configuration helper and a bounded, versioned
+original-close/report observer through `@custody-fixture/client/development-support`
+inside the existing private `client.tgz`. Its ordinary entrypoint and contract
+dependency stay unchanged. The observer owns parsing/correlation, preserves
+unknown write/output/cleanup facts, and supplies no rescue, cleanup action or
+Runtime product receipt. The native independent Docker oracle remains native-owned.
+The export retains exactly nine members and the existing 64 KiB client archive cap.
+
+Runtime's TEST reservation first returns an inert, validated native key. The
+existing store must durably retain it in preparation and the acknowledged claim
+before configuration creation or native acquisition. Case A waits for the
+original `init_result` for `original-start`, with `result=ok`, one actual child
+launch and the unchanged accepted deadline, then drops the Runtime start ACK.
+Original native stop/close is observed separately; physical cleanup never becomes
+`not_started`, `output_drain` or `process_group_closed`. Durable state remains
+`reconcile_required`, including the expected unresolved logical disposal. Duplicate
+submit and a fresh engine/store observation must retain one native attempt.
+Case B executes the real claim transaction's COMMIT and drops its reply at the
+client boundary. The original store's unknown-commit behavior must yield zero
+native configuration/acquisition/start despite positive durable readback.
+
+Delivery uses a Runtime-owned reusable TEST workflow pinned by immutable SHA in
+the qualified Keeper caller. Verify caller repository/workflow/run/attempt and
+the external artifact ID/ZIP digest/source tuple before use. Invoke Keeper's
+unchanged extractor in an exact sibling Keeper checkout; its source-tree-equals-HEAD
+guard remains mandatory. Runtime pins the client/contract, keeper/init and used
+payload/bootstrap bytes from qualified creation A independently of the current
+caller's whole source tree: a later caller-only commit must not create a circular
+A-to-B-to-C source pin. The `keeper-development-inputs-v1` fixture separates those
+`stablePayloads` from `imagePolicy: current-qualified-export`. Docker rebuilds
+produced different image identities with unchanged native bytes, so A's image is
+historical provenance, not an equality expectation. The current C export's exact
+image ID and image-tar SHA are immutable per-run inputs, authenticated by the
+current artifact/ZIP/source tuple. The original extractor verifies the export
+first; record this image binding before the original owner's image load and native
+qualification, then compare its load/inspection and fresh-relocation receipts
+with the frozen input before Runtime acquisition.
+The resulting evidence qualifies Runtime B against that exact C image only; it
+does not admit future images or production. Keep the same-run producer/consumer
+contract and all current source checks; do not introduce an expiring cross-run
+artifact dependency or claim Docker-image reproducibility.
+No new PAT, secret, broad permission or production dependency is required.
+
+The [original creation inputs and retained manifest](https://github.com/agent-teams-ai/agent-runtime/blob/f231c4df4950e46bcd716cc65f9e8bf8b65a9fe3/packages/contexts/agent-execution/tests/fixtures/custody-keeper/inputs.json)
+pinned the actual private SDK archives from Keeper `dd0850a07c7d9c295b418f455049c63676c65258`,
+qualified in [original run 48389802938/1](https://github.com/agent-teams-ai/custody-keeper/actions/runs/48389802938/attempts/1).
+The exact `0.0.0` catalog declarations use file overrides for those two private
+DEV packages. Their lockfile integrity and archive SHA values identify the bytes;
+this is not a registry release or a runtime dependency.
+
+The first actual joint [run 48393535095/1](https://github.com/agent-teams-ai/custody-keeper/actions/runs/48393535095/attempts/1)
+qualified Runtime `6e25450e2d2114518f3bce90849af20173597c2f` against Keeper
+`35693a94d85a32e4a65629107ebd28d4a3d0b58a`: both PostgreSQL/native cases passed
+without skips. That receipt retains its exact source and image tuple. The follow-up
+source-governance checks use the actual packed SPI observation from that Runtime
+source, reverse only the two DEV manifest declarations and the two TEST package
+permissions, and preserve all historical evidence/hash constants. A successor
+Runtime commit requires its own immutable caller and current joint qualification.
+
+Completion requires the original native gates and fresh relocation, exact installed
+SDK closure, both real PostgreSQL/native cases without skips, original event/close
+and cleanup evidence, durable replay assertions, and independent source review.
+Until those artifacts and runs exist, report source preparation only. Existing
+Runtime changed/fast/full, Darwin, PostgreSQL, documentation and admission gates
+retain their meaning. FMS package adoption remains an independent delivery.
+
+Production changes remain 0 lines. The initial estimate was 520–810 new
+handwritten TEST/CI lines across both owners, plus 50–80 relocated helper lines.
+The source candidate is larger: Runtime +762/−5 TEST/CI/configuration lines and
+Keeper support +432/−48, before the small pinned Keeper caller. Count the full
+gross additions conservatively; conceptual reuse is not a relocation discount.
+The main addition is the explicit source/payload/image provenance workflow and
+the native observer's correlation and filesystem rejection tests. Generated
+lockfiles, retained provenance, vendored bytes and documentation are excluded.
+The engineering estimate remains 2–4 days with prerequisites available; actual
+qualification and CI must close independently of that estimate.
+Expert scope scores: fitness U=7/10, reliability N=8/10, complexity C=6/10; estimate
+confidence is medium. The principal risks are report correlation, confusing
+physical cleanup with logical closure, and artifact provenance across source trees.
+Reject those failures explicitly; do not expand the production receipt contract
+or add another lifecycle owner to make this TEST pass.
+
+##### Follow-up: original native close while PostgreSQL is saturated
+
+The initial two-case join was merged in [PR #292](https://github.com/agent-teams-ai/agent-runtime/pull/292)
+at `4207e99e8a61e3a590cbdbef7b234a6727f57c03`. Its tree equals qualified Runtime
+`df9be89b2d8c300035257e5a9c7f57f12fff6bfb`; the original joint
+[run 48398297254/1](https://github.com/agent-teams-ai/custody-keeper/actions/runs/48398297254/attempts/1)
+keeps that immutable Runtime pin and its exact Keeper/image tuple. Resulting-main
+CI, Node compatibility and documentation passed separately; those facts do not
+relabel the cross-repository receipt or qualify the next source revision.
+
+The selected next TEST case is `lost-start-ack-with-pool-saturation`. After the
+original successful `init_result`, it holds all four actual PostgreSQL pool clients
+and records their distinct backend PIDs. It rejects if the retained original
+`closed` promise has already settled when saturation is reached; late observation
+of an earlier close cannot pass. The unchanged store must reject a read
+with its original acquisition timeout. While all four clients remain held, the
+existing native-owned observer must report full original physical close with
+zero Runtime Stop requests. A private TEST callback caches that original
+observation and checks that the exact Runtime signal passed to acquisition stayed
+unaborted through original close. It adds no SDK action, native report reader or
+process owner. The existing authority allows 55 seconds and the engine reserves
+10 seconds for cleanup; its original at-most-45-second Runtime budget is unchanged.
+
+Only then does the lost-start-ACK path enter the existing engine cleanup. The
+TEST reservation delegates its single original close attempt before releasing
+the held database clients, including on failure. This late Stop cannot explain
+an already observed native exit. The five-second native lifetime and all existing
+store, observer and test limits remain unchanged. Native-owner review retains
+the actual original deadline/stop-reason evidence; Runtime asserts the typed
+physical facts and event ordering without parsing the private report.
+
+Fresh readback, duplicate submit, restarted observation and disposal must retain
+the same operation/attempt, `reconcile_required`, zero provider/workspace/snapshot/
+publication effects and no output/group/terminal success receipts. Failure cleanup
+releases borrowed PostgreSQL clients without turning missing native evidence into
+success. The original two cases and ordinary default four-case route remain;
+the explicit development selector now requires exactly three passing cases and
+zero skips. A new immutable caller run, original native gates/relocation, all three
+actual PostgreSQL/native cases and the normal Runtime gates are required before
+this successor is qualified.
+
+This is a bounded C2/C3 discriminator for original native cleanup independent of
+database-pool availability. It does not demonstrate reserved control capacity,
+general storage outage recovery, fairness, production admission or completed C1-C3.
+Production delta is P=0; current handwritten TEST/CI delta is +175/−45 lines.
+Documentation adds 57 lines; the planning range was 150–240 TEST/CI and 20–40 docs.
+Gross additions include replaced assertions; conceptual reuse is not a discount.
+Scope scores are U=7/10, N=9/10, C=3/10; estimate confidence is 6/10.
+Production C0 pool, quota, workload-class, retention and fairness choices remain open.
+
+##### Follow-up: qualified Create-wait fixture inputs
+
+The [Create-wait creation inputs at Runtime #294](https://github.com/agent-teams-ai/agent-runtime/blob/ad1e12530f1985b9b0be51bb0b3c063ba16b955b/packages/contexts/agent-execution/tests/fixtures/custody-keeper/inputs.json)
+and retained original manifest used Keeper
+`c8d167f27af90b073507cba8636b525f48b14029`, tree
+`dfe421c651f0888ca7aba524d3761d175bd57f39`, from
+[run 48528015726/1](https://github.com/agent-teams-ai/custody-keeper/actions/runs/48528015726/attempts/1).
+This is a TEST input successor for the native owner's fixed eight-second Create
+wait and responsive Stop/controller-loss handling. It changes no Runtime
+production source, seven-port contract, workflow or payload/image binder.
+
+That original run passed the native gate, all nine host Keeper functions and
+four fresh relocated client cases. The delayed real response and all four early
+cutoff cases passed. Its whole-run result remains FAILURE: the previous Runtime
+`f231c4df4950e46bcd716cc65f9e8bf8b65a9fe3` correctly refused
+`stable qualified payload changed: keeper` before native load; PostgreSQL cases
+executed were zero. Those facts qualify A's own export prerequisites, not a new
+Runtime join. Earlier Create failures and unresolved cleanup debts remain intact.
+
+The verified export is artifact `16397507931`, ZIP SHA-256
+`60536d5e539b035fe20205b6b6958f4ca6d30f730ca9617deb14e5eaaf5ed8eb`.
+The retained 5122-byte manifest has SHA-256
+`e94e06cea8f925b7b227ba161f53172e142ea58f54d09ed552c72a13bcebbe66`;
+its original bytes, complete source tuple and all six stable payload records
+are preserved. Only keeper and init differ from the previous creation baseline.
+Both private SDK archives, their catalog/lock entries, payload, bootstrap and
+native license remain unchanged. A's image remains historical provenance;
+each later qualified caller must bind and load its own exact current image.
+
+That checkpoint was delivered by [Runtime #294](https://github.com/agent-teams-ai/agent-runtime/pull/294)
+at `ad1e12530f1985b9b0be51bb0b3c063ba16b955b`. The exact reviewed source
+`a79fd2ad7a700f8dec3fcc91ed09aef779e69189` passed all three actual
+PostgreSQL/native cases, with zero skips, in
+[Keeper run 48551853692/1](https://github.com/agent-teams-ai/custody-keeper/actions/runs/48551853692/attempts/1).
+The resulting main passed [CI](https://github.com/agent-teams-ai/agent-runtime/actions/runs/48557665127),
+[Node compatibility](https://github.com/agent-teams-ai/agent-runtime/actions/runs/48557665258)
+and [Docs](https://github.com/agent-teams-ai/agent-runtime/actions/runs/48557665986).
+The earlier local full-check failure remains recorded: the portable-authoring
+ADR test worker received SIGKILL; its cause was not established. Hosted success
+does not rewrite that observation. Production admission and profile choices
+remain open; the checkpoint had zero production implementation delta.
+
+##### Follow-up: Keeper bootstrap SDK fixture inputs
+
+The [current creation inputs](../../packages/contexts/agent-execution/tests/fixtures/custody-keeper/inputs.json)
+and exact retained manifest now come from Keeper source head
+`a73b69e6b5ce1c81b3ee3db29d0fd1eb463f8ce8`, checkout
+`a5968f4b23d02e99ee7207e3bba56205d9c8a286`, tree
+`e1858051dba41f08d6ade62a81e0be68a87a2c52`, in
+[run 48572109950/1](https://github.com/agent-teams-ai/custody-keeper/actions/runs/48572109950/attempts/1).
+The original native/keeper gate, all six init cases and all four fresh relocation
+cases passed. The whole run remains FAILURE: the previous Runtime pin correctly
+refused `stable qualified payload changed: client.tgz` before native effects;
+this run executed zero PostgreSQL join cases.
+
+Artifact `16416289711` is the original 247666657-byte ZIP, SHA-256
+`e60e7f1eeef5d2bdc17af738906a06e90d02136de5949752c9e81a377916c21c`.
+All nine ZIP members passed streaming CRC, size and SHA-256 verification. The
+retained 5122-byte manifest has SHA-256
+`c7cbb573835d5e2452a1e31a2d7a97910cdf45f2edfa7deb83f10821e3cc2c48`.
+Only `client.tgz` changes among the six stable payloads: its original 12531 bytes
+have SHA-256 `384505ccf97ef13078372cba5eb2f20c2073bf12cfd5296943dff67d42b0e3ec`.
+The package entry set, package manifest and all six public declaration files are
+byte-identical to the retained Create-wait SDK; only its six JavaScript modules
+contain the independently reviewed lint cleanup. The lock integrity follows
+the original exported archive. Keeper, init, contract, payload, bootstrap and
+the native license retain their prior bytes. This creation image remains
+historical provenance; every later caller must bind its own exact current image.
+
+The initial five-file input candidate `c24734b91e5ffafc7130e999180bfda631addf7b`
+received independent source/input approval. Its fresh local full check failed
+when two Foundation boundary child processes received SIGKILL; separate changed
+feedback delegated the full fast command and stopped with exit 137. Neither
+outer envelope timed out or sent signals; both causes remain unestablished.
+These original failures remain recorded separately from hosted qualification.
+
+Keeper source `ab4db0350d9683da5b4083f8f336147cd911779c` then exposed an ordering
+error in [run 48580195188/1](https://github.com/agent-teams-ai/custody-keeper/actions/runs/48580195188/attempts/1):
+the pre-PostgreSQL binder required the final native aggregate, which now correctly
+runs after the PostgreSQL join. The whole Keeper workflow failed. The Runtime
+join job failed before its checkouts, export download or native effects and
+executed zero PostgreSQL join cases. Its captured provider records contain four
+successful prerequisites and no final aggregate.
+
+The next caller, Keeper `73de19cd497efbaac882ce0861ed6cdea167906e` with Runtime
+`3d7ec0cac11d49f50f791c10274c7c78ca09e249`, exposed a provider observation delay in
+[run 48584337143/1](https://github.com/agent-teams-ai/custody-keeper/actions/runs/48584337143/attempts/1).
+The original captured jobs response still reported the exact relocation job as
+`in_progress` with no conclusion, and the already executing Runtime job as
+`queued`. All four prerequisite identities matched; a later provider response
+showed the same relocation job completed successfully. The Runtime job correctly
+refused that unfinished snapshot before its checkouts, export download or native
+effects; the whole Keeper workflow failed and executed zero PostgreSQL join cases.
+The original response and failure remain retained, separately from the later
+prerequisite status.
+
+This six-file TEST successor therefore also replaces that precondition with the
+four exact native prerequisite jobs: trusted input selection, original Linux
+fixture, six init cases and fresh-worker relocation. Each job must be unique,
+completed successfully and bound to the current run, attempt and source head.
+The existing three immutable-pin rejection controls remain; 48 prerequisite
+mutants reject missing, duplicate, foreign or incomplete job evidence. Keeper's
+final aggregate still runs after the actual PostgreSQL join. A bounded read-only
+observation now covers the first jobs GET and every refresh within one 30-second
+budget, preserving the 1 MiB response cap. Refresh is allowed only when all four
+unique identities are current and each job is either successful or well-formed
+queued/in-progress with no conclusion; actual job IDs remain fixed. Missing,
+ambiguous, foreign, malformed or terminal non-success
+records refuse immediately. Every raw snapshot and terminal observation receipt
+is retained, and only the unchanged strict four-success predicate admits native
+work. Whole-program offline checks passed 32 author cases and 11 independent
+cases using the actual captured pending and later completed responses; these
+checks do not claim live API settlement or a new PostgreSQL execution. The exact artifact,
+payload and current-image binding, seven-port contract, deadlines and limits
+remain unchanged, with zero Runtime production implementation delta. Normal
+Runtime gates, independent review and a new immutable Keeper caller with all
+three actual PostgreSQL/native cases and zero skips must qualify this successor.
+The earlier joint success does not transfer to these changed SDK bytes.
 
 S3 owns broker executable behavior and its narrow credential/policy inputs;
 keeper owns that executable from launch. Do not TS-spawn a production broker

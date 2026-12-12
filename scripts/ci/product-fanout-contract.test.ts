@@ -189,7 +189,7 @@ function macDecoderFixture(receipts: PackageReceipt[], expected: ExpectedEvidenc
 }
 export function registerProductFanoutTests(): void {
 registerProductSourceCustodyTests(); registerProductWorkflowTests(); registerDarwinFanoutTests();
-test('source-derived full coverage preserves all eight runners and old root/type/native commands', async t => {
+test('source-derived full coverage preserves all nine runners and old root/type/native commands', async t => {
   const { root, expected } = await fixture(); t.after(() => rm(root, { recursive: true, force: true }));
   assert.equal(expected.universe.filter(file => !file.includes('/interactive-agent-session/')).length, 7);
   assert.equal(expected.universe.length, 10); assert.deepEqual(expected.universe, expected.universe.toSorted());
@@ -280,7 +280,7 @@ test('source-derived full coverage preserves all eight runners and old root/type
     await writeFile(join(current, 'full-ci-product-package-agent-execution-1-current', 'receipt.json'), JSON.stringify(retried));
     assert.deepEqual(await readFile(siblingPath), siblingBefore);
     const loaded = await reports(current);
-    assert.equal(loaded.length, 8);
+    assert.equal(loaded.length, 9);
     assertJobResults({ packages: { result: 'success' }, root: { result: 'success' } }, 'linux-x64');
     assertFanoutEvidence(expected, loaded, phases);
 
@@ -294,7 +294,7 @@ test('source-derived full coverage preserves all eight runners and old root/type
         encoding: 'utf8', env: { ...process.env, EXECUTION_TARGET: 'linux-x64', NEEDS: JSON.stringify(needs), CI_PACKAGE_REPORT_DIR: current, CI_ROOT_REPORT_DIR: current },
       });
       assert.equal(result.status, 1); assert.match(result.stderr, new RegExp(`${job} incomplete`, 'u'));
-      assert.equal((await reports(current)).length, 8);
+      assert.equal((await reports(current)).length, 9);
     }
   });
 });
@@ -548,7 +548,7 @@ test('explicit Mac decoder retains eight original suites and rejects Linux subst
   assertJobResults({ 'macos-product': { result: 'success' } }, 'darwin-arm64');
   assert.throws(() => assertJobResults({ packages: { result: 'success' }, root: { result: 'success' } }, 'darwin-arm64'));
 });
-test('Mac workflow requires one image, all eight shards and separate current receipts', async t => {
+test('Mac workflow requires one image, all nine shards and separate current receipts', async t => {
   const workflow = parse(await readFile(new URL('../../.github/workflows/ci-darwin-packages.yml', import.meta.url), 'utf8'));
   const runtime = parse(await readFile(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8'));
   const reference = parse(await readFile(new URL('../../.github/workflows/ci-darwin-reference.yml', import.meta.url), 'utf8'));
@@ -570,9 +570,9 @@ test('Mac workflow requires one image, all eight shards and separate current rec
     w => { w.jobs.packages.env.CI_EVIDENCE_DIR = '${{ runner.temp }}/ci-darwin-shards'; },
     w => { w.jobs.packages.steps.splice(7, 1); },
     w => { w.jobs.packages.steps.splice(-1, 1); }, // no silent omission of the last current unit
-    w => { const step = w.jobs.packages.steps.find((s: { name?: string }) => s.name?.startsWith('Execute all eight'));
-      step.run = step.run.replace('agent-execution-3 ', ''); },
-    w => { const step = w.jobs.packages.steps.find((s: { name?: string }) => s.name?.startsWith('Execute all eight'));
+    w => { const step = w.jobs.packages.steps.find((s: { name?: string }) => s.name?.startsWith('Execute all nine'));
+      step.run = step.run.replace('provider-implementations', ''); },
+    w => { const step = w.jobs.packages.steps.find((s: { name?: string }) => s.name?.startsWith('Execute all nine'));
       step.run = step.run.replace('CI_EVIDENCE_DIR="$CI_EVIDENCE_DIR/$shard"', 'CI_EVIDENCE_DIR="$CI_EVIDENCE_DIR"'); },
   ];
   for (const [i, mutate] of mutations.entries()) { await t.test(`single-host/retry ${i}`, () => {

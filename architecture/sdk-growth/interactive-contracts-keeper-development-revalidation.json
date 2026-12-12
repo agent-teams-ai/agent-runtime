@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "qualification": "scoped-interactive-public-import-revalidation",
+  "authority": "docs/decisions/0091-interactive-agent-session-synthetic-vertical-slice.md",
+  "publicImport": "@agent-teams/agent-execution/interactive-contracts",
+  "sourceCommit": "6e25450e2d2114518f3bce90849af20173597c2f",
+  "sourceTree": "4018f8c4382c8053847cb6a43b28a0eb23dbebee",
+  "manifestPath": "packages/contexts/agent-execution/package.json",
+  "manifestPredecessorSha256": "8763bdb5406634a14045840272700b2b63cc5b52283d456bf43738668970786c",
+  "observation": {
+    "packageName": "@agent-teams/agent-execution",
+    "exportPath": "./interactive-contracts",
+    "targets": {
+      "types": "./dist/interactive-contracts.d.ts",
+      "import": "./dist/interactive-contracts.js"
+    },
+    "archiveSha256": "46d278732c44da48bd095d63dbdb15b3504ea2d528526b251ac7d2ba9cac8ebf",
+    "manifestSha256": "b52b5c2b8687c845762d390c6ceee1076b000371c0cc2c55048cec7b3c111981",
+    "strictTypesWithoutSdkOrWorkspace": true,
+    "runtimeExports": [],
+    "providerSpecificTypeRejected": true
+  },
+  "testPath": "packages/contexts/agent-execution/tests/package/interactive-contracts-packed-consumer.test.ts",
+  "testSha256": "f1331d6d5bf038835d62790a4329eb3b6b210195ec416f895539e91ec6ccb8ec",
+  "evidencePath": "architecture/sdk-growth/evidence/interactive-contracts-keeper-development-revalidation.txt",
+  "evidenceSha256": "14486eeea0e724b0b76f8443d2cdf39bd37473cc33ed1aea8f18d1c44f2c96f1",
+  "node": "v26.11.1",
+  "observedJob": {
+    "repository": "agent-teams-ai/agent-runtime",
+    "run": "48393565490",
+    "attempt": "1",
+    "job": "148623707757",
+    "name": "product / packages (agent-execution-3) / shard",
+    "conclusion": "success",
+    "url": "https://github.com/agent-teams-ai/agent-runtime/actions/runs/48393565490/job/148623707757"
+  },
+  "sdkAdmission": "unchanged-blocked-current-typed-observation",
+  "releaseEligible": false,
+  "predecessor": {
+    "path": "architecture/sdk-growth/interactive-contracts-pg-error-custody-revalidation.json",
+    "sha256": "2e9f31cfd1b71685b0580893c8d073a58874e134ae2ed7341cb8abe4c2e60745"
+  }
+}

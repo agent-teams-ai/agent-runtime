@@ -40,6 +40,7 @@ related:
   - ADR-0102
   - ADR-0103
   - ADR-0104
+  - ADR-0105
 blocked_by: []
 code_anchors:
   - enforcement: required
@@ -58,7 +59,7 @@ control what is accepted or implemented. A proposal merge changes neither.
 
 ## Proposed
 
-- [ADR-0092: Interactive turn liveness budgets](0092-interactive-turn-liveness-budgets.md)
+- [ADR-0105: Interactive turn liveness budgets](0105-interactive-turn-liveness-budgets.md)
   proposes progress-based liveness budgets for long interactive turns, handled
   through existing interrupt, cutoff and reconciliation rules.
 - [ADR-0093: Interactive steering into an active turn](0093-interactive-steering-into-an-active-turn.md)
@@ -76,9 +77,6 @@ control what is accepted or implemented. A proposal merge changes neither.
 - [ADR-0099: Published provider allowance window observation](0099-published-provider-allowance-window-observation.md)
   proposes optional, secret-free allowance observations with explicit freshness
   limits and no quota reservation or automatic resume.
-- [ADR-0100: Published native compaction observation](0100-published-native-compaction-observation.md)
-  proposes bounded observations of available compaction signals, with reported
-  grades, honest attribution and qualification limits.
 - [ADR-0101: Agent-usable credentials without agent-readable values](0101-agent-usable-credentials-without-agent-readable-values.md)
   proposes qualified Host substitution of tool credentials at egress under
   existing owners and exact operation, destination and generation grants.
@@ -165,6 +163,13 @@ control what is accepted or implemented. A proposal merge changes neither.
   accepts the scoped persistent Claude successor, durable input/control owner
   and synthetic-first C checkpoint; implementation/adoption remain pending and
   contained-turn authority is unchanged.
+- [ADR-0092: Provider implementation workspace library](0092-provider-implementation-workspace-library.md)
+  selects the provider implementation workspace package and scoped native adoption;
+  implementation and qualification remain separately evidenced.
+- [ADR-0100: Published native compaction observation](0100-published-native-compaction-observation.md)
+  accepts bounded observation semantics and backend transcript ownership as
+  design only; API implementation, adoption and provider qualification remain
+  pending. It does not authorize automatic context reapplication.
 - [ADR-0104: Portable Continuation Context Application Design](0104-portable-continuation-context-application-design.md)
   accepts the bounded technical semantics for future no-turn application to a
   fresh continuation target. The current API is unsupported for that capability;

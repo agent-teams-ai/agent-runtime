@@ -9,6 +9,8 @@ policies:
   reservedScopes:
     - "@agent-teams/"
   developmentOnlyPackages:
+    - "@custody-fixture/client"
+    - "@custody-fixture/contract"
     - "@agent-teams/engineering-foundation"
     - "@get-modular/conformance"
     - "@xstate/graph"
