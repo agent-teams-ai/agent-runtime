@@ -123,6 +123,11 @@
       "immutableDigest": "sha256:190c87866e7d39767374939c9cafed58aa9ccae1b68dc50bfee759eb2c95cc33"
     },
     {
+      "id": "ADR-0100",
+      "path": "docs/decisions/0100-published-native-compaction-observation.md",
+      "immutableDigest": "sha256:b7618329e3cd32e976996b1cc4e23cb07716cd7185701a6068abe456bf9dbe4a"
+    },
+    {
       "id": "ADR-0104",
       "path": "docs/decisions/0104-portable-continuation-context-application-design.md",
       "immutableDigest": "sha256:2e2ee7af62a4d34e0dfe88c90fca154050b734aa25dc9db7630c30d26800deac"

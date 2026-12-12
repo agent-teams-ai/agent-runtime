@@ -306,6 +306,17 @@ helper config or broker headers. One record provides the currently divergent
 S2 pins the selected release in preparation/claim identity. Replacing the Host
 selects a new record; a running operation retains its recorded selection.
 
+Research follow-up: the [ordinary execution source review](../spikes/shared-research-integration-plan.md#exact-ordinary-path-not-the-experiment-alone)
+distinguishes the accepted first-profile exclusions from future capabilities.
+When the existing release card is reviewed, ask which facts describe binary
+and protocol compatibility, which describe model and feature selection, and
+which belong to the selected security/profile policy. A supported native
+capability is not necessarily permitted by a given profile. Preserve exact
+readback and immutable operation selection; do not generalize all current
+feature exclusions to every later profile or permit caller-driven overrides.
+This is an open research check on future adoption, not a new prerequisite,
+schema change or extension of this slice.
+
 Stable held-file identity/digest is an existing filesystem-custody concern.
 Evaluate a narrow shared helper there for the actual three callers; do not put
 file custody in `node-or-bun` or create another general file toolkit. Until a

@@ -261,6 +261,13 @@ for separate no-turn context application:
   authority and unknown-outcome readback semantics. It does not admit an API,
   implementation, provider capability or broader Runtime v3 adoption.
 
+Accepted observation design, with implementation and provider coverage pending:
+
+- [ADR-0100: Published native compaction observation](decisions/0100-published-native-compaction-observation.md)
+  separates backend-owned transcript policy from Runtime observations. It
+  neither qualifies context preservation nor authorizes automatic reapplication;
+  ADR-0104 retains the separate future no-turn application semantics.
+
 Proposed cross-profile security qualification for the ordinary and interactive
 profiles; it creates no registry tuple:
 
