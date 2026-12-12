@@ -32,14 +32,6 @@ export function compatibility(config: ClaudeConfig): string {
   return createHash('sha256').update(JSON.stringify({ cwd, accountBinding, configRevision, model, trustedBinding, nativeTools, autoAllowedTools, requiredTools,
     toolBindingTools: config.toolBinding?.matchedToolNames })).digest('hex');
 }
-// Research NH-01 (2026-12-09): this reusable adapter retains the scoped prefix
-// restriction from its TEST qualification origin, not a provider-wide policy.
-// Before widening admission, distinguish native scratch/planning and child tools
-// from canonical product coordination. Keep child authority, effect receipts,
-// budgets, cancellation and cleanup qualification. Empty settingSources is
-// intentional isolation; investigate admitted skills/settings without ambient
-// host config. See the ten-pass native-harness
-// calibration review in docs/spikes/shared-research-integration-plan.md.
 export function validConfig(c: ClaudeConfig): boolean {
   return !!(c.sessionRef && c.trustedBinding && c.accountBinding && c.configRevision && c.model && c.cwd.startsWith('/') &&
     nonempty(c.environment.HOME) && nonempty(c.environment.CLAUDE_CONFIG_DIR) && nonempty(c.environment.PATH) &&
