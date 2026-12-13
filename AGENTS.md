@@ -128,3 +128,18 @@ Apply it with this repository's instructions, accepted decisions and local
 adoption profiles. This reference does not change pinned architecture contracts
 or certify existing code as conformant.
 <!-- agent-teams:quality-standard:end -->
+
+## Required persistence stack for Runtime v3
+
+Follow the [central MikroORM rule](https://github.com/agent-teams-ai/.github/blob/main/docs/backend-stack.md#orm-first-persistence-and-direct-driver-exceptions).
+Do not migrate the existing Runtime storage merely to adopt an ORM. For new
+v3 TypeScript/PostgreSQL persistence, use the newest compatible qualified
+stable MikroORM family with exact pins, owned adapters, operation-scoped
+EntityManager and Host-owned connections. Reuse the shared family and evidence
+from Orchestrator [qualification PR #164](https://github.com/agent-teams-ai/agent-teams-orchestrator/pull/164)
+after it passes real PostgreSQL qualification and is merged; do not install a
+separate ORM version or begin Runtime persistence before that gate. No
+competing ORM or new raw-pg CRUD. Follow the admitted v3 plan and
+[adoption issue #285](https://github.com/agent-teams-ai/agent-runtime/issues/285).
+Do not expand legacy Runtime scope or create new persistence solely to
+install dependencies.
