@@ -29,6 +29,7 @@ Start here:
 - Current readiness gates: [docs/architecture/readiness.md](docs/architecture/readiness.md)
 - Exact qualified runtime targets:
   [docs/architecture/qualification-registry.json](docs/architecture/qualification-registry.json)
+- [Universal SDK engineering standard](https://github.com/agent-teams-ai/.github/blob/main/docs/universal-sdk-standard.md) — applies to actual embedded/service/native SDK surfaces; it does not replace the separate SDK-growth authority or make Foundation a runtime dependency.
 - Scoped Feature Module Standard v1 active adoption:
   [docs/architecture/feature-module-standard-v1-candidate.md](docs/architecture/feature-module-standard-v1-candidate.md)
 <!-- agent-teams-docs:route/v1 begin -->

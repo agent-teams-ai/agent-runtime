@@ -12,6 +12,10 @@ summary: Canonical reading order for Agent Runtime architecture and evidence.
 
 ## Choose a task
 
+| Task | Start here |
+| --- | --- |
+| Author or qualify a reusable SDK surface | [Universal SDK standard](https://github.com/agent-teams-ai/.github/blob/main/docs/universal-sdk-standard.md), preserving the separate [SDK-growth profile](../architecture/sdk-growth/profile.yaml) |
+
 Use these routes to locate the owning authority or the exact evidence first.
 The canonical reading order and status vocabulary below still govern the
 affected architecture; the task map does not waive required reading or gates.
